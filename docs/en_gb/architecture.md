@@ -62,6 +62,19 @@ no route currently uses it.
 - **Logger**: [`logger.cjs`](../../logger.cjs) is a shared utility — any layer may import it. The log level is controlled by `LOG_LEVEL`.
 - **Entry point**: [`index.cjs`](../../index.cjs) boots the Express server and reads `PORT` and `HOST`. [`app.cjs`](../../app.cjs) creates the app, registers the routes and reads `MAX_UPLOAD_MIB` (default 3096 MiB). Configuration comes from the `.env` file (loaded via `node --env-file`).
 
+## Front end
+
+`web/` is a static page served by `app.cjs` through `express.static` at the site
+root, so `/` returns `index.html`. It talks to the server only through the three
+`/api/*` endpoints and needs no build step or third-party dependency.
+
+| File             | Responsibility                                                   |
+| ---------------- | ---------------------------------------------------------------- |
+| `web/index.html` | Page structure: the always-visible tab bar and the file list      |
+| `web/render.js`  | Reads the DOM, renders the file list and binds the interactions   |
+| `web/network.js` | Wraps requests to `/api/files`, `/api/upload` and `/api/download` |
+| `web/style.css`  | Minimal black-and-white styling                                   |
+
 ## Directory tree
 
 ```text
@@ -92,16 +105,21 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 │   ├── files.cjs
 │   └── upload.cjs
 ├── package.json
-└── test
-    ├── controller
-    │   ├── download.test.cjs
-    │   ├── files.test.cjs
-    │   ├── helpers.cjs
-    │   └── upload.test.cjs
-    ├── dao
-    │   └── memory-store.test.cjs
-    └── logic
-        ├── download.test.cjs
-        ├── files.test.cjs
-        └── upload.test.cjs
+├── test
+│   ├── controller
+│   │   ├── download.test.cjs
+│   │   ├── files.test.cjs
+│   │   ├── helpers.cjs
+│   │   └── upload.test.cjs
+│   ├── dao
+│   │   └── memory-store.test.cjs
+│   └── logic
+│       ├── download.test.cjs
+│       ├── files.test.cjs
+│       └── upload.test.cjs
+└── web
+    ├── index.html
+    ├── network.js
+    ├── render.js
+    └── style.css
 ```

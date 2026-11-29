@@ -15,6 +15,7 @@
  */
 const express = require('express')
 const multer = require('multer')
+const path = require('node:path')
 const uploadController = require('./controller/upload.cjs')
 const filesController = require('./controller/files.cjs')
 const downloadController = require('./controller/download.cjs')
@@ -27,6 +28,7 @@ const app = express()
 
 app.use(express.urlencoded({ extended: false }))
 app.use(express.json())
+app.use(express.static(path.join(__dirname, 'web')))
 
 app.post('/api/upload', upload.single('file'), uploadController)
 app.get('/api/files', filesController)

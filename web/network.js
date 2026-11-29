@@ -1,0 +1,85 @@
+/**
+ * Copyright (C) 2026  dragorithm <205645484+dragorithm@users.noreply.github.com>
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/**
+ * Read the error message from a failed response.
+ *
+ * The API answers failures with `{ error: string }`, so fall back to a
+ * generic message when the body cannot be parsed.
+ *
+ * @param {Response} response - Failed fetch response
+ * @returns {Promise<string>}
+ */
+const errorMessage = async (response) => {
+    try {
+        const body = await response.json()
+        if (body && body.error) {
+            return body.error
+        }
+    } catch {
+        // Response body was not JSON; fall through to the generic message.
+    }
+    return `request failed with status ${response.status}`
+}
+
+/**
+ * List every uploaded file, grouped by uploader.
+ *
+ * @returns {Promise<Object<string, string[]>>} Uploader name to file names
+ */
+const fetchFiles = async () => {
+    const response = await fetch('/api/files')
+    if (!response.ok) {
+        throw new Error(await errorMessage(response))
+    }
+    return response.json()
+}
+
+/**
+ * Upload one file on behalf of an uploader.
+ *
+ * Sends `multipart/form-data` with the fields the API expects: `file`,
+ * `file_name` and `uploader`.
+ *
+ * @param {File} file - File chosen by the user
+ * @param {string} uploader - Uploader name
+ * @returns {Promise<void>}
+ */
+const uploadFile = async (file, uploader) => {
+    const body = new FormData()
+    body.append('file', file)
+    body.append('file_name', file.name)
+    body.append('uploader', uploader)
+
+    const response = await fetch('/api/upload', { method: 'POST', body })
+    if (!response.ok) {
+        throw new Error(await errorMessage(response))
+    }
+}
+
+/**
+ * Build the download URL for one file.
+ *
+ * Both path parameters are encoded separately because uploader names and
+ * file names may contain slashes or other reserved characters.
+ *
+ * @param {string} uploader - Uploader name
+ * @param {string} name - File name
+ * @returns {string} Encoded download URL
+ */
+const downloadUrl = (uploader, name) => {
+    return `/api/download/${encodeURIComponent(uploader)}/${encodeURIComponent(name)}`
+}

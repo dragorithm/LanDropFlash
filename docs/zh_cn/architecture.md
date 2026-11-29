@@ -60,6 +60,17 @@ flowchart LR
 - **日志**：[`logger.cjs`](../../logger.cjs) 是共享工具，任何层均可使用，日志级别由 `LOG_LEVEL` 控制。
 - **入口**：[`index.cjs`](../../index.cjs) 启动 Express 服务，读取 `PORT` 和 `HOST`；[`app.cjs`](../../app.cjs) 负责创建 app、注册路由并读取 `MAX_UPLOAD_MIB`（默认 3096 MiB）。配置来自 `.env` 文件（通过 `node --env-file` 加载）。
 
+## 前端
+
+`web/` 是纯静态页面，由 `app.cjs` 通过 `express.static` 挂载在站点根路径，访问 `/` 即返回 `index.html`；页面只通过三个 `/api/*` 端点与服务端交互，不引入任何构建步骤或第三方依赖。
+
+| 文件                       | 职责                                                         |
+| -------------------------- | ------------------------------------------------------------ |
+| `web/index.html`           | 页面结构：常驻的顶部 tab 与文件列表容器                      |
+| `web/render.js`            | 读取 DOM、渲染文件列表、绑定交互事件                         |
+| `web/network.js`           | 封装对 `/api/files`、`/api/upload`、`/api/download` 的请求   |
+| `web/style.css`            | 黑白两色的极简样式                                           |
+
 ## 目录树
 
 ```text
@@ -90,16 +101,21 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 │   ├── files.cjs
 │   └── upload.cjs
 ├── package.json
-└── test
-    ├── controller
-    │   ├── download.test.cjs
-    │   ├── files.test.cjs
-    │   ├── helpers.cjs
-    │   └── upload.test.cjs
-    ├── dao
-    │   └── memory-store.test.cjs
-    └── logic
-        ├── download.test.cjs
-        ├── files.test.cjs
-        └── upload.test.cjs
+├── test
+│   ├── controller
+│   │   ├── download.test.cjs
+│   │   ├── files.test.cjs
+│   │   ├── helpers.cjs
+│   │   └── upload.test.cjs
+│   ├── dao
+│   │   └── memory-store.test.cjs
+│   └── logic
+│       ├── download.test.cjs
+│       ├── files.test.cjs
+│       └── upload.test.cjs
+└── web
+    ├── index.html
+    ├── network.js
+    ├── render.js
+    └── style.css
 ```

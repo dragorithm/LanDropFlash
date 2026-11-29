@@ -1,0 +1,147 @@
+/*
+Copyright (C) 2026  dragorithm <205645484+dragorithm@users.noreply.github.com>
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+*/
+
+/*
+ * Root element (<html>). Holds the only two colours in the page: --ink is
+ * used for text and every border, --paper for the background. No other
+ * colour is introduced anywhere, which keeps the page strictly black and
+ * white. color-scheme tells the browser to render built-in widgets (scroll
+ * bars, text selection) in light mode rather than following the OS theme.
+ */
+:root {
+    color-scheme: light;
+    --ink: black;
+    --paper: white;
+}
+
+/*
+ * Page body. Constrains the whole layout to a readable column that stays
+ * centred on wide screens, and sets the base font used by every element.
+ */
+body {
+    margin: 0 auto;
+    max-width: 40rem;
+    padding: 1rem;
+    font: 1rem/1.5 system-ui, sans-serif;
+    color: var(--ink);
+    background: var(--paper);
+}
+
+/*
+ * Top bar (<header>): the always-visible strip holding the uploader name
+ * field and the Upload button. Laid out as a single row, with a rule below
+ * to separate it from the file list.
+ */
+header {
+    display: flex;
+    gap: 0.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--ink);
+}
+
+/*
+ * Text field and buttons in general: the uploader name <input> in the top
+ * bar and every <button> (Upload, and one Download per row). Strips the
+ * platform default look down to a plain outline box so both elements share
+ * the same minimal appearance.
+ */
+input,
+button {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 1px solid var(--ink);
+    padding: 0.25rem 0.5rem;
+}
+
+/*
+ * Text inputs (the uploader name field). Takes the remaining width of the
+ * top bar, leaving room for the Upload button. min-width: 0 lets the field
+ * shrink below its default size instead of overflowing narrow screens. The
+ * hidden file picker is also an <input>, but `hidden` removes it from
+ * layout, so these rules do not affect it.
+ */
+input {
+    flex: 1;
+    min-width: 0;
+}
+
+/*
+ * Buttons: the Upload button in the top bar and the Download button on each
+ * list row. Only a pointer cursor is added, on top of the shared outline
+ * style above.
+ */
+button {
+    cursor: pointer;
+}
+
+/*
+ * File list container (<ul id="files">). Dropped its default bullets,
+ * indentation and spacing so the rows line up flush with the top bar.
+ */
+ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/*
+ * One file row (<li>) inside the list. Puts the file name, the uploader and
+ * the Download button on one line, vertically centred, and draws a rule
+ * under each row.
+ */
+li {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--ink);
+}
+
+/*
+ * Both <p> elements in a row — the file name and the uploader. Removes the
+ * default paragraph margins so the row height stays tight.
+ */
+li p {
+    margin: 0;
+}
+
+/*
+ * First <p> in a row: the file name. Takes all the space left after the
+ * uploader and the button, and wraps long names at any character instead of
+ * pushing the row wider than the page.
+ */
+li p:first-child {
+    flex: 1;
+    overflow-wrap: anywhere;
+}
+
+/*
+ * Second <p> in a row: the uploader name. Kept on one line so it stays
+ * readable and does not squeeze the file name next to it.
+ */
+li p:nth-child(2) {
+    white-space: nowrap;
+}
+
+/*
+ * Status line (<p id="status">) below the list, used for "uploading…" and
+ * error messages. Spaced away from the last row. The element itself stays
+ * hidden until it has a message to show.
+ */
+#status {
+    margin: 1rem 0 0;
+}
