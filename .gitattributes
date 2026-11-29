@@ -1,2 +1,6 @@
 # Use LF line endings for files Git detects as text
 * text=auto eol=lf
+
+# Generated diagram: treat it as binary so Git never diffs or merges its
+# contents. `binary` is a macro for `-diff -merge -text`.
+*.svg binary

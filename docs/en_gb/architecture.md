@@ -2,6 +2,25 @@
 
 LanDropFlash follows a strict three-layer architecture.
 
+## Module graph
+
+The nodes and edges below come from the `require()` calls in the code. madge
+generates the file, so the diagram cannot drift from the source:
+
+![Module graph](../arch.svg)
+
+`test/` and `web/` are absent: the first is never loaded at run time, and the
+second is a static page that takes no part in the server's module resolution.
+
+Regenerate it after changing any `require()` relation:
+
+```bash
+pnpm arch
+```
+
+The command draws every module reachable from `index.cjs` into `docs/arch.svg`.
+Commit the regenerated file with the change.
+
 ## Layer overview
 
 ```mermaid

@@ -118,6 +118,7 @@ module.exports = Object.freeze({ add, remove, listFiles, get })
 ```bash
 pnpm start       # Start the server
 pnpm test        # Run tests (Jest)
+pnpm arch        # Redraw docs/arch.svg from the require() graph (madge)
 ```
 
 ## Pull Requests
