@@ -49,7 +49,22 @@ const remove = (fileName, uploader, errors) => {
     return true
 }
 
+/**
+ * Return all files grouped by uploader.
+ *
+ * @returns {Object<string, string[]>} A map from uploader name to an array of file names
+ */
+const listFiles = () => {
+    /** @type {Object<string, string[]>} */
+    const result = {}
+    for (const [uploader, names] of filesByUploader) {
+        result[uploader] = [...names]
+    }
+    return result
+}
+
 memoryStore.add = add
 memoryStore.remove = remove
+memoryStore.listFiles = listFiles
 
 module.exports = memoryStore

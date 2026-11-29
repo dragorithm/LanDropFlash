@@ -31,6 +31,30 @@ describe('dao/memory-store', () => {
         })
     })
 
+    describe('listFiles', () => {
+        it('returns an empty object when no files are stored', () => {
+            const result = store.listFiles()
+            expect(result).toEqual({})
+        })
+
+        it('groups files by uploader', () => {
+            store.add('a.txt', 'alice', errors)
+            store.add('b.txt', 'alice', errors)
+            store.add('c.txt', 'bob', errors)
+
+            const result = store.listFiles()
+            expect(result.alice).toEqual(['a.txt', 'b.txt'])
+            expect(result.bob).toEqual(['c.txt'])
+        })
+
+        it('removes an uploader entry when all their files are removed', () => {
+            store.add('tmp.txt', 'eve', errors)
+            store.remove('tmp.txt', 'eve', errors)
+            const result = store.listFiles()
+            expect(result.eve).toBeUndefined()
+        })
+    })
+
     describe('remove', () => {
         it('removes an existing record and returns true', () => {
             store.add('doc.txt', 'bob', errors)

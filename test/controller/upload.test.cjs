@@ -46,6 +46,60 @@ function postUpload(body, opts = {}) {
     })
 }
 
+/**
+ * Helper: perform a GET /api/files request.
+ *
+ * @returns {Promise<{status: number, body: object}>}
+ */
+function getFiles() {
+    return new Promise((resolve, reject) => {
+        const server = app.listen(0, () => {
+            const { port } = server.address()
+            const chunks = []
+            const req = http.request(
+                { hostname: '127.0.0.1', port, path: '/api/files', method: 'GET' },
+                (res) => {
+                    res.on('data', (c) => chunks.push(c))
+                    res.on('end', () => {
+                        server.close()
+                        const json = chunks.length
+                            ? JSON.parse(Buffer.concat(chunks).toString())
+                            : {}
+                        resolve({ status: res.statusCode, body: json })
+                    })
+                },
+            )
+            req.on('error', (err) => {
+                server.close()
+                reject(err)
+            })
+            req.end()
+        })
+    })
+}
+
+describe('controller/files', () => {
+    describe('GET /api/files', () => {
+        it('returns 200 with an empty object when no files are stored', async () => {
+            const { status, body } = await getFiles()
+            expect(status).toBe(200)
+            expect(body).toEqual({})
+        })
+
+        it('returns files grouped by uploader after uploads', async () => {
+            await postUpload('file_name=a.txt&uploader=alice')
+            await postUpload('file_name=b.txt&uploader=alice')
+            await postUpload('file_name=c.txt&uploader=bob')
+
+            const { status, body } = await getFiles()
+            expect(status).toBe(200)
+            expect(body.alice).toContain('a.txt')
+            expect(body.alice).toContain('b.txt')
+            expect(body.bob).toContain('c.txt')
+        })
+    })
+})
+
 describe('controller/upload', () => {
     describe('POST /api/upload — success', () => {
         it('returns 201 when all required fields are provided', async () => {
