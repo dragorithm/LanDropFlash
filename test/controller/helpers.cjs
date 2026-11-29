@@ -18,15 +18,49 @@ const http = require('node:http')
 const app = require('../../app.cjs')
 
 /**
- * Perform a POST /api/upload request.
+ * Build a multipart/form-data request body and its boundary.
  *
- * @param {string} body - URL-encoded body string or empty for none
- * @param {object} [opts] - Additional options
- * @param {string} [opts.contentType] - Override Content-Type
+ * @param {object} fields - Key-value string fields
+ * @param {Buffer} [fileContent] - Optional file buffer
+ * @param {string} [fileName] - File name when fileContent is provided
+ * @returns {{ body: Buffer, contentType: string }}
+ */
+function buildMultipart(fields, fileContent, fileName) {
+    const boundary = '----TestBoundary' + Date.now()
+    const parts = []
+
+    for (const [key, value] of Object.entries(fields)) {
+        parts.push(Buffer.from(
+            `--${boundary}\r\nContent-Disposition: form-data; name="${key}"\r\n\r\n${value}\r\n`
+        ))
+    }
+
+    if (fileContent) {
+        parts.push(Buffer.from(
+            `--${boundary}\r\nContent-Disposition: form-data; name="file"; filename="${fileName || 'file'}"\r\nContent-Type: application/octet-stream\r\n\r\n`
+        ))
+        parts.push(fileContent)
+        parts.push(Buffer.from('\r\n'))
+    }
+
+    parts.push(Buffer.from(`--${boundary}--\r\n`))
+    return {
+        body: Buffer.concat(parts),
+        contentType: `multipart/form-data; boundary=${boundary}`,
+    }
+}
+
+/**
+ * Perform a POST /api/upload request using multipart/form-data.
+ *
+ * @param {object} fields - e.g. { file_name: 'x.txt', uploader: 'alice' }
+ * @param {Buffer} [fileContent] - Optional file buffer
+ * @param {string} [fileName] - File name for the file part
  * @returns {Promise<{status: number, body: object}>}
  */
-function postUpload(body, opts = {}) {
+function postUpload(fields, fileContent, fileName) {
     return new Promise((resolve, reject) => {
+        const { body, contentType } = buildMultipart(fields, fileContent, fileName)
         const server = app.listen(0, () => {
             const { port } = server.address()
             const chunks = []
@@ -37,8 +71,8 @@ function postUpload(body, opts = {}) {
                     path: '/api/upload',
                     method: 'POST',
                     headers: {
-                        'Content-Type': opts.contentType || 'application/x-www-form-urlencoded',
-                        'Content-Length': Buffer.byteLength(body),
+                        'Content-Type': contentType,
+                        'Content-Length': body.length,
                     },
                 },
                 (res) => {

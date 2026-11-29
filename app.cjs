@@ -13,25 +13,14 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-/**
- * Copyright (C) 2026  dragorithm <205645484+dragorithm@users.noreply.github.com>
- *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the Apache License 2.0 as published
- * by the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * Apache License 2.0 for more details.
- *
- * You should have received a copy of the Apache License 2.0
- * along with this program.  If not, see <https://www.apache.org/licenses/LICENSE-2.0>.
- */
 const express = require('express')
+const multer = require('multer')
 const uploadController = require('./controller/upload.cjs')
 const filesController = require('./controller/files.cjs')
+const downloadController = require('./controller/download.cjs')
+
+const maxBytes = (parseInt(process.env.MAX_UPLOAD_MIB, 10) || 3096) * 1024 * 1024
+const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: maxBytes } })
 
 /** @type {import('express').Express} */
 const app = express()
@@ -39,7 +28,8 @@ const app = express()
 app.use(express.urlencoded({ extended: false }))
 app.use(express.json())
 
-app.post('/api/upload', uploadController)
+app.post('/api/upload', upload.single('file'), uploadController)
 app.get('/api/files', filesController)
+app.get('/api/download/:uploader/:name', downloadController)
 
 module.exports = app

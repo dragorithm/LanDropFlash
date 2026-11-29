@@ -71,6 +71,32 @@ describe('dao/memory-store', () => {
         })
     })
 
+    describe('get', () => {
+        it('retrieves a stored record with content', () => {
+            const content = Buffer.from('hello')
+            store.add('dl.txt', 'alice', errors, content)
+            const record = store.get('dl.txt', 'alice', errors)
+            expect(record).not.toBeNull()
+            expect(record.fileName).toBe('dl.txt')
+            expect(record.uploader).toBe('alice')
+            expect(record.content).toEqual(content)
+        })
+
+        it('returns null when the record does not exist', () => {
+            const record = store.get('missing.txt', 'alice', errors)
+            expect(record).toBeNull()
+            expect(errors).toHaveLength(1)
+        })
+
+        it('returns null when only the uploader is wrong', () => {
+            store.add('mine.txt', 'alice', errors)
+            errors = []
+            const record = store.get('mine.txt', 'bob', errors)
+            expect(record).toBeNull()
+            expect(errors).toHaveLength(1)
+        })
+    })
+
     describe('remove', () => {
         it('removes an existing record and returns true', () => {
             store.add('doc.txt', 'bob', errors)

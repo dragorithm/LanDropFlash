@@ -24,10 +24,11 @@ const store = require('../dao/memory-store.cjs')
  * @param {string} fileName - Name of the file
  * @param {string} uploader - Identifier of the uploader
  * @param {Array<string>} errors - Collects error messages on failure
+ * @param {Buffer} [content] - Raw file content (optional)
  * @returns {boolean} `true` if the record was added, `false` otherwise
  */
-const addFile = (fileName, uploader, errors) => {
-    return store.add(fileName, uploader, errors)
+const addFile = (fileName, uploader, errors, content) => {
+    return store.add(fileName, uploader, errors, content)
 }
 
 /**

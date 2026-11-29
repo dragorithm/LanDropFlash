@@ -10,10 +10,11 @@ Upload a file.
 
 Content-Type: `multipart/form-data`
 
-| Field       | Type   | Required | Description         |
-| ----------- | ------ | -------- | ------------------- |
-| `file_name` | string | yes      | Name of the file    |
-| `uploader`  | string | yes      | Uploader identifier |
+| Field       | Type           | Required | Description                      |
+| ----------- | -------------- | -------- | -------------------------------- |
+| `file`      | file (binary)  | yes      | The file content to upload       |
+| `file_name` | string         | yes      | Name of the file                 |
+| `uploader`  | string         | yes      | Uploader identifier              |
 
 ```json
 {
@@ -28,7 +29,7 @@ Content-Type: `multipart/form-data`
 | ----------------------- | --------------------------------------- |
 | `201 Created`           | File uploaded successfully              |
 | `400 Bad Request`       | Missing required fields or invalid data |
-| `413 Content Too Large` | File exceeds size limit                 |
+| `413 Content Too Large` | File exceeds the maximum allowed size (`MAX_UPLOAD_MIB`) |
 
 ### curl
 
@@ -70,4 +71,38 @@ The response object uses uploader names as keys and arrays of file names as valu
 
 ```bash
 curl -i 'http://localhost:53127/api/files'
+```
+
+## GET /api/download/{uploader}/{name}
+
+### description
+
+Download a file from the specified uploader. File names are unique per uploader.
+
+### request
+
+No query parameters or request body are required.
+
+| Field    | Location | Type   | Required | Description       |
+| -------- | -------- | ------ | -------- | ----------------- |
+| uploader | path     | string | yes      | The uploader name |
+| name     | path     | string | yes      | The file name     |
+
+`uploader` is the group key returned by `GET /api/files`, and `name` is a file name in that group. URL-encode each path parameter separately when constructing the URL.
+
+### response
+
+| Status code       | Description                                           |
+| ----------------- | ----------------------------------------------------- |
+| `200 OK`          | Returns the file contents                             |
+| `400 Bad Request` | A path parameter is invalid                           |
+| `404 Not Found`   | The specified uploader has no file with the given name |
+
+The response body contains the raw file bytes. `Content-Type` is set to the file's media type, or `application/octet-stream` if it is unknown. `Content-Disposition` is set to `attachment` and includes the original file name.
+
+### curl
+
+```bash
+curl --fail --output photo.png \
+  'http://localhost:53127/api/download/anonymous/photo.png'
 ```

@@ -13,10 +13,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-const memoryStore = {}
 
-/** @type {Map<string, Set<string>>} */
-const filesByUploader = new Map()
+/** @type {Map<string, Map<string, Buffer>>} */
+const records = new Map()
 
 /**
  * Add a file record to the in-memory store.
@@ -27,15 +26,14 @@ const filesByUploader = new Map()
  * @param {string} fileName  - Name of the file
  * @param {string} uploader  - Identifier of the uploader
  * @param {Array<string>} errors - Collects error messages on failure
+ * @param {Buffer} [content] - Raw file content (optional, used by download)
  * @returns {boolean} Always returns `true`
  */
-const add = (fileName, uploader, errors) => {
-    const key = fileName + '|' + uploader
-    memoryStore[key] = { fileName, uploader }
-    if (!filesByUploader.has(uploader)) {
-        filesByUploader.set(uploader, new Set())
+const add = (fileName, uploader, errors, content) => {
+    if (!records.has(uploader)) {
+        records.set(uploader, new Map())
     }
-    filesByUploader.get(uploader).add(fileName)
+    records.get(uploader).set(fileName, content)
     return true
 }
 
@@ -48,18 +46,14 @@ const add = (fileName, uploader, errors) => {
  * @returns {boolean} `true` if the record existed and was removed, `false` otherwise
  */
 const remove = (fileName, uploader, errors) => {
-    const key = fileName + '|' + uploader
-    if (!memoryStore[key]) {
+    const userFiles = records.get(uploader)
+    if (!userFiles || !userFiles.has(fileName)) {
         errors.push('file not found for the given name and uploader')
         return false
     }
-    delete memoryStore[key]
-    const names = filesByUploader.get(uploader)
-    if (names) {
-        names.delete(fileName)
-        if (names.size === 0) {
-            filesByUploader.delete(uploader)
-        }
+    userFiles.delete(fileName)
+    if (userFiles.size === 0) {
+        records.delete(uploader)
     }
     return true
 }
@@ -72,14 +66,31 @@ const remove = (fileName, uploader, errors) => {
 const listFiles = () => {
     /** @type {Object<string, string[]>} */
     const result = {}
-    for (const [uploader, names] of filesByUploader) {
-        result[uploader] = [...names]
+    for (const [uploader, userFiles] of records) {
+        result[uploader] = [...userFiles.keys()]
     }
     return result
 }
 
-memoryStore.add = add
-memoryStore.remove = remove
-memoryStore.listFiles = listFiles
+/**
+ * Retrieve a file record together with its content.
+ *
+ * @param {string} fileName  - Name of the file
+ * @param {string} uploader  - Identifier of the uploader
+ * @param {Array<string>} errors - Collects error messages on failure
+ * @returns {{fileName: string, uploader: string, content: Buffer}|null} The record, or `null` if not found
+ */
+const get = (fileName, uploader, errors) => {
+    const userFiles = records.get(uploader)
+    if (!userFiles || !userFiles.has(fileName)) {
+        errors.push('file not found for the given name and uploader')
+        return null
+    }
+    return { fileName, uploader, content: userFiles.get(fileName) }
+}
+
+const memoryStore = { add, remove, listFiles, get }
+
+Object.freeze(memoryStore)
 
 module.exports = memoryStore

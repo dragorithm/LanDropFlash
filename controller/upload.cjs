@@ -36,16 +36,15 @@ const upload = (req, res) => {
         return
     }
 
-    const maxBytes = (parseInt(process.env.MAX_UPLOAD_MIB, 10) || 3096) * 1024 * 1024
-    const fileSize = req.file ? req.file.size : 0
-    if (fileSize > maxBytes) {
-        logger.warn('upload rejected: file too large', { fileName, size: fileSize })
-        res.status(413).json({ error: 'File exceeds the maximum allowed size' })
+    if (!req.file) {
+        logger.warn('upload rejected: no file attached')
+        res.status(400).json({ error: 'A file must be attached' })
         return
     }
 
     const errors = []
-    const ok = addFile(fileName, uploader, errors)
+    const content = req.file.buffer
+    const ok = addFile(fileName, uploader, errors, content)
     if (!ok) {
         res.status(400).json({ error: errors.join('; ') })
         return
