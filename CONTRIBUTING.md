@@ -65,3 +65,5 @@ BREAKING CHANGE: The upload response field `id` has been renamed to
 - Keep changes focused and limited to a single purpose.
 - Ensure commit messages follow the convention above.
 - Update relevant documentation (under `docs/`) when changing behaviour.
+
+See [docs/en_gb/architecture.md](./docs/en_gb/architecture.md) for the project architecture overview.

@@ -43,8 +43,9 @@ BREAKING CHANGE: The upload response field `id` has been renamed to
 ## 代码风格
 
 - **缩进**: `.cjs` 和 `.js` 文件使用 4 个空格
-- **分号**: 移除（遵循 `js/ts.format.semicolons`: `remove`）
+- **分号**: 移除 (遵循 `js/ts.format.semicolons`: `remove`)
 - **注释**: 必须使用英式英语
+- **标点**: 中文文档使用英文标点, 末尾不加句号
 
 ## 开发环境
 
@@ -62,3 +63,5 @@ BREAKING CHANGE: The upload response field `id` has been renamed to
 - 保持改动聚焦且单一用途
 - 确保提交消息遵循上述约定
 - 修改行为时同步更新 `docs/` 下的相关文档
+
+架构概览请见 [docs/zh_cn/architecture.md](./zh_cn/architecture.md)
