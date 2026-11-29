@@ -1,0 +1,41 @@
+# CONTRIBUTING
+
+## 提交规范
+
+本项目使用 Conventional Commits, 提交消息的首行格式如下:
+
+```text
+<type>(<scope>): <description>
+```
+
+- `scope` 可省略, 用于标明受影响的模块, 例如 `upload` 或 `api`
+- `description` 简要说明本次改动
+
+| 类型       | 用途                         |
+| ---------- | ---------------------------- |
+| `feat`     | 新增功能                     |
+| `fix`      | 修复问题                     |
+| `docs`     | 更新文档                     |
+| `refactor` | 重构代码                     |
+| `test`     | 新增或修改测试               |
+| `chore`    | 更新依赖, 项目配置等维护工作 |
+
+约束: 提交语言使用英式英语
+
+示例:
+
+```text
+feat(upload): support uploading multiple files
+fix(upload): allow empty files to be uploaded
+docs(api): add an example response for the upload endpoint
+chore: update the pnpm version
+```
+
+如果改动不向后兼容, 在冒号前加 `!`, 并在 `BREAKING CHANGE:` 页脚说明影响和迁移方式
+
+```text
+feat(api)!: rename the upload response field
+
+BREAKING CHANGE: The upload response field `id` has been renamed to
+`fileId`. Update clients to read `fileId` instead of `id`. 上传响应中的 id 改为 fileId, 客户端需更新字段读取逻辑
+```

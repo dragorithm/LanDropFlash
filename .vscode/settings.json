@@ -1,0 +1,12 @@
+{
+    "[javascript]": {
+        "editor.tabSize": 4,
+        "editor.indentSize": 4
+    },
+    "[javascript-commonjs]": {
+        "editor.tabSize": 4,
+        "editor.indentSize": 4
+    },
+    "js/ts.format.semicolons": "remove",
+    "cSpell.language": "en-GB"
+}
