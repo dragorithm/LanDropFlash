@@ -1,0 +1,81 @@
+const store = require('../../dao/memory-store.cjs')
+
+describe('dao/memory-store', () => {
+    /** @type {string[]} */
+    let errors
+
+    beforeEach(() => {
+        errors = []
+    })
+
+    describe('add', () => {
+        it('adds a file record and returns true', () => {
+            const result = store.add('photo.png', 'alice', errors)
+            expect(result).toBe(true)
+            expect(errors).toHaveLength(0)
+        })
+
+        it('overwrites an existing record silently and returns true', () => {
+            store.add('photo.png', 'alice', errors)
+            const result = store.add('photo.png', 'alice', errors)
+            expect(result).toBe(true)
+            expect(errors).toHaveLength(0)
+        })
+
+        it('stores records with the same fileName but different uploaders', () => {
+            store.add('photo.png', 'alice', errors)
+            store.add('photo.png', 'bob', errors)
+            // Remove each — both should succeed
+            expect(store.remove('photo.png', 'alice', errors)).toBe(true)
+            expect(store.remove('photo.png', 'bob', errors)).toBe(true)
+        })
+    })
+
+    describe('remove', () => {
+        it('removes an existing record and returns true', () => {
+            store.add('doc.txt', 'bob', errors)
+            const result = store.remove('doc.txt', 'bob', errors)
+            expect(result).toBe(true)
+            expect(errors).toHaveLength(0)
+        })
+
+        it('returns false when the record does not exist', () => {
+            const result = store.remove('nonexistent.txt', 'alice', errors)
+            expect(result).toBe(false)
+            expect(errors).toHaveLength(1)
+            expect(errors[0]).toBe('file not found for the given name and uploader')
+        })
+
+        it('returns false when only fileName is wrong', () => {
+            store.add('real.txt', 'alice', errors)
+            const result = store.remove('wrong.txt', 'alice', errors)
+            expect(result).toBe(false)
+            expect(errors).toHaveLength(1)
+        })
+
+        it('returns false when only uploader is wrong', () => {
+            store.add('real.txt', 'alice', errors)
+            const result = store.remove('real.txt', 'bob', errors)
+            expect(result).toBe(false)
+            expect(errors).toHaveLength(1)
+        })
+
+        it('removing the same record twice returns false on second call', () => {
+            store.add('once.txt', 'alice', errors)
+            expect(store.remove('once.txt', 'alice', errors)).toBe(true)
+            errors = []
+            const result = store.remove('once.txt', 'alice', errors)
+            expect(result).toBe(false)
+            expect(errors).toHaveLength(1)
+        })
+
+        it('cleans up errors array on a fresh remove-call when errors has prior entries', () => {
+            store.add('a.txt', 'alice', errors)
+            errors.push('stale error')
+            const result = store.remove('a.txt', 'alice', errors)
+            expect(result).toBe(true)
+            // errors should still have the stale entry plus nothing else
+            expect(errors).toContain('stale error')
+        })
+    })
+})
