@@ -10,11 +10,11 @@ Upload a file.
 
 Content-Type: `multipart/form-data`
 
-| Field       | Type           | Required | Description                      |
-| ----------- | -------------- | -------- | -------------------------------- |
-| `file`      | file (binary)  | yes      | The file content to upload       |
-| `file_name` | string         | yes      | Name of the file                 |
-| `uploader`  | string         | yes      | Uploader identifier              |
+| Field       | Type          | Required | Description                |
+| ----------- | ------------- | -------- | -------------------------- |
+| `file`      | file (binary) | yes      | The file content to upload |
+| `file_name` | string        | yes      | Name of the file           |
+| `uploader`  | string        | yes      | Uploader identifier        |
 
 ```json
 {
@@ -25,10 +25,10 @@ Content-Type: `multipart/form-data`
 
 ### Response
 
-| Status Code             | Description                             |
-| ----------------------- | --------------------------------------- |
-| `201 Created`           | File uploaded successfully              |
-| `400 Bad Request`       | Missing required fields or invalid data |
+| Status Code             | Description                                              |
+| ----------------------- | -------------------------------------------------------- |
+| `201 Created`           | File uploaded successfully                               |
+| `400 Bad Request`       | Missing required fields or invalid data                  |
 | `413 Content Too Large` | File exceeds the maximum allowed size (`MAX_UPLOAD_MIB`) |
 
 ### curl
@@ -54,9 +54,9 @@ No query parameters or request body required.
 
 Content-Type: `application/json`
 
-| Status Code | Description                  |
-| ----------- | ---------------------------- |
-| `200 OK`    | File list returned           |
+| Status Code | Description        |
+| ----------- | ------------------ |
+| `200 OK`    | File list returned |
 
 The response object uses uploader names as keys and arrays of file names as values. Returns `{}` when no uploads exist.
 
@@ -92,10 +92,10 @@ No query parameters or request body are required.
 
 ### response
 
-| Status code       | Description                                           |
-| ----------------- | ----------------------------------------------------- |
-| `200 OK`          | Returns the file contents                             |
-| `400 Bad Request` | A path parameter is invalid                           |
+| Status code       | Description                                            |
+| ----------------- | ------------------------------------------------------ |
+| `200 OK`          | Returns the file contents                              |
+| `400 Bad Request` | A path parameter is invalid                            |
 | `404 Not Found`   | The specified uploader has no file with the given name |
 
 The response body contains the raw file bytes. `Content-Type` is set to the file's media type, or `application/octet-stream` if it is unknown. `Content-Disposition` is set to `attachment` and includes the original file name.
