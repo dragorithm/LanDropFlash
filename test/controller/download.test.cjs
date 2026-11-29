@@ -67,7 +67,7 @@ describe('controller/download', () => {
 
         it('downloads a stored file with correct content type and disposition', async () => {
             // Upload a file with content first
-            const { postUpload } = require('./helpers.cjs')
+            const postUpload = require('./helpers.cjs')
             // We need multer to set req.file, so use a direct store add for this test
             const store = require('../../dao/memory-store.cjs')
             const content = Buffer.from('hello world')

@@ -27,4 +27,4 @@ const listFiles = () => {
     return store.listFiles()
 }
 
-module.exports = { listFiles }
+module.exports = listFiles

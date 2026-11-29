@@ -15,7 +15,7 @@
  */
 
 const { addFile } = require('../../logic/upload.cjs')
-const { listFiles } = require('../../logic/files.cjs')
+const listFiles = require('../../logic/files.cjs')
 
 describe('logic/files', () => {
     /** @type {string[]} */

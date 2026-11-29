@@ -15,7 +15,7 @@
  */
 
 const logger = require('../logger.cjs')
-const { getFile } = require('../logic/download.cjs')
+const getFile = require('../logic/download.cjs')
 
 /**
  * Handle `GET /api/download/:uploader/:name`.

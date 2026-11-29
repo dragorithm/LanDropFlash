@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 const logger = require('../logger.cjs')
-const { listFiles } = require('../logic/files.cjs')
+const listFiles = require('../logic/files.cjs')
 
 /**
  * Handle `GET /api/files`.

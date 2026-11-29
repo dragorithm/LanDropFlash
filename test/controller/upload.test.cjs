@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-const { postUpload } = require('./helpers.cjs')
+const postUpload = require('./helpers.cjs')
 
 describe('controller/upload', () => {
     describe('POST /api/upload — success', () => {

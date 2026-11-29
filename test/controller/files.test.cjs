@@ -58,7 +58,7 @@ describe('controller/files', () => {
         })
 
         it('returns files grouped by uploader after uploads', async () => {
-            const { postUpload } = require('./helpers.cjs')
+            const postUpload = require('./helpers.cjs')
             const content = Buffer.from('dummy')
             await postUpload({ file_name: 'a.txt', uploader: 'alice' }, content, 'a.txt')
             await postUpload({ file_name: 'b.txt', uploader: 'alice' }, content, 'b.txt')

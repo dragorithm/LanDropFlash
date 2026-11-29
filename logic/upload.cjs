@@ -45,4 +45,6 @@ const removeFile = (fileName, uploader, errors) => {
     return store.remove(fileName, uploader, errors)
 }
 
-module.exports = { addFile, removeFile }
+const upload = { addFile, removeFile }
+Object.freeze(upload)
+module.exports = upload

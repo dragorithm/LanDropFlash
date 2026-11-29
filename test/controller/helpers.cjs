@@ -96,4 +96,4 @@ function postUpload(fields, fileContent, fileName) {
     })
 }
 
-module.exports = { postUpload }
+module.exports = postUpload

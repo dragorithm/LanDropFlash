@@ -30,4 +30,4 @@ const getFile = (fileName, uploader, errors) => {
     return store.get(fileName, uploader, errors)
 }
 
-module.exports = { getFile }
+module.exports = getFile

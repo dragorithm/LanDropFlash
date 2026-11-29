@@ -46,6 +46,21 @@ BREAKING CHANGE: The upload response field `id` has been renamed to
 - **分号**: 移除 (遵循 `js/ts.format.semicolons`: `remove`)
 - **注释**: 必须使用英式英语
 - **标点**: 中文文档使用英文标点, 末尾不加句号
+- **尾行**: 每个文本文件必须以空行结尾
+
+### 模块导出
+
+模块只公开一个函数时, 直接导出该函数, 让调用方通过 `require()` 取得函数本身:
+
+```js
+module.exports = getFile
+```
+
+模块公开多个成员时, 用冻结对象统一导出, 防止调用方意外添加, 删除或替换导出成员:
+
+```js
+module.exports = Object.freeze({ add, remove, listFiles, get })
+```
 
 ## 开发环境
 

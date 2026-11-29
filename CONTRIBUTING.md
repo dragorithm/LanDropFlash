@@ -48,6 +48,21 @@ BREAKING CHANGE: The upload response field `id` has been renamed to
 - **Indentation**: 4 spaces for `.cjs` and `.js` files.
 - **Semicolons**: removed (following `js/ts.format.semicolons`: `remove`).
 - **Comments**: must be written in **British English (en-GB)**.
+- **Trailing newline**: every text file must end with an empty line.
+
+### Module exports
+
+When a module exposes only one function, export it directly so that `require()` returns the function itself:
+
+```js
+module.exports = getFile
+```
+
+When a module exposes multiple members, export them as a frozen object to prevent the caller from accidentally adding, deleting or replacing members:
+
+```js
+module.exports = Object.freeze({ add, remove, listFiles, get })
+```
 
 ## Development Setup
 
