@@ -1,0 +1,135 @@
+# LanDropFlash — Agent Guide
+
+## Before You Start
+
+> Read [`CONTRIBUTING.md`](./CONTRIBUTING.md) first — it defines the commit convention, code
+> style, module export rules, development setup, and pull request guidelines that
+> every change must follow.
+
+## Project Overview
+
+LanDropFlash is a local network (LAN) file sharing application built with
+Node.js and Express. It allows devices on the same local network to upload,
+download, and share files through a simple web interface.
+
+- **Runtime**: Node.js (CommonJS)
+- **Framework**: Express 5
+- **Language**: JavaScript
+- **Package manager**: pnpm 12
+- **Licence**: Apache-2.0
+
+## Key Files
+
+| Path               | Purpose                                     |
+| ------------------ | ------------------------------------------- |
+| `index.cjs`        | Entry point — starts the server             |
+| `app.cjs`          | Express application setup                   |
+| `logger.cjs`       | Logging utility                             |
+| `dao/`             | Data access layer                           |
+| `controller/`      | Route handlers                              |
+| `logic/`           | Business logic                              |
+| `docs/`            | Documentation                               |
+| `test/`            | Test suites                                 |
+| `.env`             | Environment variables (port, host, etc.)    |
+
+## Development Conventions
+
+### Commit Convention
+
+Follow [Conventional Commits](https://www.conventionalcommits.org/):
+
+```
+<type>(<scope>): <description>
+```
+
+- `scope` is optional and indicates the affected module, e.g. `upload` or `api`
+- `description` is a short summary of the change
+
+| Type       | Usage                                |
+| ---------- | ------------------------------------ |
+| `feat`     | A new feature                        |
+| `fix`      | A bug fix                            |
+| `docs`     | Documentation changes                |
+| `refactor` | Code refactoring                     |
+| `test`     | Adding or updating tests             |
+| `chore`    | Dependency / configuration / tooling |
+
+**Language constraint**: commit messages must be written in **British English (en-GB)**.
+
+Examples:
+
+```text
+feat(upload): support uploading multiple files
+fix(upload): allow empty files to be uploaded
+docs(api): add an example response for the upload endpoint
+chore: update the pnpm version
+```
+
+#### Breaking Changes
+
+If a change is not backward-compatible, append `!` before the colon and include
+a `BREAKING CHANGE:` footer explaining the impact and migration steps:
+
+```text
+feat(api)!: rename the upload response field
+
+BREAKING CHANGE: The upload response field `id` has been renamed to
+`fileId`. Update clients to read `fileId` instead of `id`.
+```
+
+### Code Style
+
+- **Indentation**: 4 spaces for `.cjs` and `.js` files.
+- **Semicolons**: removed (following `js/ts.format.semicolons`: `remove`).
+- **Comments**: must be written in **British English (en-GB)**.
+- **Trailing newline**: every text file must end with an empty line.
+
+#### Module Exports
+
+When a module exposes only one function, export it directly so that `require()`
+returns the function itself:
+
+```js
+module.exports = getFile
+```
+
+When a module exposes multiple members, export them as a frozen object to
+prevent the caller from accidentally adding, deleting or replacing members:
+
+```js
+module.exports = Object.freeze({ add, remove, listFiles, get })
+```
+
+### Development Setup
+
+1. Ensure [Node.js](https://nodejs.org/) and [pnpm](https://pnpm.io/) are installed.
+2. Clone the repository and install dependencies:
+
+   ```bash
+   git clone <repo-url>
+   cd LanDropFlash
+   pnpm install
+   ```
+
+### Running the Project
+
+```bash
+pnpm start       # Start the server
+pnpm test        # Run tests (Jest)
+```
+
+## Pull Requests
+
+- Keep changes focused and limited to a single purpose.
+- Ensure commit messages follow the convention above.
+- Update relevant documentation (under `docs/`) when changing behaviour.
+
+## Architecture
+
+See [docs/en_gb/architecture.md](./docs/en_gb/architecture.md) for the full
+architecture overview.
+
+---
+
+*This file is read by AI coding agents (e.g. DeepSeek Harness) to understand
+the project. Keep it in sync with actual project conventions.*
