@@ -71,6 +71,10 @@ const renderFiles = (grouped) => {
 
 /**
  * Reload the list from the server, reporting failures in the status line.
+ *
+ * The server only says *that* the list changed, so the data always comes
+ * from `GET /api/files`. That keeps one source of truth for the contents
+ * and means a dropped stream cannot leave stale rows behind.
  */
 const refreshFiles = async () => {
     try {
@@ -81,7 +85,8 @@ const refreshFiles = async () => {
 }
 
 /**
- * Send the chosen file, then refresh the list.
+ * Send the chosen file. The list refreshes when the server announces the
+ * change over the event stream, so no reload happens here.
  *
  * @param {Event} event - Change event from the file picker
  */
@@ -95,7 +100,7 @@ const onFileChosen = async (event) => {
     setStatus('uploading…')
     try {
         await uploadFile(file, nameInput.value.trim() || 'anonymous')
-        await refreshFiles()
+        setStatus('')
     } catch (error) {
         setStatus(error.message)
     }
@@ -113,4 +118,9 @@ list.addEventListener('click', (event) => {
     window.location.assign(downloadUrl(uploader, name))
 })
 
-refreshFiles()
+const stream = new EventSource('/api/events')
+
+// Fires on the first connection and again after every automatic
+// reconnect, which catches up on any change missed while disconnected.
+stream.onopen = refreshFiles
+stream.addEventListener('files', refreshFiles)

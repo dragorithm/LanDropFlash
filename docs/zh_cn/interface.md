@@ -112,3 +112,40 @@ curl -i 'http://localhost:53127/api/files'
 curl --fail --output photo.png \
   'http://localhost:53127/api/download/anonymous/photo.png'
 ```
+
+---
+
+## GET /api/events
+
+### 说明
+
+订阅文件列表变更通知。这是一条 Server-Sent Events（SSE）长连接，服务器在每次上传成功后推送一个 `files` **事件**，**不携带文件数据**，客户端收到后应自行请求 `GET /api/files` 获取最新列表。
+
+### 请求
+
+无需查询参数或请求体。
+
+### 响应
+
+`200 OK`，`Content-Type: text/event-stream`，`Cache-Control: no-cache`。响应体不会结束，由服务器持续写入。
+
+| 事件 | 说明 |
+| --- | --- |
+| `retry: 3000` | 连接建立后发送一次，告诉浏览器断线后等待 3000 毫秒再重连 |
+| `event: files` | 文件列表可能已变更，客户端应重新拉取列表 |
+| `: ping` | 空闲时每 25 秒发送一次的保活注释行，不是事件 |
+
+```
+retry: 3000
+
+event: files
+data: {}
+```
+
+浏览器内置的 `EventSource` 会自动重连，并在 `onopen` 触发时重新拉取一次列表，因此断线期间的变更不会丢失。
+
+### 示例
+
+```bash
+curl -N 'http://localhost:53127/api/events'
+```

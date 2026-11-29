@@ -50,8 +50,11 @@ flowchart LR
 | `POST /api/upload`           | `controller/upload.cjs`   | `logic/upload.cjs`   | `add`       |
 | `GET /api/files`             | `controller/files.cjs`    | `logic/files.cjs`    | `listFiles` |
 | `GET /api/download/:u/:name` | `controller/download.cjs` | `logic/download.cjs` | `get`       |
+| `GET /api/events`            | `controller/events.cjs`   | 无                   | 无          |
 
 `logic/upload.cjs` 还导出了 `removeFile`（对应 DAO 的 `remove`），但当前没有路由使用它。
+
+`GET /api/events` 不读存储：它保持一条 SSE（Server-Sent Events）长连接，只负责通知。上传成功后 `controller/upload.cjs` 调用 [`events.cjs`](../../events.cjs) 广播，客户端收到通知后再自行 `GET /api/files`，因此数据只有一个来源。
 
 ## 约束
 
@@ -62,12 +65,14 @@ flowchart LR
 
 ## 前端
 
-`web/` 是纯静态页面，由 `app.cjs` 通过 `express.static` 挂载在站点根路径，访问 `/` 即返回 `index.html`；页面只通过三个 `/api/*` 端点与服务端交互，不引入任何构建步骤或第三方依赖。
+`web/` 是纯静态页面，由 `app.cjs` 通过 `express.static` 挂载在站点根路径，访问 `/` 即返回 `index.html`；页面只通过四个 `/api/*` 端点与服务端交互，不引入任何构建步骤或第三方依赖。
+
+文件列表不轮询，而是由 `GET /api/events` 推送：页面建立 `EventSource` 连接，服务端在上传成功后推一条 `files` 事件，页面收到后拉取 `GET /api/files` 并整体重绘。首次连接与断线重连由 `EventSource` 的 `onopen` 触发一次拉取，因此不需要在页面加载和上传后各拉一次。
 
 | 文件                       | 职责                                                         |
 | -------------------------- | ------------------------------------------------------------ |
 | `web/index.html`           | 页面结构：常驻的顶部 tab 与文件列表容器                      |
-| `web/render.js`            | 读取 DOM、渲染文件列表、绑定交互事件                         |
+| `web/render.js`            | 读取 DOM、渲染文件列表、绑定交互事件，并维护 SSE 连接        |
 | `web/network.js`           | 封装对 `/api/files`、`/api/upload`、`/api/download` 的请求   |
 | `web/style.css`            | 黑白两色的极简样式                                           |
 
@@ -80,6 +85,7 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 ├── CONTRIBUTING.md
 ├── controller
 │   ├── download.cjs
+│   ├── events.cjs
 │   ├── files.cjs
 │   └── upload.cjs
 ├── COPYING
@@ -93,6 +99,7 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 │       ├── architecture.md
 │       ├── CONTRIBUTING.md
 │       └── interface.md
+├── events.cjs
 ├── index.cjs
 ├── LICENSE-HEADER
 ├── logger.cjs
@@ -104,6 +111,7 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 ├── test
 │   ├── controller
 │   │   ├── download.test.cjs
+│   │   ├── events.test.cjs
 │   │   ├── files.test.cjs
 │   │   ├── helpers.cjs
 │   │   └── upload.test.cjs

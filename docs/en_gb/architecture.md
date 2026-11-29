@@ -51,9 +51,15 @@ flowchart LR
 | `POST /api/upload`           | `controller/upload.cjs`   | `logic/upload.cjs`   | `add`       |
 | `GET /api/files`             | `controller/files.cjs`    | `logic/files.cjs`    | `listFiles` |
 | `GET /api/download/:u/:name` | `controller/download.cjs` | `logic/download.cjs` | `get`       |
+| `GET /api/events`            | `controller/events.cjs`   | none                 | none        |
 
 `logic/upload.cjs` also exports `removeFile` (backed by the DAO's `remove`), but
 no route currently uses it.
+
+`GET /api/events` reads no storage. It holds a Server-Sent Events stream open
+and carries notifications only: after a successful upload,
+`controller/upload.cjs` calls [`events.cjs`](../../events.cjs) to broadcast, and
+each client then fetches `GET /api/files` itself, so the data has one source.
 
 ## Rules
 
@@ -65,13 +71,19 @@ no route currently uses it.
 ## Front end
 
 `web/` is a static page served by `app.cjs` through `express.static` at the site
-root, so `/` returns `index.html`. It talks to the server only through the three
+root, so `/` returns `index.html`. It talks to the server only through the four
 `/api/*` endpoints and needs no build step or third-party dependency.
+
+The file list is not polled. The page opens an `EventSource` on
+`GET /api/events`, the server pushes a `files` event after each upload, and the
+page then fetches `GET /api/files` and redraws the whole list. `onopen` covers
+the first connection and every reconnect, so the page needs no separate fetch on
+load or after an upload.
 
 | File             | Responsibility                                                   |
 | ---------------- | ---------------------------------------------------------------- |
 | `web/index.html` | Page structure: the always-visible tab bar and the file list      |
-| `web/render.js`  | Reads the DOM, renders the file list and binds the interactions   |
+| `web/render.js`  | Reads the DOM, renders the list, binds interactions, holds the stream |
 | `web/network.js` | Wraps requests to `/api/files`, `/api/upload` and `/api/download` |
 | `web/style.css`  | Minimal black-and-white styling                                   |
 
@@ -84,6 +96,7 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 ├── CONTRIBUTING.md
 ├── controller
 │   ├── download.cjs
+│   ├── events.cjs
 │   ├── files.cjs
 │   └── upload.cjs
 ├── COPYING
@@ -97,6 +110,7 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 │       ├── architecture.md
 │       ├── CONTRIBUTING.md
 │       └── interface.md
+├── events.cjs
 ├── index.cjs
 ├── LICENSE-HEADER
 ├── logger.cjs
@@ -108,6 +122,7 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 ├── test
 │   ├── controller
 │   │   ├── download.test.cjs
+│   │   ├── events.test.cjs
 │   │   ├── files.test.cjs
 │   │   ├── helpers.cjs
 │   │   └── upload.test.cjs

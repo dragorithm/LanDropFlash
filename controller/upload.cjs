@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 const logger = require('../logger.cjs')
+const events = require('../events.cjs')
 const { addFile } = require('../logic/upload.cjs')
 
 /**
@@ -51,6 +52,7 @@ const upload = (req, res) => {
     }
 
     logger.info('file uploaded', { fileName, uploader })
+    events.broadcast()
     res.status(201).json({ message: 'File uploaded successfully' })
 }
 

@@ -19,6 +19,7 @@ const path = require('node:path')
 const uploadController = require('./controller/upload.cjs')
 const filesController = require('./controller/files.cjs')
 const downloadController = require('./controller/download.cjs')
+const eventsController = require('./controller/events.cjs')
 
 const maxBytes = (parseInt(process.env.MAX_UPLOAD_MIB, 10) || 3096) * 1024 * 1024
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: maxBytes } })
@@ -33,5 +34,6 @@ app.use(express.static(path.join(__dirname, 'web')))
 app.post('/api/upload', upload.single('file'), uploadController)
 app.get('/api/files', filesController)
 app.get('/api/download/:uploader/:name', downloadController)
+app.get('/api/events', eventsController)
 
 module.exports = app

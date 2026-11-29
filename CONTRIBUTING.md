@@ -100,6 +100,60 @@ When a module exposes multiple members, export them as a frozen object to preven
 module.exports = Object.freeze({ add, remove, listFiles, get })
 ```
 
+## Change Broadcasts
+
+The web page never polls. It holds one `EventSource` open on `GET /api/events`
+and redraws the list only when the server says it has changed:
+
+> **Every route that writes to the store must call `events.broadcast()` once the
+> write has succeeded.** A write without a broadcast leaves every open page
+> showing stale data until someone reloads it by hand.
+
+```js
+const events = require('../events.cjs')
+
+const remove = (req, res) => {
+    const ok = removeFile(name, uploader, errors)
+    if (!ok) {
+        res.status(404).json({ error: errors.join('; ') })
+        return
+    }
+    events.broadcast()          // after the store changed, before the reply
+    res.status(204).end()
+}
+```
+
+Call it **after** the write succeeds and **before** the response is sent, so a
+failed write never announces a change. `broadcast()` is fire-and-forget: it
+sends no payload, never reads the store and cannot fail.
+
+### Why the broadcast is needed
+
+The server is the only place that knows the file list changed, and HTTP gives
+the browser no way to notice on its own. Without a notification there are only
+two alternatives, and both are worse:
+
+| Alternative | Problem |
+| ----------- | ------- |
+| The page polls `GET /api/files` on a timer | Wasted requests when nothing changes, and a visible delay before a new file appears |
+| The page refetches after its own upload | Helps only the uploader; everyone else keeps a stale list |
+
+A server push fixes both: nobody asks while nothing changes, and every open page
+learns within a round trip. `events.cjs` is a registry of open streams, not a
+watcher of the store — it cannot detect a change by itself. The write site is
+the only code that knows a write just happened, which is why the call belongs
+there. Keep it in the **controller**: a controller knows both that the write
+succeeded and that HTTP is involved, while `logic/` must not know about the
+socket and `dao/` must not know about the transport.
+
+Two smaller rules follow from this:
+
+- **No cross-layer broadcast.** Do not call `events.broadcast()` from `dao/` or
+  `logic/`; return success to the controller and announce it there.
+- **Test the notification.** A new write route needs a test that connects to
+  `GET /api/events` and expects an `event: files` frame, as
+  [`test/controller/events.test.cjs`](./test/controller/events.test.cjs) does.
+
 ## Development Setup
 
 1. Ensure [Node.js](https://nodejs.org/) and [pnpm](https://pnpm.io/) are installed.

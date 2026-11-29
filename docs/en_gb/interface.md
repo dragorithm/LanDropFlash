@@ -106,3 +106,46 @@ The response body contains the raw file bytes. `Content-Type` is set to the file
 curl --fail --output photo.png \
   'http://localhost:53127/api/download/anonymous/photo.png'
 ```
+
+---
+
+## GET /api/events
+
+### description
+
+Subscribe to notifications that the file list has changed. This is a
+Server-Sent Events (SSE) stream. After each successful upload the server pushes
+a `files` event that carries **no file data**; the client then requests
+`GET /api/files` to read the current list.
+
+### request
+
+No query parameters or request body are required.
+
+### response
+
+`200 OK` with `Content-Type: text/event-stream` and `Cache-Control: no-cache`.
+The body never ends; the server keeps writing to it.
+
+| Event           | Description                                                                      |
+| --------------- | -------------------------------------------------------------------------------- |
+| `retry: 3000`   | Sent once when the stream opens; tells the browser to reconnect after 3000 ms      |
+| `event: files`  | The file list may have changed; the client should fetch the list again             |
+| `: ping`        | A keep-alive comment sent every 25 seconds while idle; it is not an event          |
+
+```text
+retry: 3000
+
+event: files
+data: {}
+```
+
+The browser's built-in `EventSource` reconnects on its own and fires `onopen`
+on every reconnect, so the client refetches then and misses no change made while
+the stream was down.
+
+### curl
+
+```bash
+curl -N 'http://localhost:53127/api/events'
+```
