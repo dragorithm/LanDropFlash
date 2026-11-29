@@ -1,0 +1,30 @@
+{
+    "license": "LICENSE",
+    "ignore": [
+        ".env",
+        ".gitattributes",
+        ".gitignore",
+        "CONTRIBUTING.md",
+        "COPYING",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "docs/**"
+    ],
+    "licenseFormats": {
+        "cjs": {
+            "prepend": "/**",
+            "append": " */",
+            "eachLine": {
+                "prepend": " * "
+            }
+        },
+        "js": {
+            "prepend": "/**",
+            "append": " */",
+            "eachLine": {
+                "prepend": " * "
+            }
+        }
+    },
+    "trailingWhitespace": "TRIM"
+}
