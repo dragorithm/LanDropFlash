@@ -1,5 +1,2 @@
 # Project dependencies installed by pnpm
 node_modules/
-
-# Local environment variables that may contain secrets
-.env
