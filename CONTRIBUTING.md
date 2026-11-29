@@ -47,6 +47,7 @@ BREAKING CHANGE: The upload response field `id` has been renamed to
 
 - **Indentation**: 4 spaces for `.cjs` and `.js` files.
 - **Semicolons**: removed (following `js/ts.format.semicolons`: `remove`).
+- **Comments**: must be written in **British English (en-GB)**.
 
 ## Development Setup
 

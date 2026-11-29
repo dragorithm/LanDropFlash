@@ -44,6 +44,7 @@ BREAKING CHANGE: The upload response field `id` has been renamed to
 
 - **缩进**: `.cjs` 和 `.js` 文件使用 4 个空格
 - **分号**: 移除（遵循 `js/ts.format.semicolons`: `remove`）
+- **注释**: 必须使用英式英语
 
 ## 开发环境
 
