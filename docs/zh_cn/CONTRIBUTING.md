@@ -39,3 +39,25 @@ feat(api)!: rename the upload response field
 BREAKING CHANGE: The upload response field `id` has been renamed to
 `fileId`. Update clients to read `fileId` instead of `id`. 上传响应中的 id 改为 fileId, 客户端需更新字段读取逻辑
 ```
+
+## 代码风格
+
+- **缩进**: `.cjs` 和 `.js` 文件使用 4 个空格
+- **分号**: 移除（遵循 `js/ts.format.semicolons`: `remove`）
+
+## 开发环境
+
+1. 确保已安装 [Node.js](https://nodejs.org/) 和 [pnpm](https://pnpm.io/)
+2. 克隆仓库并安装依赖:
+
+   ```bash
+   git clone <repo-url>
+   cd LanDropFlash
+   pnpm install
+   ```
+
+## 拉取请求
+
+- 保持改动聚焦且单一用途
+- 确保提交消息遵循上述约定
+- 修改行为时同步更新 `docs/` 下的相关文档
