@@ -50,6 +50,42 @@ BREAKING CHANGE: The upload response field `id` has been renamed to
 - **Comments**: must be written in **British English (en-GB)**.
 - **Trailing newline**: every text file must end with an empty line.
 
+### Licence headers
+
+**Every JavaScript source file must carry the Apache-2.0 licence header** — this
+applies to `.cjs` and `.js` files, including the tests under `test/`. The header
+must be the first thing in the file, ahead of any statement such as
+`require()` or `'use strict'`:
+
+```js
+/**
+ * Copyright (C) 2026  dragorithm <205645484+dragorithm@users.noreply.github.com>
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+```
+
+Use the template in [`LICENSE-HEADER`](./LICENSE-HEADER) as the reference. Writing
+the header by hand or letting the tool generate it are both fine, as long as the
+wording matches that template. The full licence text is in [`COPYING`](./COPYING).
+`license-check-and-add` (a dev dependency) fills in
+missing headers according to [`license-checker-config.json`](./license-checker-config.json):
+
+```bash
+pnpm exec license-check-and-add add     # insert missing headers
+pnpm exec license-check-and-add check   # verify, exits non-zero on failure
+```
+
 ### Module exports
 
 When a module exposes only one function, export it directly so that `require()` returns the function itself:

@@ -1,11 +1,13 @@
 {
-    "license": "LICENSE",
+    "license": "LICENSE-HEADER",
     "ignore": [
         ".env",
         ".gitattributes",
         ".gitignore",
+        "AGENT.md",
         "CONTRIBUTING.md",
         "COPYING",
+        "license-checker-config.json",
         "pnpm-lock.yaml",
         "pnpm-workspace.yaml",
         "docs/**"

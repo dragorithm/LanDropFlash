@@ -83,7 +83,7 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 │       ├── CONTRIBUTING.md
 │       └── interface.md
 ├── index.cjs
-├── LICENSE
+├── LICENSE-HEADER
 ├── logger.cjs
 ├── logic
 │   ├── download.cjs

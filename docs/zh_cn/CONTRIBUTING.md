@@ -48,6 +48,38 @@ BREAKING CHANGE: The upload response field `id` has been renamed to
 - **注释**：必须使用英式英语书写
 - **尾行**：每个文本文件末尾必须有一个空行
 
+### 许可证头部
+
+**所有 JavaScript 源文件必须包含 Apache-2.0 许可证头部**，包括 `.cjs` 和 `.js`，以及 `test/` 下的测试文件。头部必须是文件的第一段内容，位于 `require()`、`'use strict'` 等任何语句之前：
+
+```js
+/**
+ * Copyright (C) 2026  dragorithm <205645484+dragorithm@users.noreply.github.com>
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+```
+
+头部文案以 [`LICENSE-HEADER`](../../LICENSE-HEADER) 中的模板为准，手工复制或由工具生成均可，只要内容与该模板保持一致。
+完整协议文本见 [`COPYING`](../../COPYING)。
+`license-check-and-add`（项目开发依赖）会依据 [`license-checker-config.json`](../../license-checker-config.json)
+自动补齐缺失的头部：
+
+```bash
+pnpm exec license-check-and-add add     # 补齐缺失的头部
+pnpm exec license-check-and-add check   # 校验，不合规时以非零状态退出
+```
+
 ### 模块导出
 
 当模块只导出一个函数时，直接导出该函数，让调用方通过 `require()` 获取函数本身：
