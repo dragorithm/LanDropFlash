@@ -102,9 +102,9 @@ load or after an upload.
 | File             | Responsibility                                                   |
 | ---------------- | ---------------------------------------------------------------- |
 | `web/index.html` | Page structure: the always-visible tab bar and the file list      |
-| `web/render.js`  | Reads the DOM, renders the list, binds interactions, holds the stream |
+| `web/render.js`  | Reads the DOM, renders the list, binds interactions (including the theme toggle), holds the stream |
 | `web/network.js` | Wraps requests to `/api/files`, `/api/upload` and `/api/download` |
-| `web/style.css`  | Minimal black-and-white styling                                   |
+| `web/style.css`  | Minimal monochrome styling; the night palette follows VS Code Dark Modern (`#1f1f1f` background, `#cccccc` text, `#3c3c3c` borders), buttons fill green on hover |
 
 ## Directory tree
 

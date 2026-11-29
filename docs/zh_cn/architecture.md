@@ -88,9 +88,9 @@ flowchart LR
 | 文件                       | 职责                                                         |
 | -------------------------- | ------------------------------------------------------------ |
 | `web/index.html`           | 页面结构：常驻的顶部 tab 与文件列表容器                      |
-| `web/render.js`            | 读取 DOM、渲染文件列表、绑定交互事件，并维护 SSE 连接        |
+| `web/render.js`            | 读取 DOM、渲染文件列表、绑定交互事件（含昼夜主题切换），并维护 SSE 连接 |
 | `web/network.js`           | 封装对 `/api/files`、`/api/upload`、`/api/download` 的请求   |
-| `web/style.css`            | 黑白两色的极简样式                                           |
+| `web/style.css`            | 极简单色样式；夜间配色参考 VS Code Dark Modern（`#1f1f1f` 背景、`#cccccc` 文字、`#3c3c3c` 描边），按钮悬停时填充绿色 |
 
 ## 目录树
 

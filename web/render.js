@@ -15,10 +15,52 @@
  */
 
 const nameInput = document.querySelector('header input[type="text"]')
+const themeButton = document.getElementById('theme')
 const uploadButton = document.getElementById('upload')
 const picker = document.getElementById('picker')
 const list = document.getElementById('files')
 const status = document.getElementById('status')
+
+/*
+ * Theme glyphs. Written as unicode escapes instead of literal emoji so the
+ * source file stays pure ASCII and cannot be mangled by an encoding mix-up.
+ */
+const SUN = '\u2600\uFE0F'
+const MOON = '\u{1F319}'
+
+/**
+ * Return the theme in effect.
+ *
+ * An explicit choice wins. Otherwise follow the browser setting, and fall
+ * back to night when the browser expresses no preference.
+ *
+ * @returns {'day'|'night'}
+ */
+const currentTheme = () => {
+    const chosen = document.documentElement.dataset.theme
+    if (chosen) {
+        return chosen
+    }
+    return window.matchMedia('(prefers-color-scheme: light)').matches ? 'day' : 'night'
+}
+
+/**
+ * Show the theme that a click will switch to: a sun while the page is dark,
+ * a moon while it is light.
+ */
+const paintThemeButton = () => {
+    const night = currentTheme() === 'night'
+    themeButton.textContent = night ? SUN : MOON
+    themeButton.setAttribute('aria-label', night ? 'Switch to the day theme' : 'Switch to the night theme')
+}
+
+/**
+ * Switch between day and night, then relabel the button.
+ */
+const toggleTheme = () => {
+    document.documentElement.dataset.theme = currentTheme() === 'night' ? 'day' : 'night'
+    paintThemeButton()
+}
 
 /**
  * Escape a string for safe interpolation into HTML.
@@ -106,8 +148,11 @@ const onFileChosen = async (event) => {
     }
 }
 
+themeButton.addEventListener('click', toggleTheme)
 uploadButton.addEventListener('click', () => picker.click())
 picker.addEventListener('change', onFileChosen)
+
+paintThemeButton()
 
 list.addEventListener('click', (event) => {
     const button = event.target.closest('button[data-name]')

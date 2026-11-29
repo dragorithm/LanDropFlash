@@ -15,24 +15,54 @@ limitations under the License.
 */
 
 /*
- * Root element (<html>). Holds the only two colours in the page: --ink is
- * used for text and every border, --paper for the background. No other
- * colour is introduced anywhere, which keeps the page strictly black and
- * white. color-scheme tells the browser to render built-in widgets (scroll
- * bars, text selection) in light mode rather than following the OS theme.
+ * Root element (<html>). Holds the night palette, modelled on the VS Code
+ * "Dark Modern" theme: --paper is the editor background (#1f1f1f), --ink the
+ * editor foreground (#cccccc), and --line the border colour (#3c3c3c), kept
+ * deliberately dimmer than the text so the outline boxes stay quiet.
+ * --accent is the fill used when a button is hovered. color-scheme tells the
+ * browser to render built-in widgets (scroll bars, text selection) to match.
+ *
+ * The page is dark unless the browser asks for light, so the day palette is
+ * applied below, both through the media query (no choice made yet) and via
+ * the data-theme attribute that the theme button sets.
  */
 :root {
-    color-scheme: light;
-    --ink: black;
-    --paper: white;
+    color-scheme: dark;
+    --ink: #cccccc;
+    --paper: #1f1f1f;
+    --line: #3c3c3c;
+    --accent: green;
 }
 
 /*
- * Page body. Constrains the whole layout to a readable column that stays
- * centred on wide screens, and sets the base font used by every element.
+ * Day palette for a browser that asks for light and no explicit choice.
+ */
+@media (prefers-color-scheme: light) {
+    :root:not([data-theme]) {
+        color-scheme: light;
+        --ink: black;
+        --paper: white;
+        --line: black;
+    }
+}
+
+/*
+ * Day palette after the theme button switched the page to day.
+ */
+:root[data-theme='day'] {
+    color-scheme: light;
+    --ink: black;
+    --paper: white;
+    --line: black;
+}
+
+/*
+ * Page body. Keeps the layout in a readable column that starts at the left
+ * edge on wide screens instead of centring itself, and sets the base font
+ * used by every element.
  */
 body {
-    margin: 0 auto;
+    margin: 0;
     max-width: 40rem;
     padding: 1rem;
     font: 1rem/1.5 system-ui, sans-serif;
@@ -49,7 +79,7 @@ header {
     display: flex;
     gap: 0.5rem;
     padding-bottom: 1rem;
-    border-bottom: 1px solid var(--ink);
+    border-bottom: 1px solid var(--line);
 }
 
 /*
@@ -63,7 +93,7 @@ button {
     font: inherit;
     color: inherit;
     background: none;
-    border: 1px solid var(--ink);
+    border: 1px solid var(--line);
     padding: 0.25rem 0.5rem;
 }
 
@@ -80,12 +110,29 @@ input {
 }
 
 /*
- * Buttons: the Upload button in the top bar and the Download button on each
- * list row. Only a pointer cursor is added, on top of the shared outline
- * style above.
+ * Buttons: the theme toggle, the Upload button in the top bar and the
+ * Download button on each list row. Adds a pointer cursor and fills the
+ * button with green while the pointer is over it, so the target is obvious
+ * against the black-and-white page. The text goes black on green to keep it
+ * readable in both themes.
  */
 button {
     cursor: pointer;
+}
+
+button:hover {
+    color: black;
+    background: var(--accent);
+}
+
+/*
+ * Theme toggle button in the top bar. Its glyph is a sun or a moon, so it
+ * needs a fixed width and centred text; otherwise the two symbols would have
+ * different widths and push the Upload button around when the theme changes.
+ */
+#theme {
+    min-width: 2.5rem;
+    text-align: center;
 }
 
 /*
@@ -108,7 +155,7 @@ li {
     align-items: center;
     gap: 1rem;
     padding: 0.5rem 0;
-    border-bottom: 1px solid var(--ink);
+    border-bottom: 1px solid var(--line);
 }
 
 /*
