@@ -61,7 +61,7 @@ flowchart LR
 | ----------- | ------------- | ------------------------------------------------------------------------------------------------------------- |
 | Controller  | `controller/` | Express route handlers. Validates input, calls the logic layer, and sends HTTP responses.                     |
 | Logic       | `logic/`      | Business logic. Calls the data-access layer; never touches HTTP or storage directly.                          |
-| Data-access | `dao/`        | In-memory key-value store. Pushes human-readable error messages into an `errors` array and returns a boolean. |
+| Data-access | `dao/`        | In-memory key-value store holding `File` objects (`buffer`, `date` as epoch milliseconds, `hash`, `size`). Pushes human-readable error messages into an `errors` array and returns a boolean. |
 
 ### Modules per layer
 
@@ -73,7 +73,9 @@ flowchart LR
 | `GET /api/events`            | `controller/events.cjs`   | none                 | none        |
 
 `logic/upload.cjs` also exports `removeFile` (backed by the DAO's `remove`), but
-no route currently uses it.
+no route currently uses it. After a successful upload the controller defers a
+`fillDetails` call with `setImmediate`, once the response is sent, and writes the
+BLAKE3 digest and byte count into the record; that step broadcasts `files` again.
 
 `GET /api/events` reads no storage. It holds a Server-Sent Events stream open
 and carries notifications only: after a successful upload,
@@ -84,7 +86,7 @@ each client then fetches `GET /api/files` itself, so the data has one source.
 
 - **No cross-layer calls**: a controller must never import from `dao/`; a logic module must never import from `controller/`.
 - **Error passing**: the `dao` layer writes errors into the supplied `errors` array and returns a boolean. The caller decides how to handle them.
-- **Logger**: [`logger.cjs`](../../logger.cjs) is a shared utility — any layer may import it. The log level is controlled by `LOG_LEVEL`.
+- **Shared utilities**: [`logger.cjs`](../../logger.cjs) (log level controlled by `LOG_LEVEL`) and [`algorithm/`](../../algorithm/) (stateless algorithm functions) belong to no layer; any layer may import them.
 - **Entry point**: [`index.cjs`](../../index.cjs) boots the Express server and reads `PORT` and `HOST`. [`app.cjs`](../../app.cjs) creates the app, registers the routes and reads `MAX_UPLOAD_MIB` (default 3096 MiB). Configuration comes from the `.env` file (loaded via `node --env-file`).
 
 ## Front end
@@ -111,6 +113,8 @@ load or after an upload.
 ```text
 $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 .
+├── algorithm
+│   └── blake3.cjs
 ├── app.cjs
 ├── CONTRIBUTING.md
 ├── controller
@@ -120,8 +124,10 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 │   └── upload.cjs
 ├── COPYING
 ├── dao
+│   ├── file.cjs
 │   └── memory-store.cjs
 ├── docs
+│   ├── arch.svg
 │   ├── en_gb
 │   │   ├── architecture.md
 │   │   └── interface.md
@@ -138,7 +144,10 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 │   ├── files.cjs
 │   └── upload.cjs
 ├── package.json
+├── pnpm-workspace.yaml
 ├── test
+│   ├── algorithm
+│   │   └── blake3.test.cjs
 │   ├── controller
 │   │   ├── download.test.cjs
 │   │   ├── events.test.cjs
@@ -157,3 +166,30 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
     ├── render.js
     └── style.css
 ```
+
+## Dependencies
+
+Versions follow `pnpm-lock.yaml`. The `COPYING` column holds each dependency's
+own licence identifier; this project's licence text is in [`COPYING`](../../COPYING)
+and the per-file header template in [`LICENSE-HEADER`](../../LICENSE-HEADER).
+
+| name                     | version | COPYING    | native |
+| ------------------------ | ------- | ---------- | ------ |
+| `@noble/hashes`          | 2.4.0   | MIT        | no     |
+| `express`                | 5.3.0   | MIT        | no     |
+| `multer`                 | 2.5.0   | MIT        | no     |
+| `jest`                   | 30.5.2  | MIT        | no     |
+| `license-check-and-add`  | 4.0.5   | Apache-2.0 | no     |
+| `madge`                  | 8.0.0   | MIT        | no     |
+
+The table lists the direct dependencies from `package.json`. All of them are pure
+JavaScript or WebAssembly, so nothing has to be compiled locally at install time.
+`jest`, `license-check-and-add` and `madge` are development-only; the other three
+are used at run time.
+
+Two prebuilt native binaries arrive through the dependency tree, both via `jest`:
+`@parcel/watcher-linux-x64-glibc` and `@unrs/resolver-binding-linux-x64-gnu`. `@parcel/watcher` itself ships an install script (it picks the binary for the
+current platform), which is why [`pnpm-workspace.yaml`](../../pnpm-workspace.yaml)
+explicitly allows it to run; without that, a fresh `pnpm install` fails with
+`ERR_PNPM_IGNORED_BUILDS`. Such platform-specific package names change per
+operating system, so never reference them from code.

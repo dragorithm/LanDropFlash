@@ -62,12 +62,35 @@ Content-Type：`application/json`
 | -------- | ---------------- |
 | `200 OK` | 成功返回文件列表 |
 
-响应对象以实际的上传者名称为键，以该上传者的文件名数组为值。没有上传记录时返回 `{}`。
+响应对象以上传者名称为键，值为该上传者的文件对象数组。没有上传记录时返回 `{}`。
+
+| 字段   | 类型   | 必有 | 说明                                                       |
+| ------ | ------ | ---- | ---------------------------------------------------------- |
+| `name` | string | 是   | 文件名                                                     |
+| `date` | number | 是   | 上传时间，Unix 毫秒时间戳                                  |
+| `hash` | string | 否   | BLAKE3 摘要，64 位小写十六进制                             |
+| `size` | number | 否   | 文件字节数                                                 |
+
+`hash` 与 `size` 由服务端在上传响应返回后异步计算，因此刚上传的文件可能暂时只有 `name` 和 `date`；计算完成后服务端会再推送一次 `files` 事件。
 
 ```json
 {
-  "anonymous": ["photo.png", "notes.txt"],
-  "dragon": ["report.pdf"]
+  "anonymous": [
+    {
+      "name": "photo.png",
+      "date": 1795961424857,
+      "hash": "6437b3ac38465133ffb63b75273a8db548c558465d79db03fd359c6cd5bd9d85",
+      "size": 12345
+    }
+  ],
+  "dragon": [
+    {
+      "name": "report.pdf",
+      "date": 1795961424857,
+      "hash": "e5fb50ba8ea1fcffb7d9877ede5e78f73ecd1c7572e5b4e898ffae236cc996b1",
+      "size": 6789
+    }
+  ]
 }
 ```
 

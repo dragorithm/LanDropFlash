@@ -146,42 +146,73 @@ ul {
 }
 
 /*
- * One file row (<li>) inside the list. Puts the file name, the uploader and
- * the Download button on one line, vertically centred, and draws a rule
- * under each row.
+ * One file row (<li>): a column holding the `ls -l` style first line and the
+ * digest line, with a rule between rows.
  */
 li {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
     padding: 0.5rem 0;
     border-bottom: 1px solid var(--line);
 }
 
 /*
- * Both <p> elements in a row — the file name and the uploader. Removes the
- * default paragraph margins so the row height stays tight.
+ * First line of a row: type, size, uploader, local time, file name and the
+ * Download button. Wraps instead of overflowing on narrow screens and keeps
+ * the items on their baseline so mixed font sizes still line up.
  */
-li p {
-    margin: 0;
+.row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 1rem;
 }
 
 /*
- * First <p> in a row: the file name. Takes all the space left after the
- * uploader and the button, and wraps long names at any character instead of
- * pushing the row wider than the page.
+ * Size column. Right-aligned in a fixed width so the uploader and the time
+ * start at the same place on every row, as in `ls -lh`.
  */
-li p:first-child {
-    flex: 1;
+.row .size {
+    min-width: 5ch;
+    text-align: right;
+}
+
+/*
+ * Upload time. Never wrapped: a broken date is harder to read than a wrapped
+ * file name, which is the item allowed to shrink.
+ */
+.row .date {
+    white-space: nowrap;
+}
+
+/*
+ * File name. Takes the remaining width and may wrap at any character, so a
+ * long name pushes the Download button right instead of off the page.
+ */
+.row .name {
+    flex: 1 1 12rem;
     overflow-wrap: anywhere;
 }
 
 /*
- * Second <p> in a row: the uploader name. Kept on one line so it stays
- * readable and does not squeeze the file name next to it.
+ * Second line of a row: the digest and the Download button. The digest takes
+ * the free space and the button stays on the right, vertically centred
+ * against a hash that may wrap onto several lines.
  */
-li p:nth-child(2) {
-    white-space: nowrap;
+.details {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 0.25rem;
+}
+
+/*
+ * First ten characters of the BLAKE3 digest; the full value sits in the
+ * title attribute for a hover tooltip. Monospace makes the hex easier to
+ * compare by eye, and an em dash stands in until hashing finishes.
+ */
+.hash {
+    flex: 1;
+    margin: 0;
+    font-family: monospace;
 }
 
 /*

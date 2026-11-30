@@ -1,6 +1,6 @@
 # pnpm settings for this single-package repository.
 #
-# madge depends on @parcel/watcher, whose install script must run. pnpm 12
+# jest pulls in @parcel/watcher, whose install script must run. pnpm 12
 # refuses to run build scripts unless they are allowed here, and without this
 # entry a fresh `pnpm install` fails with ERR_PNPM_IGNORED_BUILDS.
 allowBuilds:

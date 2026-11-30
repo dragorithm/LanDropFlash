@@ -57,7 +57,7 @@ describe('controller/files', () => {
             expect(body).toEqual({})
         })
 
-        it('returns files grouped by uploader after uploads', async () => {
+        it('returns file summaries grouped by uploader after uploads', async () => {
             const postUpload = require('./helpers.cjs')
             const content = Buffer.from('dummy')
             await postUpload({ file_name: 'a.txt', uploader: 'alice' }, content, 'a.txt')
@@ -66,9 +66,28 @@ describe('controller/files', () => {
 
             const { status, body } = await getFiles()
             expect(status).toBe(200)
-            expect(body.alice).toContain('a.txt')
-            expect(body.alice).toContain('b.txt')
-            expect(body.bob).toContain('c.txt')
+            expect(body.alice.map((file) => file.name)).toEqual(['a.txt', 'b.txt'])
+            expect(body.alice[0].date).toEqual(expect.any(Number))
+            expect(body.bob.map((file) => file.name)).toEqual(['c.txt'])
+        })
+
+        it('publishes the digest and size once hashing finishes', async () => {
+            const postUpload = require('./helpers.cjs')
+            const content = Buffer.from('dummy')
+            await postUpload({ file_name: 'hashed.txt', uploader: 'carol' }, content, 'hashed.txt')
+
+            let entry
+            for (let attempt = 0; attempt < 100; attempt += 1) {
+                const { body } = await getFiles()
+                entry = (body.carol || []).find((file) => file.name === 'hashed.txt')
+                if (entry && entry.hash) {
+                    break
+                }
+                await new Promise((resolve) => setTimeout(resolve, 10))
+            }
+
+            expect(entry.hash).toMatch(/^[0-9a-f]{64}$/)
+            expect(entry.size).toBe(content.length)
         })
     })
 })

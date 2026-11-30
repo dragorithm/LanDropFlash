@@ -57,7 +57,7 @@ flowchart LR
 | ----------- | ------------- | -------------------------------------------------------------- |
 | Controller  | `controller/` | Express 路由处理器。校验输入，调用 logic 层，发送 HTTP 响应。  |
 | Logic       | `logic/`      | 业务逻辑。调用 dao 层；不直接接触 HTTP 或存储。                |
-| Data-access | `dao/`        | 内存键值存储。将可读的错误消息推入 `errors` 数组并返回布尔值。 |
+| Data-access | `dao/`        | 内存键值存储，保存 `File` 对象（`buffer`、`date` 毫秒时间戳、`hash`、`size`）。将可读的错误消息推入 `errors` 数组并返回布尔值。 |
 
 ### 各层模块
 
@@ -68,7 +68,7 @@ flowchart LR
 | `GET /api/download/:u/:name` | `controller/download.cjs` | `logic/download.cjs` | `get`       |
 | `GET /api/events`            | `controller/events.cjs`   | 无                   | 无          |
 
-`logic/upload.cjs` 还导出了 `removeFile`（对应 DAO 的 `remove`），但当前没有路由使用它。
+`logic/upload.cjs` 还导出了 `removeFile`（对应 DAO 的 `remove`），但当前没有路由使用它。上传成功后，controller 会在响应发出之后用 `setImmediate` 调用 `fillDetails`，把 BLAKE3 摘要与字节数写入记录；这一步完成时会再广播一次 `files` 事件。
 
 `GET /api/events` 不读存储：它保持一条 SSE（Server-Sent Events）长连接，只负责通知。上传成功后 `controller/upload.cjs` 调用 [`events.cjs`](../../events.cjs) 广播，客户端收到通知后再自行 `GET /api/files`，因此数据只有一个来源。
 
@@ -76,7 +76,7 @@ flowchart LR
 
 - **禁止跨层调用**：controller 不得直接 import `dao/` 下的模块；logic 不得直接 import `controller/` 下的模块。
 - **错误传递**：dao 层将错误写入传入的 `errors` 数组并返回布尔值，由调用方决定如何处理。
-- **日志**：[`logger.cjs`](../../logger.cjs) 是共享工具，任何层均可使用，日志级别由 `LOG_LEVEL` 控制。
+- **共享工具**：[`logger.cjs`](../../logger.cjs)（日志级别由 `LOG_LEVEL` 控制）与 [`algorithm/`](../../algorithm/)（无状态算法函数）不属于任何一层，任何层均可使用。
 - **入口**：[`index.cjs`](../../index.cjs) 启动 Express 服务，读取 `PORT` 和 `HOST`；[`app.cjs`](../../app.cjs) 负责创建 app、注册路由并读取 `MAX_UPLOAD_MIB`（默认 3096 MiB）。配置来自 `.env` 文件（通过 `node --env-file` 加载）。
 
 ## 前端
@@ -97,6 +97,8 @@ flowchart LR
 ```text
 $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 .
+├── algorithm
+│   └── blake3.cjs
 ├── app.cjs
 ├── CONTRIBUTING.md
 ├── controller
@@ -106,8 +108,10 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 │   └── upload.cjs
 ├── COPYING
 ├── dao
+│   ├── file.cjs
 │   └── memory-store.cjs
 ├── docs
+│   ├── arch.svg
 │   ├── en_gb
 │   │   ├── architecture.md
 │   │   └── interface.md
@@ -124,7 +128,10 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 │   ├── files.cjs
 │   └── upload.cjs
 ├── package.json
+├── pnpm-workspace.yaml
 ├── test
+│   ├── algorithm
+│   │   └── blake3.test.cjs
 │   ├── controller
 │   │   ├── download.test.cjs
 │   │   ├── events.test.cjs
@@ -143,3 +150,20 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
     ├── render.js
     └── style.css
 ```
+
+## 依赖
+
+版本以 `pnpm-lock.yaml` 为准。`COPYING` 列记录各依赖自身的许可证标识；本项目的协议全文见 [`COPYING`](../../COPYING)，逐文件头部模板见 [`LICENSE-HEADER`](../../LICENSE-HEADER)。
+
+| name                     | version | COPYING    | native |
+| ------------------------ | ------- | ---------- | ------ |
+| `@noble/hashes`          | 2.4.0   | MIT        | 否     |
+| `express`                | 5.3.0   | MIT        | 否     |
+| `multer`                 | 2.5.0   | MIT        | 否     |
+| `jest`                   | 30.5.2  | MIT        | 否     |
+| `license-check-and-add`  | 4.0.5   | Apache-2.0 | 否     |
+| `madge`                  | 8.0.0   | MIT        | 否     |
+
+上表是 `package.json` 中的直接依赖，全部是纯 JavaScript 或 WebAssembly，安装时不需要在本机编译。其中 `jest`、`license-check-and-add` 与 `madge` 仅用于开发，其余三项在运行时使用。
+
+传递依赖里有两个预编译的原生二进制，都由 `jest` 引入：`@parcel/watcher-linux-x64-glibc` 与 `@unrs/resolver-binding-linux-x64-gnu`。`@parcel/watcher` 本身带有安装脚本（用于挑出对应平台的二进制），因此 [`pnpm-workspace.yaml`](../../pnpm-workspace.yaml) 显式允许它运行；否则全新 `pnpm install` 会因 `ERR_PNPM_IGNORED_BUILDS` 失败。这类平台限定包的名称随操作系统变化，不要在代码中直接引用。

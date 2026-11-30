@@ -15,16 +15,35 @@
  */
 
 const store = require('../dao/memory-store.cjs')
+const hash = require('../algorithm/blake3.cjs')
+
+/**
+ * Compute the digest and size of a stored file and save them.
+ *
+ * The caller decides when to run this: the upload controller defers it until
+ * after the response, so the client is not kept waiting.
+ *
+ * @param {string} fileName - Name of the file
+ * @param {string} uploader - Identifier of the uploader
+ * @param {Buffer} content - Content that was stored
+ * @param {Array<string>} errors - Collects error messages on failure
+ * @returns {boolean} `true` if the details were stored, `false` otherwise
+ */
+const fillDetails = (fileName, uploader, content, errors) => {
+    const details = { hash: hash(content), size: content.length }
+    return store.updateDetails(fileName, uploader, details, content, errors)
+}
 
 /**
  * Add a file record.
  *
- * Delegates to the in-memory data store.
+ * Delegates to the in-memory data store. The digest and size are filled in
+ * separately by {@link fillDetails}.
  *
  * @param {string} fileName - Name of the file
  * @param {string} uploader - Identifier of the uploader
  * @param {Array<string>} errors - Collects error messages on failure
- * @param {Buffer} [content] - Raw file content (optional)
+ * @param {Buffer} [content] - Raw file content
  * @returns {boolean} `true` if the record was added, `false` otherwise
  */
 const addFile = (fileName, uploader, errors, content) => {
@@ -45,6 +64,6 @@ const removeFile = (fileName, uploader, errors) => {
     return store.remove(fileName, uploader, errors)
 }
 
-const upload = { addFile, removeFile }
+const upload = { addFile, fillDetails, removeFile }
 Object.freeze(upload)
 module.exports = upload

@@ -14,8 +14,26 @@
  * limitations under the License.
  */
 
-/** @type {Map<string, Map<string, Buffer>>} */
+const File = require('./file.cjs')
+
+/**
+ * Uploader name to a map of file name to {@link File}.
+ *
+ * @type {Map<string, Map<string, File>>}
+ */
 const records = new Map()
+
+/**
+ * Look up a stored file without reporting anything.
+ *
+ * @param {string} fileName - Name of the file
+ * @param {string} uploader - Identifier of the uploader
+ * @returns {File|undefined}
+ */
+const find = (fileName, uploader) => {
+    const userFiles = records.get(uploader)
+    return userFiles ? userFiles.get(fileName) : undefined
+}
 
 /**
  * Add a file record to the in-memory store.
@@ -33,7 +51,35 @@ const add = (fileName, uploader, errors, content) => {
     if (!records.has(uploader)) {
         records.set(uploader, new Map())
     }
-    records.get(uploader).set(fileName, content)
+    records.get(uploader).set(fileName, new File(content))
+    return true
+}
+
+/**
+ * Fill in the digest and size of a stored file.
+ *
+ * The upload path computes these after the response has been sent, so the
+ * content is passed back in: if the file was overwritten in the meantime,
+ * the late result belongs to a record that no longer exists and is dropped.
+ *
+ * @param {string} fileName  - Name of the file
+ * @param {string} uploader  - Identifier of the uploader
+ * @param {{hash: string, size: number}} details - Digest and size to store
+ * @param {Buffer} [content] - Content the details describe
+ * @param {Array<string>} errors - Collects error messages on failure
+ * @returns {boolean} `true` if the details were stored, `false` otherwise
+ */
+const updateDetails = (fileName, uploader, details, content, errors) => {
+    const file = find(fileName, uploader)
+    if (!file) {
+        errors.push('file not found for the given name and uploader')
+        return false
+    }
+    if (file.buffer !== content) {
+        return false
+    }
+    file.hash = details.hash
+    file.size = details.size
     return true
 }
 
@@ -59,15 +105,34 @@ const remove = (fileName, uploader, errors) => {
 }
 
 /**
+ * Summarise one stored file for the API, leaving out details not yet known.
+ *
+ * @param {string} name - File name
+ * @param {File} file - Stored record
+ * @returns {{name: string, date: number, hash?: string, size?: number}}
+ */
+const summarise = (name, file) => {
+    const summary = { name, date: file.date }
+    if (file.hash !== undefined) {
+        summary.hash = file.hash
+    }
+    if (file.size !== undefined) {
+        summary.size = file.size
+    }
+    return summary
+}
+
+/**
  * Return all files grouped by uploader.
  *
- * @returns {Object<string, string[]>} A map from uploader name to an array of file names
+ * @returns {Object<string, Array<{name: string, date: number, hash?: string, size?: number}>>}
+ *   A map from uploader name to an array of file summaries
  */
 const listFiles = () => {
-    /** @type {Object<string, string[]>} */
+    /** @type {Object<string, Array<object>>} */
     const result = {}
     for (const [uploader, userFiles] of records) {
-        result[uploader] = [...userFiles.keys()]
+        result[uploader] = [...userFiles].map(([name, file]) => summarise(name, file))
     }
     return result
 }
@@ -81,15 +146,15 @@ const listFiles = () => {
  * @returns {{fileName: string, uploader: string, content: Buffer}|null} The record, or `null` if not found
  */
 const get = (fileName, uploader, errors) => {
-    const userFiles = records.get(uploader)
-    if (!userFiles || !userFiles.has(fileName)) {
+    const file = find(fileName, uploader)
+    if (!file) {
         errors.push('file not found for the given name and uploader')
         return null
     }
-    return { fileName, uploader, content: userFiles.get(fileName) }
+    return { fileName, uploader, content: file.buffer }
 }
 
-const memoryStore = { add, remove, listFiles, get }
+const memoryStore = { add, updateDetails, remove, listFiles, get }
 
 Object.freeze(memoryStore)
 

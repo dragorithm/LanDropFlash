@@ -15,7 +15,7 @@
  */
 const logger = require('../logger.cjs')
 const events = require('../events.cjs')
-const { addFile } = require('../logic/upload.cjs')
+const { addFile, fillDetails } = require('../logic/upload.cjs')
 
 /**
  * Handle `POST /api/upload`.
@@ -54,6 +54,21 @@ const upload = (req, res) => {
     logger.info('file uploaded', { fileName, uploader })
     events.broadcast()
     res.status(201).json({ message: 'File uploaded successfully' })
+
+    // Compute the digest and size after the response, then tell the clients
+    // again so a listing open elsewhere picks up the new details.
+    setImmediate(() => {
+        const detailErrors = []
+        try {
+            if (fillDetails(fileName, uploader, content, detailErrors)) {
+                events.broadcast()
+            } else {
+                logger.warn('file changed before hashing finished', { fileName, uploader })
+            }
+        } catch (error) {
+            logger.error('hashing failed', { fileName, uploader, reason: error.message })
+        }
+    })
 }
 
 module.exports = upload

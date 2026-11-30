@@ -91,19 +91,73 @@ const setStatus = (text) => {
 }
 
 /**
+ * Render a byte count the way `ls -lh` does: whole bytes below 1 KiB,
+ * otherwise one decimal and a 1024-based unit.
+ *
+ * @param {number|undefined} bytes - Size in bytes, or undefined while unknown
+ * @returns {string} Human-readable size, or an em dash when not known yet
+ */
+const formatSize = (bytes) => {
+    if (bytes === undefined) {
+        return '\u2014'
+    }
+    const units = ['B', 'K', 'M', 'G', 'T']
+    let value = bytes
+    let unit = 0
+    while (value >= 1024 && unit < units.length - 1) {
+        value /= 1024
+        unit += 1
+    }
+    return unit === 0 ? `${value}${units[unit]}` : `${value.toFixed(1)}${units[unit]}`
+}
+
+/**
+ * Shorten a digest for display.
+ *
+ * @param {string|undefined} hash - Full digest, or undefined while unknown
+ * @returns {string} The first ten characters, or an em dash
+ */
+const shortHash = (hash) => {
+    return hash === undefined ? '\u2014' : hash.slice(0, 10)
+}
+
+/**
+ * Format a timestamp in the visitor's own time zone and locale.
+ *
+ * @param {number} timestamp - Unix timestamp in milliseconds
+ * @returns {string} Local date and time, e.g. "11月29日 22:12"
+ */
+const formatDate = (timestamp) => {
+    return new Date(timestamp).toLocaleString(undefined, {
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+    })
+}
+
+/**
  * Redraw the whole file list from a grouped map.
  *
- * @param {Object<string, string[]>} grouped - Uploader name to file names
+ * @param {Object<string, Array<object>>} grouped - Uploader name to file summaries
  */
 const renderFiles = (grouped) => {
     const rows = []
-    for (const [uploader, names] of Object.entries(grouped)) {
-        for (const name of names) {
+    for (const [uploader, files] of Object.entries(grouped)) {
+        for (const file of files) {
             rows.push(`
                 <li>
-                    <p>${escapeHtml(name)}</p>
-                    <p>${escapeHtml(uploader)}</p>
-                    <button type="button" data-uploader="${escapeHtml(uploader)}" data-name="${escapeHtml(name)}">Download</button>
+                    <div class="row">
+                        <span class="type">file</span>
+                        <span class="size">${formatSize(file.size)}</span>
+                        <span class="owner">${escapeHtml(uploader)}</span>
+                        <time class="date" datetime="${new Date(file.date).toISOString()}">${formatDate(file.date)}</time>
+                        <span class="name">${escapeHtml(file.name)}</span>
+                    </div>
+                    <div class="details">
+                        <p class="hash"${file.hash === undefined ? '' : ` title="${escapeHtml(file.hash)}"`}>${escapeHtml(shortHash(file.hash))}</p>
+                        <button type="button" data-uploader="${escapeHtml(uploader)}" data-name="${escapeHtml(file.name)}">Download</button>
+                    </div>
                 </li>`)
         }
     }

@@ -58,12 +58,35 @@ Content-Type: `application/json`
 | ----------- | ------------------ |
 | `200 OK`    | File list returned |
 
-The response object uses uploader names as keys and arrays of file names as values. Returns `{}` when no uploads exist.
+The response object uses uploader names as keys and arrays of file objects as values. Returns `{}` when no uploads exist.
+
+| Field  | Type   | Required | Description                                          |
+| ------ | ------ | -------- | ---------------------------------------------------- |
+| `name` | string | yes      | File name                                            |
+| `date` | number | yes      | Upload time, Unix timestamp in milliseconds          |
+| `hash` | string | no       | BLAKE3 digest, 64 lowercase hex characters            |
+| `size` | number | no       | File size in bytes                                   |
+
+The server computes `hash` and `size` asynchronously after the upload response, so a freshly uploaded file may list only `name` and `date` at first. Once the details are ready the server pushes another `files` event.
 
 ```json
 {
-  "anonymous": ["photo.png", "notes.txt"],
-  "dragon": ["report.pdf"]
+  "anonymous": [
+    {
+      "name": "photo.png",
+      "date": 1795961424857,
+      "hash": "6437b3ac38465133ffb63b75273a8db548c558465d79db03fd359c6cd5bd9d85",
+      "size": 12345
+    }
+  ],
+  "dragon": [
+    {
+      "name": "report.pdf",
+      "date": 1795961424857,
+      "hash": "e5fb50ba8ea1fcffb7d9877ede5e78f73ecd1c7572e5b4e898ffae236cc996b1",
+      "size": 6789
+    }
+  ]
 }
 ```
 
