@@ -152,12 +152,9 @@ const renderFiles = (grouped) => {
                         <span class="size">${formatSize(file.size)}</span>
                         <span class="owner">${escapeHtml(uploader)}</span>
                         <time class="date" datetime="${new Date(file.date).toISOString()}">${formatDate(file.date)}</time>
-                        <span class="name">${escapeHtml(file.name)}</span>
+                        <a class="name" href="${escapeHtml(downloadUrl(uploader, file.name))}">${escapeHtml(file.name)}</a>
                     </div>
-                    <div class="details">
-                        <p class="hash"${file.hash === undefined ? '' : ` title="${escapeHtml(file.hash)}"`}>${escapeHtml(shortHash(file.hash))}</p>
-                        <button type="button" data-uploader="${escapeHtml(uploader)}" data-name="${escapeHtml(file.name)}">Download</button>
-                    </div>
+                    <p class="hash"${file.hash === undefined ? '' : ` title="${escapeHtml(file.hash)}"`}>${escapeHtml(shortHash(file.hash))}</p>
                 </li>`)
         }
     }
@@ -208,14 +205,6 @@ picker.addEventListener('change', onFileChosen)
 
 paintThemeButton()
 
-list.addEventListener('click', (event) => {
-    const button = event.target.closest('button[data-name]')
-    if (!button) {
-        return
-    }
-    const { uploader, name } = button.dataset
-    window.location.assign(downloadUrl(uploader, name))
-})
 
 const stream = new EventSource('/api/events')
 

@@ -184,34 +184,26 @@ li {
 }
 
 /*
- * File name. Takes the remaining width and may wrap at any character, so a
- * long name pushes the Download button right instead of off the page.
+ * File name, rendered as the download link. Inherits the text colour and is
+ * underlined, so the page keeps its black-and-white palette without the
+ * browser's default blue. It takes the remaining width and may wrap at any
+ * character.
  */
 .row .name {
     flex: 1 1 12rem;
+    color: inherit;
+    text-decoration: underline;
     overflow-wrap: anywhere;
 }
 
 /*
- * Second line of a row: the digest and the Download button. The digest takes
- * the free space and the button stays on the right, vertically centred
- * against a hash that may wrap onto several lines.
- */
-.details {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    margin-top: 0.25rem;
-}
-
-/*
- * First ten characters of the BLAKE3 digest; the full value sits in the
- * title attribute for a hover tooltip. Monospace makes the hex easier to
- * compare by eye, and an em dash stands in until hashing finishes.
+ * Second line of a row: the first ten characters of the BLAKE3 digest. The
+ * full value sits in the title attribute for a hover tooltip. Monospace
+ * makes the hex easier to compare by eye, and an em dash stands in until
+ * hashing finishes.
  */
 .hash {
-    flex: 1;
-    margin: 0;
+    margin: 0.25rem 0 0;
     font-family: monospace;
 }
 
