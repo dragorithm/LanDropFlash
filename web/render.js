@@ -20,6 +20,7 @@ const uploadButton = document.getElementById('upload')
 const picker = document.getElementById('picker')
 const list = document.getElementById('files')
 const status = document.getElementById('status')
+const uploads = document.getElementById('uploads')
 
 /*
  * Theme glyphs. Written as unicode escapes instead of literal emoji so the
@@ -191,12 +192,25 @@ const onFileChosen = async (event) => {
         return
     }
 
-    setStatus('uploading…')
+    setStatus('')
+    uploads.insertAdjacentHTML(
+        'beforeend',
+        `<div class="upload">
+            <span class="upload-name">${escapeHtml(file.name)}</span>
+            <progress max="100" value="0"></progress>
+        </div>`
+    )
+    const row = uploads.lastElementChild
+    const bar = row.querySelector('progress')
+
     try {
-        await uploadFile(file, nameInput.value.trim() || 'anonymous')
-        setStatus('')
+        await uploadFile(file, nameInput.value.trim() || 'anonymous', (percent) => {
+            bar.value = percent
+        })
     } catch (error) {
         setStatus(error.message)
+    } finally {
+        row.remove()
     }
 }
 

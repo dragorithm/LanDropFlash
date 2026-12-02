@@ -208,6 +208,35 @@ li {
 }
 
 /*
+ * Pending uploads (<div id="uploads">): one row per file in flight. Each row
+ * owns its own <progress>, so concurrent uploads never overwrite one
+ * another's bar. Rows disappear as soon as their upload ends.
+ */
+#uploads .upload {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.25rem 0;
+}
+
+/*
+ * File name of a pending upload. May wrap instead of pushing the bar aside.
+ */
+#uploads .upload-name {
+    overflow-wrap: anywhere;
+}
+
+/*
+ * Progress bar of one pending upload. accent-color tints the filled part
+ * with --ink, so it stays black and white.
+ */
+#uploads progress {
+    flex: 1;
+    margin: 0;
+    accent-color: var(--ink);
+}
+
+/*
  * Status line (<p id="status">) below the list, used for "uploading…" and
  * error messages. Spaced away from the last row. The element itself stays
  * hidden until it has a message to show.

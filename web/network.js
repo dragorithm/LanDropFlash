@@ -52,22 +52,51 @@ const fetchFiles = async () => {
  * Upload one file on behalf of an uploader.
  *
  * Sends `multipart/form-data` with the fields the API expects: `file`,
- * `file_name` and `uploader`.
+ * `file_name` and `uploader`. `fetch` cannot report upload progress, so this
+ * uses XMLHttpRequest, which exposes bytes sent through `upload.onprogress`.
  *
  * @param {File} file - File chosen by the user
  * @param {string} uploader - Uploader name
+ * @param {(percent: number) => void} [onProgress] - Called with 0 to 100
  * @returns {Promise<void>}
  */
-const uploadFile = async (file, uploader) => {
-    const body = new FormData()
-    body.append('file', file)
-    body.append('file_name', file.name)
-    body.append('uploader', uploader)
+const uploadFile = (file, uploader, onProgress) => {
+    return new Promise((resolve, reject) => {
+        const body = new FormData()
+        body.append('file', file)
+        body.append('file_name', file.name)
+        body.append('uploader', uploader)
 
-    const response = await fetch('/api/upload', { method: 'POST', body })
-    if (!response.ok) {
-        throw new Error(await errorMessage(response))
-    }
+        const request = new XMLHttpRequest()
+        request.open('POST', '/api/upload')
+
+        request.upload.onprogress = (event) => {
+            if (event.lengthComputable && onProgress) {
+                onProgress(Math.round((event.loaded / event.total) * 100))
+            }
+        }
+
+        request.onload = () => {
+            if (request.status >= 200 && request.status < 300) {
+                resolve()
+                return
+            }
+            let message = `request failed with status ${request.status}`
+            try {
+                const body = JSON.parse(request.responseText)
+                if (body && body.error) {
+                    message = body.error
+                }
+            } catch {
+                // Response body was not JSON; keep the generic message.
+            }
+            reject(new Error(message))
+        }
+
+        request.onerror = () => reject(new Error('upload failed: network error'))
+        request.onabort = () => reject(new Error('upload aborted'))
+        request.send(body)
+    })
 }
 
 /**
