@@ -132,6 +132,43 @@ curl --fail --output photo.png \
 
 ---
 
+## DELETE /api/delete/{uploader}/{name}
+
+### description
+
+Delete one file stored for an uploader. A file name is unique within its
+uploader.
+
+### request
+
+No query parameters or request body are required.
+
+| Field    | Location | Type   | Required | Description      |
+| -------- | -------- | ------ | -------- | ---------------- |
+| uploader | path     | string | yes      | Uploader name    |
+| name     | path     | string | yes      | File name        |
+
+Encode each path parameter separately when building the URL.
+
+### response
+
+| Status code       | Description                                  |
+| ----------------- | -------------------------------------------- |
+| `204 No Content`  | Deleted; the response has no body            |
+| `400 Bad Request` | A path parameter is invalid                  |
+| `404 Not Found`   | The uploader has no file with the given name |
+
+After a successful delete the server pushes a `files` event to every connected
+client.
+
+### curl
+
+```bash
+curl -X DELETE 'http://localhost:53127/api/delete/anonymous/photo.png'
+```
+
+---
+
 ## GET /api/events
 
 ### description

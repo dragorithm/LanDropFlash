@@ -153,6 +153,7 @@ const renderFiles = (grouped) => {
                         <span class="owner">${escapeHtml(uploader)}</span>
                         <time class="date" datetime="${new Date(file.date).toISOString()}">${formatDate(file.date)}</time>
                         <a class="name" href="${escapeHtml(downloadUrl(uploader, file.name))}">${escapeHtml(file.name)}</a>
+                        <button type="button" class="delete" data-uploader="${escapeHtml(uploader)}" data-name="${escapeHtml(file.name)}">Delete</button>
                     </div>
                     <p class="hash"${file.hash === undefined ? '' : ` title="${escapeHtml(file.hash)}"`}>${escapeHtml(shortHash(file.hash))}</p>
                 </li>`)
@@ -202,6 +203,26 @@ const onFileChosen = async (event) => {
 themeButton.addEventListener('click', toggleTheme)
 uploadButton.addEventListener('click', () => picker.click())
 picker.addEventListener('change', onFileChosen)
+
+list.addEventListener('click', async (event) => {
+    const button = event.target.closest('button.delete')
+    if (!button) {
+        return
+    }
+
+    const { uploader, name } = button.dataset
+
+    button.disabled = true
+    try {
+        await deleteFile(uploader, name)
+        // Drop the row straight away; the files event redraws the list too,
+        // but this keeps the page correct even if the stream is down.
+        button.closest('li').remove()
+    } catch (error) {
+        setStatus(error.message)
+        button.disabled = false
+    }
+})
 
 paintThemeButton()
 

@@ -70,11 +70,12 @@ flowchart LR
 | `POST /api/upload`           | `controller/upload.cjs`   | `logic/upload.cjs`   | `add`       |
 | `GET /api/files`             | `controller/files.cjs`    | `logic/files.cjs`    | `listFiles` |
 | `GET /api/download/:u/:name` | `controller/download.cjs` | `logic/download.cjs` | `get`       |
+| `DELETE /api/delete/:u/:name` | `controller/delete.cjs`  | `logic/delete.cjs`   | `remove`    |
 | `GET /api/events`            | `controller/events.cjs`   | none                 | none        |
 
-`logic/upload.cjs` also exports `removeFile` (backed by the DAO's `remove`), but
-no route currently uses it. After a successful upload the controller defers a
-`fillDetails` call with `setImmediate`, once the response is sent, and writes the
+The delete route calls the DAO's `remove` through `logic/delete.cjs`, and the
+controller broadcasts `files` on success. After a successful upload the
+controller defers a `fillDetails` call with `setImmediate`, once the response is sent, and writes the
 BLAKE3 digest and byte count into the record; that step broadcasts `files` again.
 
 `GET /api/events` reads no storage. It holds a Server-Sent Events stream open
@@ -118,6 +119,7 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 ├── app.cjs
 ├── CONTRIBUTING.md
 ├── controller
+│   ├── delete.cjs
 │   ├── download.cjs
 │   ├── events.cjs
 │   ├── files.cjs
@@ -140,6 +142,7 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 ├── LICENSE-HEADER
 ├── logger.cjs
 ├── logic
+│   ├── delete.cjs
 │   ├── download.cjs
 │   ├── files.cjs
 │   └── upload.cjs
@@ -149,6 +152,7 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 │   ├── algorithm
 │   │   └── blake3.test.cjs
 │   ├── controller
+│   │   ├── delete.test.cjs
 │   │   ├── download.test.cjs
 │   │   ├── events.test.cjs
 │   │   ├── files.test.cjs
@@ -157,6 +161,7 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 │   ├── dao
 │   │   └── memory-store.test.cjs
 │   └── logic
+│       ├── delete.test.cjs
 │       ├── download.test.cjs
 │       ├── files.test.cjs
 │       └── upload.test.cjs

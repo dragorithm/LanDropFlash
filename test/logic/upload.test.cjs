@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-const { addFile, fillDetails, removeFile } = require('../../logic/upload.cjs')
+const { addFile, fillDetails } = require('../../logic/upload.cjs')
 
 describe('logic/upload', () => {
     /** @type {string[]} */
@@ -73,38 +73,6 @@ describe('logic/upload', () => {
         it('reports a missing file', () => {
             expect(fillDetails('ghost.txt', 'fill-missing', Buffer.from('x'), errors)).toBe(false)
             expect(errors).toHaveLength(1)
-        })
-    })
-
-    describe('removeFile', () => {
-        it('removes an existing file and returns true', () => {
-            addFile('delete-me.txt', 'dave', errors)
-            errors = []
-            const result = removeFile('delete-me.txt', 'dave', errors)
-            expect(result).toBe(true)
-            expect(errors).toHaveLength(0)
-        })
-
-        it('returns false when the file does not exist', () => {
-            const result = removeFile('ghost.txt', 'dave', errors)
-            expect(result).toBe(false)
-            expect(errors).toHaveLength(1)
-            expect(errors[0]).toBe('file not found for the given name and uploader')
-        })
-
-        it('returns false when only the uploader differs', () => {
-            addFile('only-alice.txt', 'alice', errors)
-            errors = []
-            const result = removeFile('only-alice.txt', 'bob', errors)
-            expect(result).toBe(false)
-            expect(errors).toHaveLength(1)
-        })
-
-        it('returns false when removing a twice-removed record', () => {
-            addFile('twice.txt', 'eve', errors)
-            expect(removeFile('twice.txt', 'eve', errors)).toBe(true)
-            errors = []
-            expect(removeFile('twice.txt', 'eve', errors)).toBe(false)
         })
     })
 })

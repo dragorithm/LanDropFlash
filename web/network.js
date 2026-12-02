@@ -83,3 +83,21 @@ const uploadFile = async (file, uploader) => {
 const downloadUrl = (uploader, name) => {
     return `/api/download/${encodeURIComponent(uploader)}/${encodeURIComponent(name)}`
 }
+
+/**
+ * Delete one stored file.
+ *
+ * Both path parameters are encoded separately, for the same reason as in
+ * {@link downloadUrl}.
+ *
+ * @param {string} uploader - Uploader name
+ * @param {string} name - File name
+ * @returns {Promise<void>}
+ */
+const deleteFile = async (uploader, name) => {
+    const url = `/api/delete/${encodeURIComponent(uploader)}/${encodeURIComponent(name)}`
+    const response = await fetch(url, { method: 'DELETE' })
+    if (!response.ok) {
+        throw new Error(await errorMessage(response))
+    }
+}

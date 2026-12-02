@@ -50,20 +50,6 @@ const addFile = (fileName, uploader, errors, content) => {
     return store.add(fileName, uploader, errors, content)
 }
 
-/**
- * Remove a file record.
- *
- * Delegates to the in-memory data store.
- *
- * @param {string} fileName - Name of the file
- * @param {string} uploader - Identifier of the uploader
- * @param {Array<string>} errors - Collects error messages on failure
- * @returns {boolean} `true` if the record was removed, `false` otherwise
- */
-const removeFile = (fileName, uploader, errors) => {
-    return store.remove(fileName, uploader, errors)
-}
-
-const upload = { addFile, fillDetails, removeFile }
+const upload = { addFile, fillDetails }
 Object.freeze(upload)
 module.exports = upload

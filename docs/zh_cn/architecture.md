@@ -66,9 +66,10 @@ flowchart LR
 | `POST /api/upload`           | `controller/upload.cjs`   | `logic/upload.cjs`   | `add`       |
 | `GET /api/files`             | `controller/files.cjs`    | `logic/files.cjs`    | `listFiles` |
 | `GET /api/download/:u/:name` | `controller/download.cjs` | `logic/download.cjs` | `get`       |
+| `DELETE /api/delete/:u/:name` | `controller/delete.cjs`  | `logic/delete.cjs`   | `remove`    |
 | `GET /api/events`            | `controller/events.cjs`   | 无                   | 无          |
 
-`logic/upload.cjs` 还导出了 `removeFile`（对应 DAO 的 `remove`），但当前没有路由使用它。上传成功后，controller 会在响应发出之后用 `setImmediate` 调用 `fillDetails`，把 BLAKE3 摘要与字节数写入记录；这一步完成时会再广播一次 `files` 事件。
+删除路由由 `logic/delete.cjs` 调用 DAO 的 `remove`，成功后 controller 广播 `files`。上传成功后，controller 会在响应发出之后用 `setImmediate` 调用 `fillDetails`，把 BLAKE3 摘要与字节数写入记录；这一步完成时会再广播一次 `files` 事件。
 
 `GET /api/events` 不读存储：它保持一条 SSE（Server-Sent Events）长连接，只负责通知。上传成功后 `controller/upload.cjs` 调用 [`events.cjs`](../../events.cjs) 广播，客户端收到通知后再自行 `GET /api/files`，因此数据只有一个来源。
 
@@ -102,6 +103,7 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 ├── app.cjs
 ├── CONTRIBUTING.md
 ├── controller
+│   ├── delete.cjs
 │   ├── download.cjs
 │   ├── events.cjs
 │   ├── files.cjs
@@ -124,6 +126,7 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 ├── LICENSE-HEADER
 ├── logger.cjs
 ├── logic
+│   ├── delete.cjs
 │   ├── download.cjs
 │   ├── files.cjs
 │   └── upload.cjs
@@ -133,6 +136,7 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 │   ├── algorithm
 │   │   └── blake3.test.cjs
 │   ├── controller
+│   │   ├── delete.test.cjs
 │   │   ├── download.test.cjs
 │   │   ├── events.test.cjs
 │   │   ├── files.test.cjs
@@ -141,6 +145,7 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 │   ├── dao
 │   │   └── memory-store.test.cjs
 │   └── logic
+│       ├── delete.test.cjs
 │       ├── download.test.cjs
 │       ├── files.test.cjs
 │       └── upload.test.cjs

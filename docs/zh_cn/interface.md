@@ -138,6 +138,41 @@ curl --fail --output photo.png \
 
 ---
 
+## DELETE /api/delete/{uploader}/{name}
+
+### 说明
+
+删除指定上传者下的文件。文件名在每个上传者范围内唯一。
+
+### 请求
+
+无需查询参数或请求体。
+
+| 字段     | 位置 | 类型   | 必填 | 说明       |
+| -------- | ---- | ------ | ---- | ---------- |
+| uploader | 路径 | string | 是   | 上传者名称 |
+| name     | 路径 | string | 是   | 文件名     |
+
+构造 URL 时需分别对每个路径参数进行 URL 编码。
+
+### 响应
+
+| 状态码            | 说明                     |
+| ----------------- | ------------------------ |
+| `204 No Content`  | 删除成功，无响应体       |
+| `400 Bad Request` | 路径参数无效             |
+| `404 Not Found`   | 指定的上传者下没有该文件 |
+
+删除成功后，服务端会向所有已连接的客户端推送 `files` 事件。
+
+### 示例
+
+```bash
+curl -X DELETE 'http://localhost:53127/api/delete/anonymous/photo.png'
+```
+
+---
+
 ## GET /api/events
 
 ### 说明
