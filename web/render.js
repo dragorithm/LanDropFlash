@@ -185,14 +185,14 @@ const refreshFiles = async () => {
  *
  * @param {Event} event - Change event from the file picker
  */
-const onFileChosen = async (event) => {
-    const [file] = event.target.files
-    picker.value = ''
-    if (!file) {
-        return
-    }
-
-    setStatus('')
+/**
+ * Upload one file and show its own progress row until it finishes.
+ *
+ * @param {File} file - File to send
+ * @param {string} uploader - Uploader name captured for this batch
+ * @returns {Promise<void>}
+ */
+const uploadOne = async (file, uploader) => {
     uploads.insertAdjacentHTML(
         'beforeend',
         `<div class="upload">
@@ -204,7 +204,7 @@ const onFileChosen = async (event) => {
     const bar = row.querySelector('progress')
 
     try {
-        await uploadFile(file, nameInput.value.trim() || 'anonymous', (percent) => {
+        await uploadFile(file, uploader, (percent) => {
             bar.value = percent
         })
     } catch (error) {
@@ -213,6 +213,90 @@ const onFileChosen = async (event) => {
         row.remove()
     }
 }
+
+/**
+ * Upload every file the user picked or dropped, each on its own row.
+ *
+ * @param {File[]} files - Files to send
+ * @returns {Promise<void>}
+ */
+const uploadFiles = async (files) => {
+    if (files.length === 0) {
+        return
+    }
+    const uploader = nameInput.value.trim() || 'anonymous'
+    setStatus('')
+    await Promise.all(files.map((file) => uploadOne(file, uploader)))
+}
+
+/**
+ * Start uploads for the files chosen in the picker.
+ *
+ * @param {Event} event - Change event from the file picker
+ */
+const onFileChosen = (event) => {
+    const files = [...event.target.files]
+    picker.value = ''
+    uploadFiles(files)
+}
+
+/**
+ * Report whether a drag carries files rather than, say, selected text.
+ *
+ * @param {DragEvent} event - Drag event
+ * @returns {boolean}
+ */
+const dragsFiles = (event) => {
+    return [...(event.dataTransfer ? event.dataTransfer.types : [])].includes('Files')
+}
+
+/*
+ * Whole-window drop target: files can be dropped anywhere on the page.
+ * The depth counter keeps the outline visible while the pointer moves
+ * between child elements.
+ */
+let dragDepth = 0
+
+document.addEventListener('dragenter', (event) => {
+    if (!dragsFiles(event)) {
+        return
+    }
+    event.preventDefault()
+    dragDepth += 1
+    document.body.classList.add('dragging')
+})
+
+document.addEventListener('dragover', (event) => {
+    if (dragsFiles(event)) {
+        event.preventDefault()
+    }
+})
+
+document.addEventListener('dragleave', (event) => {
+    if (!dragsFiles(event)) {
+        return
+    }
+    dragDepth = Math.max(0, dragDepth - 1)
+    if (dragDepth === 0) {
+        document.body.classList.remove('dragging')
+    }
+})
+
+document.addEventListener('drop', (event) => {
+    if (!dragsFiles(event)) {
+        return
+    }
+    event.preventDefault()
+    dragDepth = 0
+    document.body.classList.remove('dragging')
+    uploadFiles([...event.dataTransfer.files])
+})
+
+// A cancelled drag may end outside the window without a matching dragleave.
+document.addEventListener('dragend', () => {
+    dragDepth = 0
+    document.body.classList.remove('dragging')
+})
 
 themeButton.addEventListener('click', toggleTheme)
 uploadButton.addEventListener('click', () => picker.click())
