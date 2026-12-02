@@ -38,11 +38,11 @@ describe('logic/files', () => {
 
             const result = listFiles()
             expect(result['logic-list-alice']).toEqual([
-                { name: 'x.pdf', date: expect.any(Number) },
-                { name: 'y.pdf', date: expect.any(Number) },
+                { name: 'x.pdf', date: expect.any(Number), type: 'File' },
+                { name: 'y.pdf', date: expect.any(Number), type: 'File' },
             ])
             expect(result['logic-list-bob']).toEqual([
-                { name: 'z.txt', date: expect.any(Number) },
+                { name: 'z.txt', date: expect.any(Number), type: 'File' },
             ])
         })
 

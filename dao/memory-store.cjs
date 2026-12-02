@@ -64,7 +64,8 @@ const add = (fileName, uploader, errors, content) => {
  *
  * @param {string} fileName  - Name of the file
  * @param {string} uploader  - Identifier of the uploader
- * @param {{hash: string, size: number}} details - Digest and size to store
+ * @param {{type: string, hash: string, size: number}} details - Kind, digest
+ *   and size to store
  * @param {Buffer} [content] - Content the details describe
  * @param {Array<string>} errors - Collects error messages on failure
  * @returns {boolean} `true` if the details were stored, `false` otherwise
@@ -78,6 +79,7 @@ const updateDetails = (fileName, uploader, details, content, errors) => {
     if (file.buffer !== content) {
         return false
     }
+    file.type = details.type
     file.hash = details.hash
     file.size = details.size
     return true
@@ -109,10 +111,10 @@ const remove = (fileName, uploader, errors) => {
  *
  * @param {string} name - File name
  * @param {File} file - Stored record
- * @returns {{name: string, date: number, hash?: string, size?: number}}
+ * @returns {{name: string, date: number, type: string, hash?: string, size?: number}}
  */
 const summarise = (name, file) => {
-    const summary = { name, date: file.date }
+    const summary = { name, date: file.date, type: file.type }
     if (file.hash !== undefined) {
         summary.hash = file.hash
     }
@@ -125,7 +127,7 @@ const summarise = (name, file) => {
 /**
  * Return all files grouped by uploader.
  *
- * @returns {Object<string, Array<{name: string, date: number, hash?: string, size?: number}>>}
+ * @returns {Object<string, Array<{name: string, date: number, type: string, hash?: string, size?: number}>>}
  *   A map from uploader name to an array of file summaries
  */
 const listFiles = () => {

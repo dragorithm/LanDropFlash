@@ -14,11 +14,14 @@
  * limitations under the License.
  */
 
+const FileType = require('../file-type.cjs')
+
 /**
  * One stored file.
  *
- * `hash` and `size` start out unknown: the upload path computes them after
- * the response has been sent, so a file can be listed before they exist.
+ * `type` starts as `File` and may be corrected to `Text` once detection runs;
+ * `hash` and `size` start out unknown. All three are filled in after the
+ * response has been sent, so a file can be listed before they are final.
  *
  * @constructor
  * @param {Buffer} [buffer] - Raw file content
@@ -38,6 +41,14 @@ function File(buffer) {
      * @type {number}
      */
     this.date = Date.now()
+
+    /**
+     * Content kind. Starts as `File` and becomes `Text` once the asynchronous
+     * detection recognises text.
+     *
+     * @type {'File'|'Text'}
+     */
+    this.type = FileType.file
 
     /**
      * BLAKE3 digest of `buffer` in lowercase hex, or `undefined` until the

@@ -88,6 +88,7 @@ describe('controller/files', () => {
 
             expect(entry.hash).toMatch(/^[0-9a-f]{64}$/)
             expect(entry.size).toBe(content.length)
+            expect(entry.type).toBe('Text')
         })
     })
 })

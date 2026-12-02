@@ -15,6 +15,7 @@
  */
 
 const { addFile, fillDetails } = require('../../logic/upload.cjs')
+const listFiles = require('../../logic/files.cjs')
 
 describe('logic/upload', () => {
     /** @type {string[]} */
@@ -73,6 +74,22 @@ describe('logic/upload', () => {
         it('reports a missing file', async () => {
             expect(await fillDetails('ghost.txt', 'fill-missing', Buffer.from('x'), errors)).toBe(false)
             expect(errors).toHaveLength(1)
+        })
+
+        it('classifies text content as Text', async () => {
+            const content = Buffer.from('hello world')
+            addFile('note.txt', 'type-text', errors, content)
+            await fillDetails('note.txt', 'type-text', content, errors)
+
+            expect(listFiles()['type-text'][0].type).toBe('Text')
+        })
+
+        it('classifies binary content as File', async () => {
+            const content = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x00, 0x01, 0xff])
+            addFile('image.png', 'type-binary', errors, content)
+            await fillDetails('image.png', 'type-binary', content, errors)
+
+            expect(listFiles()['type-binary'][0].type).toBe('File')
         })
     })
 })

@@ -16,7 +16,9 @@
 
 const store = require('../dao/memory-store.cjs')
 const logger = require('../logger.cjs')
+const FileType = require('../file-type.cjs')
 const hashAsync = require('../algorithm/hash-async.cjs')
+const { isText } = require('istextorbinary')
 
 /**
  * Compute the digest and size of a stored file and save them.
@@ -31,12 +33,14 @@ const hashAsync = require('../algorithm/hash-async.cjs')
  * @returns {Promise<boolean>} `true` if the details were stored, `false` otherwise
  */
 const fillDetails = async (fileName, uploader, content, errors) => {
-    const details = await hashAsync(content)
+    const type = isText(fileName, content) ? FileType.text : FileType.file
+    const details = { type, ...(await hashAsync(content)) }
     const stored = store.updateDetails(fileName, uploader, details, content, errors)
     if (stored) {
         logger.info('file hashed', {
             fileName,
             uploader,
+            type: details.type,
             hash: details.hash,
             size: details.size,
         })

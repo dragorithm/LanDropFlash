@@ -60,13 +60,14 @@ describe('dao/memory-store', () => {
             store.add('details.txt', 'update-basic', errors, content)
 
             const updated = store.updateDetails(
-                'details.txt', 'update-basic', { hash: 'abc123', size: content.length }, content, errors
+                'details.txt', 'update-basic',
+                { type: 'Text', hash: 'abc123', size: content.length }, content, errors
             )
 
             expect(updated).toBe(true)
             expect(errors).toHaveLength(0)
             expect(store.listFiles()['update-basic']).toEqual([
-                { name: 'details.txt', date: expect.any(Number), hash: 'abc123', size: 5 },
+                { name: 'details.txt', date: expect.any(Number), type: 'Text', hash: 'abc123', size: 5 },
             ])
         })
 
@@ -107,11 +108,11 @@ describe('dao/memory-store', () => {
 
             const result = store.listFiles()
             expect(result['list-alice']).toEqual([
-                { name: 'a.txt', date: expect.any(Number) },
-                { name: 'b.txt', date: expect.any(Number) },
+                { name: 'a.txt', date: expect.any(Number), type: 'File' },
+                { name: 'b.txt', date: expect.any(Number), type: 'File' },
             ])
             expect(result['list-bob']).toEqual([
-                { name: 'c.txt', date: expect.any(Number) },
+                { name: 'c.txt', date: expect.any(Number), type: 'File' },
             ])
         })
 
