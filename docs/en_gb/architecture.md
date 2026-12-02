@@ -115,7 +115,9 @@ load or after an upload.
 $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 .
 ├── algorithm
-│   └── blake3.cjs
+│   ├── blake3.cjs
+│   ├── hash-async.cjs
+│   └── hash-worker.cjs
 ├── app.cjs
 ├── CONTRIBUTING.md
 ├── controller
@@ -180,7 +182,7 @@ and the per-file header template in [`LICENSE-HEADER`](../../LICENSE-HEADER).
 
 | name                     | version | COPYING    | native |
 | ------------------------ | ------- | ---------- | ------ |
-| `@noble/hashes`          | 2.4.0   | MIT        | no     |
+| `blake3-wasm-rs`         | 0.6.7   | MIT or Apache-2.0 | no     |
 | `express`                | 5.3.0   | MIT        | no     |
 | `multer`                 | 2.5.0   | MIT        | no     |
 | `jest`                   | 30.5.2  | MIT        | no     |

@@ -52,6 +52,7 @@ Follow [Conventional Commits](https://www.conventionalcommits.org/):
 | ---------- | ------------------------------------ |
 | `feat`     | A new feature                        |
 | `fix`      | A bug fix                            |
+| `perf`     | A performance improvement            |
 | `docs`     | Documentation changes                |
 | `refactor` | Code refactoring                     |
 | `test`     | Adding or updating tests             |

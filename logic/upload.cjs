@@ -15,23 +15,33 @@
  */
 
 const store = require('../dao/memory-store.cjs')
-const hash = require('../algorithm/blake3.cjs')
+const logger = require('../logger.cjs')
+const hashAsync = require('../algorithm/hash-async.cjs')
 
 /**
  * Compute the digest and size of a stored file and save them.
  *
- * The caller decides when to run this: the upload controller defers it until
- * after the response, so the client is not kept waiting.
+ * The digest is computed on a worker thread, so a large upload does not
+ * block the event loop. The caller decides when to start it.
  *
  * @param {string} fileName - Name of the file
  * @param {string} uploader - Identifier of the uploader
  * @param {Buffer} content - Content that was stored
  * @param {Array<string>} errors - Collects error messages on failure
- * @returns {boolean} `true` if the details were stored, `false` otherwise
+ * @returns {Promise<boolean>} `true` if the details were stored, `false` otherwise
  */
-const fillDetails = (fileName, uploader, content, errors) => {
-    const details = { hash: hash(content), size: content.length }
-    return store.updateDetails(fileName, uploader, details, content, errors)
+const fillDetails = async (fileName, uploader, content, errors) => {
+    const details = await hashAsync(content)
+    const stored = store.updateDetails(fileName, uploader, details, content, errors)
+    if (stored) {
+        logger.info('file hashed', {
+            fileName,
+            uploader,
+            hash: details.hash,
+            size: details.size,
+        })
+    }
+    return stored
 }
 
 /**

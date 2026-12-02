@@ -69,7 +69,7 @@ flowchart LR
 | `DELETE /api/delete/:u/:name` | `controller/delete.cjs`  | `logic/delete.cjs`   | `remove`    |
 | `GET /api/events`            | `controller/events.cjs`   | 无                   | 无          |
 
-删除路由由 `logic/delete.cjs` 调用 DAO 的 `remove`，成功后 controller 广播 `files`。上传成功后，controller 会在响应发出之后用 `setImmediate` 调用 `fillDetails`，把 BLAKE3 摘要与字节数写入记录；这一步完成时会再广播一次 `files` 事件。
+删除路由由 `logic/delete.cjs` 调用 DAO 的 `remove`，成功后 controller 广播 `files`。上传成功后，controller 会在响应发出之后调用 `fillDetails`；它通过 [`algorithm/hash-async.cjs`](../../algorithm/hash-async.cjs) 把 BLAKE3 计算交给工作线程（`hash-worker.cjs`），事件循环因此不被占用，算完再把摘要与字节数写入记录，并再广播一次 `files` 事件。
 
 `GET /api/events` 不读存储：它保持一条 SSE（Server-Sent Events）长连接，只负责通知。上传成功后 `controller/upload.cjs` 调用 [`events.cjs`](../../events.cjs) 广播，客户端收到通知后再自行 `GET /api/files`，因此数据只有一个来源。
 
@@ -99,7 +99,9 @@ flowchart LR
 $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 .
 ├── algorithm
-│   └── blake3.cjs
+│   ├── blake3.cjs
+│   ├── hash-async.cjs
+│   └── hash-worker.cjs
 ├── app.cjs
 ├── CONTRIBUTING.md
 ├── controller
@@ -162,7 +164,7 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 
 | name                     | version | COPYING    | native |
 | ------------------------ | ------- | ---------- | ------ |
-| `@noble/hashes`          | 2.4.0   | MIT        | 否     |
+| `blake3-wasm-rs`         | 0.6.7   | MIT 或 Apache-2.0 | 否     |
 | `express`                | 5.3.0   | MIT        | 否     |
 | `multer`                 | 2.5.0   | MIT        | 否     |
 | `jest`                   | 30.5.2  | MIT        | 否     |

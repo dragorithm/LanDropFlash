@@ -53,25 +53,25 @@ describe('logic/upload', () => {
     })
 
     describe('fillDetails', () => {
-        it('stores the digest and size of a stored file', () => {
+        it('stores the digest and size of a stored file', async () => {
             const content = Buffer.from('abc')
             addFile('fill.txt', 'fill-ok', errors, content)
 
-            expect(fillDetails('fill.txt', 'fill-ok', content, errors)).toBe(true)
+            expect(await fillDetails('fill.txt', 'fill-ok', content, errors)).toBe(true)
             expect(errors).toHaveLength(0)
         })
 
-        it('returns false when the stored content was replaced meanwhile', () => {
+        it('returns false when the stored content was replaced meanwhile', async () => {
             const first = Buffer.from('first')
             const second = Buffer.from('second')
             addFile('race.txt', 'fill-race', errors, first)
             addFile('race.txt', 'fill-race', errors, second)
 
-            expect(fillDetails('race.txt', 'fill-race', first, errors)).toBe(false)
+            expect(await fillDetails('race.txt', 'fill-race', first, errors)).toBe(false)
         })
 
-        it('reports a missing file', () => {
-            expect(fillDetails('ghost.txt', 'fill-missing', Buffer.from('x'), errors)).toBe(false)
+        it('reports a missing file', async () => {
+            expect(await fillDetails('ghost.txt', 'fill-missing', Buffer.from('x'), errors)).toBe(false)
             expect(errors).toHaveLength(1)
         })
     })

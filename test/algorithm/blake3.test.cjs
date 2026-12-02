@@ -91,6 +91,14 @@ describe('algorithm/blake3', () => {
             expect(() => hash('abc', { length: 1.5 })).toThrow(TypeError)
         })
 
+        it('rejects a digest longer than the implementation supports', () => {
+            expect(() => hash('abc', { length: 65537 })).toThrow(TypeError)
+        })
+
+        it('rejects a context that is not a string', () => {
+            expect(() => hash('abc', { context: Buffer.from('ctx') })).toThrow(TypeError)
+        })
+
         it('rejects an unknown encoding', () => {
             expect(() => hash('abc', { encoding: 'binary' })).toThrow(TypeError)
         })

@@ -14,8 +14,13 @@
  * limitations under the License.
  */
 
-const { blake3 } = require('@noble/hashes/blake3.js')
-const { bytesToHex, utf8ToBytes } = require('@noble/hashes/utils.js')
+const { Hasher, hashXof } = require('blake3-wasm-rs')
+
+/**
+ * Largest digest BLAKE3-wasm-rs will produce in one call. The BLAKE3 spec
+ * allows more, but this implementation rejects anything larger.
+ */
+const MAX_LENGTH = 65536
 
 /**
  * Output encoders, keyed by the `encoding` option.
@@ -23,7 +28,7 @@ const { bytesToHex, utf8ToBytes } = require('@noble/hashes/utils.js')
  * @type {Object<string, (bytes: Uint8Array) => string|Buffer>}
  */
 const encoders = {
-    hex: (bytes) => bytesToHex(bytes),
+    hex: (bytes) => Buffer.from(bytes).toString('hex'),
     base64: (bytes) => Buffer.from(bytes).toString('base64'),
     buffer: (bytes) => Buffer.from(bytes),
 }
@@ -40,7 +45,7 @@ const encoders = {
  */
 const toBytes = (value, name) => {
     if (typeof value === 'string') {
-        return utf8ToBytes(value)
+        return Buffer.from(value, 'utf8')
     }
     if (value instanceof Uint8Array) {
         return value
@@ -56,12 +61,11 @@ const toBytes = (value, name) => {
  * passing a plain object literal.
  *
  * @typedef {object} Blake3Options
- * @property {number} [length=32] - Digest length in bytes; any positive
- *   integer, because BLAKE3 is an extendable-output function
+ * @property {number} [length=32] - Digest length in bytes, from 1 to 65536
  * @property {Buffer|Uint8Array} [key] - Exactly 32 bytes; selects MAC mode and
  *   cannot be combined with `context`
- * @property {string|Buffer|Uint8Array} [context] - Context bytes for
- *   key-derivation mode; a string is encoded as UTF-8
+ * @property {string} [context] - Context string for key-derivation mode;
+ *   cannot be combined with `key`
  * @property {'hex'|'base64'|'buffer'} [encoding='hex'] - Output format
  */
 
@@ -83,8 +87,8 @@ const toBytes = (value, name) => {
 const hash = (input, options = {}) => {
     const { length = 32, key, context, encoding = 'hex' } = options
 
-    if (!Number.isInteger(length) || length < 1) {
-        throw new TypeError('length must be a positive integer')
+    if (!Number.isInteger(length) || length < 1 || length > MAX_LENGTH) {
+        throw new TypeError(`length must be an integer from 1 to ${MAX_LENGTH}`)
     }
     if (key !== undefined) {
         if (!(key instanceof Uint8Array)) {
@@ -97,21 +101,30 @@ const hash = (input, options = {}) => {
     if (key !== undefined && context !== undefined) {
         throw new TypeError('key and context cannot be used together')
     }
+    if (context !== undefined && typeof context !== 'string') {
+        throw new TypeError('context must be a string')
+    }
 
     const encode = encoders[encoding]
     if (!encode) {
         throw new TypeError(`encoding must be one of ${Object.keys(encoders).join(', ')}`)
     }
 
-    const config = { dkLen: length }
-    if (key !== undefined) {
-        config.key = key
-    }
-    if (context !== undefined) {
-        config.context = toBytes(context, 'context')
+    const bytes = toBytes(input, 'input')
+
+    // The keyed and derive-key modes need a streaming hasher; the plain mode
+    // can go through the one-shot helper, which avoids a manual free().
+    if (key === undefined && context === undefined) {
+        return encode(hashXof(bytes, length))
     }
 
-    return encode(blake3(toBytes(input, 'input'), config))
+    const hasher = key !== undefined ? Hasher.newKeyed(key) : Hasher.newDeriveKey(context)
+    try {
+        hasher.update(bytes)
+        return encode(hasher.finalizeXof(length))
+    } finally {
+        hasher.free()
+    }
 }
 
 module.exports = hash

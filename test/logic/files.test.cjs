@@ -46,10 +46,10 @@ describe('logic/files', () => {
             ])
         })
 
-        it('exposes the digest and size once they are filled in', () => {
+        it('exposes the digest and size once they are filled in', async () => {
             const content = Buffer.from('hello')
             addFile('hashed.txt', 'logic-hash', errors, content)
-            expect(fillDetails('hashed.txt', 'logic-hash', content, errors)).toBe(true)
+            expect(await fillDetails('hashed.txt', 'logic-hash', content, errors)).toBe(true)
 
             const [entry] = listFiles()['logic-hash']
             expect(entry.hash).toHaveLength(64)

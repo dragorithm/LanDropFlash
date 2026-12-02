@@ -16,6 +16,7 @@ Every commit message must start with the following structure:
 | ---------- | ------------------------------------ |
 | `feat`     | A new feature                        |
 | `fix`      | A bug fix                            |
+| `perf`     | A performance improvement            |
 | `docs`     | Documentation changes                |
 | `refactor` | Code refactoring                     |
 | `test`     | Adding or updating tests             |

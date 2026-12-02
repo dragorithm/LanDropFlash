@@ -57,10 +57,10 @@ const upload = (req, res) => {
 
     // Compute the digest and size after the response, then tell the clients
     // again so a listing open elsewhere picks up the new details.
-    setImmediate(() => {
+    setImmediate(async () => {
         const detailErrors = []
         try {
-            if (fillDetails(fileName, uploader, content, detailErrors)) {
+            if (await fillDetails(fileName, uploader, content, detailErrors)) {
                 events.broadcast()
             } else {
                 logger.warn('file changed before hashing finished', { fileName, uploader })
