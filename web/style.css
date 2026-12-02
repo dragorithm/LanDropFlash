@@ -57,13 +57,11 @@ limitations under the License.
 }
 
 /*
- * Page body. Keeps the layout in a readable column that starts at the left
- * edge on wide screens instead of centring itself, and sets the base font
- * used by every element.
+ * Page body. Uses the full width of the viewport instead of a fixed
+ * readable column, and sets the base font used by every element.
  */
 body {
     margin: 0;
-    max-width: 40rem;
     padding: 1rem;
     font: 1rem/1.5 system-ui, sans-serif;
     color: var(--ink);
