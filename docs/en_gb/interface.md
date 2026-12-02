@@ -60,14 +60,15 @@ Content-Type: `application/json`
 
 The response object uses uploader names as keys and arrays of file objects as values. Returns `{}` when no uploads exist.
 
-| Field  | Type   | Required | Description                                          |
-| ------ | ------ | -------- | ---------------------------------------------------- |
-| `name` | string | yes      | File name                                            |
-| `date` | number | yes      | Upload time, Unix timestamp in milliseconds          |
-| `hash` | string | no       | BLAKE3 digest, 64 lowercase hex characters            |
-| `size` | number | no       | File size in bytes                                   |
+| Field  | Type   | Required | Description                                 |
+| ------ | ------ | -------- | ------------------------------------------- |
+| `name` | string | yes      | File name                                   |
+| `date` | number | yes      | Upload time, Unix timestamp in milliseconds |
+| `hash` | string | no       | BLAKE3 digest, 64 lowercase hex characters  |
+| `size` | number | no       | File size in bytes                          |
 
-The server computes `hash` and `size` asynchronously after the upload response, so a freshly uploaded file may list only `name` and `date` at first. Once the details are ready the server pushes another `files` event.
+The server computes `hash` and `size` asynchronously after the upload response, so a freshly uploaded file may list only
+`name` and `date` at first. Once the details are ready the server pushes another `files` event.
 
 ```json
 {
@@ -111,7 +112,8 @@ No query parameters or request body are required.
 | uploader | path     | string | yes      | The uploader name |
 | name     | path     | string | yes      | The file name     |
 
-`uploader` is the group key returned by `GET /api/files`, and `name` is a file name in that group. URL-encode each path parameter separately when constructing the URL.
+`uploader` is the group key returned by `GET /api/files`, and `name` is a file name in that group. URL-encode each path
+parameter separately when constructing the URL.
 
 ### response
 
@@ -121,7 +123,9 @@ No query parameters or request body are required.
 | `400 Bad Request` | A path parameter is invalid                            |
 | `404 Not Found`   | The specified uploader has no file with the given name |
 
-The response body contains the raw file bytes. `Content-Type` is set to the file's media type, or `application/octet-stream` if it is unknown. `Content-Disposition` is set to `attachment` and includes the original file name.
+The response body contains the raw file bytes. `Content-Type` is set to the file's media type, or
+`application/octet-stream` if it is unknown. `Content-Disposition` is set to `attachment` and includes the original file
+name.
 
 ### curl
 
@@ -143,10 +147,10 @@ uploader.
 
 No query parameters or request body are required.
 
-| Field    | Location | Type   | Required | Description      |
-| -------- | -------- | ------ | -------- | ---------------- |
-| uploader | path     | string | yes      | Uploader name    |
-| name     | path     | string | yes      | File name        |
+| Field    | Location | Type   | Required | Description   |
+| -------- | -------- | ------ | -------- | ------------- |
+| uploader | path     | string | yes      | Uploader name |
+| name     | path     | string | yes      | File name     |
 
 Encode each path parameter separately when building the URL.
 
@@ -187,11 +191,11 @@ No query parameters or request body are required.
 `200 OK` with `Content-Type: text/event-stream` and `Cache-Control: no-cache`.
 The body never ends; the server keeps writing to it.
 
-| Event           | Description                                                                      |
-| --------------- | -------------------------------------------------------------------------------- |
-| `retry: 3000`   | Sent once when the stream opens; tells the browser to reconnect after 3000 ms      |
-| `event: files`  | The file list may have changed; the client should fetch the list again             |
-| `: ping`        | A keep-alive comment sent every 25 seconds while idle; it is not an event          |
+| Event          | Description                                                                   |
+| -------------- | ----------------------------------------------------------------------------- |
+| `retry: 3000`  | Sent once when the stream opens; tells the browser to reconnect after 3000 ms |
+| `event: files` | The file list may have changed; the client should fetch the list again        |
+| `: ping`       | A keep-alive comment sent every 25 seconds while idle; it is not an event     |
 
 ```text
 retry: 3000

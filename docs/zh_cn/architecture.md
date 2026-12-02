@@ -34,7 +34,7 @@ flowchart TD
 
 ## 调用链
 
-每个 controller 模块都只向对应的 logic 模块转发，logic 模块再调用 `dao/memory-store.cjs`：
+每个 controller 都只调用对应的 logic 模块，logic 再访问 `dao/memory-store.cjs`。`controller/events.cjs` 是例外：它只登记 SSE 连接，不经过 logic 与 dao。
 
 ```mermaid
 flowchart LR
@@ -44,54 +44,79 @@ flowchart LR
     LF["logic/files.cjs"]
     CD["controller/download.cjs<br/>返回文件字节流"]
     LD["logic/download.cjs"]
+    CX["controller/delete.cjs<br/>删除文件，返回 204"]
+    LX["logic/delete.cjs"]
+    CE["controller/events.cjs<br/>保持 SSE 连接"]
+    A["algorithm/hash-async.cjs<br/>工作线程计算摘要"]
+    E["events.cjs<br/>广播枢纽"]
     D["dao/memory-store.cjs<br/>O(1) 键值操作"]
 
     CU --> LU --> D
+    LU -.-> A
     CF --> LF --> D
     CD --> LD --> D
+    CX --> LX --> D
+    CE --> E
+    CU -.-> E
+    CX -.-> E
 ```
 
 ## 层职责
 
-| 层          | 目录          | 职责                                                           |
-| ----------- | ------------- | -------------------------------------------------------------- |
-| Controller  | `controller/` | Express 路由处理器。校验输入，调用 logic 层，发送 HTTP 响应。  |
-| Logic       | `logic/`      | 业务逻辑。调用 dao 层；不直接接触 HTTP 或存储。                |
-| Data-access | `dao/`        | 内存键值存储，保存 `File` 对象（`buffer`、`date` 毫秒时间戳、`hash`、`size`）。将可读的错误消息推入 `errors` 数组并返回布尔值。 |
+**Controller** — `controller/`<br>
+Express 路由处理器。校验输入，调用 logic 层，发送 HTTP 响应。
+
+**Logic** — `logic/`<br>
+业务逻辑。调用 dao 层；不直接接触 HTTP 或存储。
+
+**Data-access** — `dao/`<br>
+内存键值存储，保存 `File` 对象（`buffer`、`date` 毫秒时间戳、`hash`、`size`）。将可读的错误消息推入 `errors` 数组并返回布尔值。
 
 ### 各层模块
 
-| 端点                         | Controller                | Logic                | DAO 调用    |
-| ---------------------------- | ------------------------- | -------------------- | ----------- |
-| `POST /api/upload`           | `controller/upload.cjs`   | `logic/upload.cjs`   | `add`       |
-| `GET /api/files`             | `controller/files.cjs`    | `logic/files.cjs`    | `listFiles` |
-| `GET /api/download/:u/:name` | `controller/download.cjs` | `logic/download.cjs` | `get`       |
-| `DELETE /api/delete/:u/:name` | `controller/delete.cjs`  | `logic/delete.cjs`   | `remove`    |
-| `GET /api/events`            | `controller/events.cjs`   | 无                   | 无          |
+| 端点                          | Controller                | Logic                | DAO 调用    |
+| ----------------------------- | ------------------------- | -------------------- | ----------- |
+| `POST /api/upload`            | `controller/upload.cjs`   | `logic/upload.cjs`   | `add`       |
+| `GET /api/files`              | `controller/files.cjs`    | `logic/files.cjs`    | `listFiles` |
+| `GET /api/download/:u/:name`  | `controller/download.cjs` | `logic/download.cjs` | `get`       |
+| `DELETE /api/delete/:u/:name` | `controller/delete.cjs`   | `logic/delete.cjs`   | `remove`    |
+| `GET /api/events`             | `controller/events.cjs`   | 无                   | 无          |
 
-删除路由由 `logic/delete.cjs` 调用 DAO 的 `remove`，成功后 controller 广播 `files`。上传成功后，controller 会在响应发出之后调用 `fillDetails`；它通过 [`algorithm/hash-async.cjs`](../../algorithm/hash-async.cjs) 把 BLAKE3 计算交给工作线程（`hash-worker.cjs`），事件循环因此不被占用，算完再把摘要与字节数写入记录，并再广播一次 `files` 事件。
+删除路由由 `logic/delete.cjs` 调用 DAO 的 `remove`，成功后 controller 广播 `files`。上传成功后，controller 会在响应发出之后调用 `fillDetails`；
+它通过 [`algorithm/hash-async.cjs`](../../algorithm/hash-async.cjs) 把 BLAKE3 计算交给工作线程（`hash-worker.cjs`），事件循环因此不被占用，算完再把摘要与字节数写入记录，
+并再广播一次 `files` 事件。
 
-`GET /api/events` 不读存储：它保持一条 SSE（Server-Sent Events）长连接，只负责通知。上传成功后 `controller/upload.cjs` 调用 [`events.cjs`](../../events.cjs) 广播，客户端收到通知后再自行 `GET /api/files`，因此数据只有一个来源。
+`GET /api/events` 不读存储：它保持一条 SSE（Server-Sent Events）长连接，只负责通知。上传成功后 `controller/upload.cjs` 调用 [`events.cjs`](../../events.cjs) 广播，
+客户端收到通知后再自行 `GET /api/files`，因此数据只有一个来源。
 
 ## 约束
 
 - **禁止跨层调用**：controller 不得直接 import `dao/` 下的模块；logic 不得直接 import `controller/` 下的模块。
 - **错误传递**：dao 层将错误写入传入的 `errors` 数组并返回布尔值，由调用方决定如何处理。
 - **共享工具**：[`logger.cjs`](../../logger.cjs)（日志级别由 `LOG_LEVEL` 控制）与 [`algorithm/`](../../algorithm/)（无状态算法函数）不属于任何一层，任何层均可使用。
-- **入口**：[`index.cjs`](../../index.cjs) 启动 Express 服务，读取 `PORT` 和 `HOST`；[`app.cjs`](../../app.cjs) 负责创建 app、注册路由并读取 `MAX_UPLOAD_MIB`（默认 3096 MiB）。配置来自 `.env` 文件（通过 `node --env-file` 加载）。
+- **入口**：[`index.cjs`](../../index.cjs) 启动 Express 服务，读取 `PORT` 和 `HOST`；[`app.cjs`](../../app.cjs) 负责创建 app、
+  注册路由并读取 `MAX_UPLOAD_MIB`（默认 3096 MiB）。
+  配置来自 `.env` 文件（通过 `node --env-file` 加载）。
 
 ## 前端
 
 `web/` 是纯静态页面，由 `app.cjs` 通过 `express.static` 挂载在站点根路径，访问 `/` 即返回 `index.html`；页面只通过四个 `/api/*` 端点与服务端交互，不引入任何构建步骤或第三方依赖。
 
-文件列表不轮询，而是由 `GET /api/events` 推送：页面建立 `EventSource` 连接，服务端在上传成功后推一条 `files` 事件，页面收到后拉取 `GET /api/files` 并整体重绘。首次连接与断线重连由 `EventSource` 的 `onopen` 触发一次拉取，因此不需要在页面加载和上传后各拉一次。
+文件列表不轮询，而是由 `GET /api/events` 推送：页面建立 `EventSource` 连接，服务端在上传成功后推一条 `files` 事件，页面收到后拉取 `GET /api/files` 并整体重绘。
+首次连接与断线重连由 `EventSource` 的 `onopen` 触发一次拉取，因此不需要在页面加载和上传后各拉一次。
 
-| 文件                       | 职责                                                         |
-| -------------------------- | ------------------------------------------------------------ |
-| `web/index.html`           | 页面结构：常驻的顶部 tab 与文件列表容器                      |
-| `web/render.js`            | 读取 DOM、渲染文件列表、绑定交互事件（含昼夜主题切换），并维护 SSE 连接 |
-| `web/network.js`           | 封装对 `/api/files`、`/api/upload`、`/api/download` 的请求   |
-| `web/style.css`            | 极简单色样式；夜间配色参考 VS Code Dark Modern（`#1f1f1f` 背景、`#cccccc` 文字、`#3c3c3c` 描边），按钮悬停时填充绿色 |
+**`web/index.html`**<br>
+页面结构：常驻的顶部 tab 与文件列表容器。
+
+**`web/render.js`**<br>
+读取 DOM、渲染文件列表、绑定交互事件（含昼夜主题切换），并维护 SSE 连接。
+
+**`web/network.js`**<br>
+封装对 `/api/files`、`/api/upload`、`/api/download` 的请求。
+
+**`web/style.css`**<br>
+极简单色样式；夜间配色参考 VS Code Dark Modern（`#1f1f1f` 背景、`#cccccc` 文字、
+`#3c3c3c` 描边），按钮悬停时填充绿色。
 
 ## 目录树
 
@@ -162,15 +187,20 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 
 版本以 `pnpm-lock.yaml` 为准。`COPYING` 列记录各依赖自身的许可证标识；本项目的协议全文见 [`COPYING`](../../COPYING)，逐文件头部模板见 [`LICENSE-HEADER`](../../LICENSE-HEADER)。
 
-| name                     | version | COPYING    | native |
-| ------------------------ | ------- | ---------- | ------ |
-| `blake3-wasm-rs`         | 0.6.7   | MIT 或 Apache-2.0 | 否     |
-| `express`                | 5.3.0   | MIT        | 否     |
-| `multer`                 | 2.5.0   | MIT        | 否     |
-| `jest`                   | 30.5.2  | MIT        | 否     |
-| `license-check-and-add`  | 4.0.5   | Apache-2.0 | 否     |
-| `madge`                  | 8.0.0   | MIT        | 否     |
+| name                    | version | COPYING           | FOSS                    |
+| ----------------------- | ------- | ----------------- | ----------------------- |
+| `blake3-wasm-rs`        | 0.6.7   | MIT 或 Apache-2.0 | 是                      |
+| `express`               | 5.3.0   | MIT               | 是                      |
+| `multer`                | 2.5.0   | MIT               | 是                      |
+| `jest`                  | 30.5.2  | MIT               | 是（含 CC-BY-4.0 数据） |
+| `license-check-and-add` | 4.0.5   | Apache-2.0        | 是                      |
+| `madge`                 | 8.0.0   | MIT               | 是（含 MPL-2.0）        |
 
-上表是 `package.json` 中的直接依赖，全部是纯 JavaScript 或 WebAssembly，安装时不需要在本机编译。其中 `jest`、`license-check-and-add` 与 `madge` 仅用于开发，其余三项在运行时使用。
+上表是 `package.json` 中的直接依赖。`FOSS` 列表示该包的**整棵依赖树**是否只使用自由/开源许可，即不含专有许可证的包。六项均为「是」：`jest` 的树里包含 `caniuse-lite` 的 CC-BY-4.0 数据许可，
+`madge` 的树里包含 MPL-2.0（OSI 认可的弱 copyleft），两者仍属自由/开源许可。
+其中 `jest`、`license-check-and-add` 与 `madge` 仅用于开发，其余三项在运行时使用。
 
-传递依赖里有两个预编译的原生二进制，都由 `jest` 引入：`@parcel/watcher-linux-x64-glibc` 与 `@unrs/resolver-binding-linux-x64-gnu`。`@parcel/watcher` 本身带有安装脚本（用于挑出对应平台的二进制），因此 [`pnpm-workspace.yaml`](../../pnpm-workspace.yaml) 显式允许它运行；否则全新 `pnpm install` 会因 `ERR_PNPM_IGNORED_BUILDS` 失败。这类平台限定包的名称随操作系统变化，不要在代码中直接引用。
+传递依赖里有两个预编译的原生二进制，都由 `jest` 引入：`@parcel/watcher-linux-x64-glibc` 与 `@unrs/resolver-binding-linux-x64-gnu`。
+`@parcel/watcher` 本身带有安装脚本（用于挑出对应平台的二进制），
+因此 [`pnpm-workspace.yaml`](../../pnpm-workspace.yaml) 显式允许它运行；否则全新 `pnpm install` 会因 `ERR_PNPM_IGNORED_BUILDS` 失败。
+这类平台限定包的名称随操作系统变化，不要在代码中直接引用。

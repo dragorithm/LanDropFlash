@@ -48,6 +48,7 @@ BREAKING CHANGE: The upload response field `id` has been renamed to
 - **分号**：不写分号（遵循 `js/ts.format.semicolons`: `remove`）
 - **注释**：必须使用英式英语书写
 - **尾行**：每个文本文件末尾必须有一个空行
+- **行宽**：Markdown 的每行不超过 140 个字符
 
 ### 许可证头部
 
@@ -122,17 +123,21 @@ const remove = (req, res) => {
 
 服务端是唯一知道文件列表发生变化的地方，而 HTTP 没有办法让浏览器自己察觉这一点。若不推送，只有两种选择，且都更差：
 
-| 替代方案 | 问题 |
-| -------- | ---- |
+| 替代方案                      | 问题                                               |
+| ----------------------------- | -------------------------------------------------- |
 | 页面定时轮询 `GET /api/files` | 没有变化时也在浪费请求，并且新文件要等下一轮才出现 |
-| 页面只在自己上传后重新拉取 | 只对上传者有效，其他人看到的仍是旧列表 |
+| 页面只在自己上传后重新拉取    | 只对上传者有效，其他人看到的仍是旧列表             |
 
-服务端推送同时解决这两点：没变化时无人发问，每个打开的页面在一个往返内就能得知变更。`events.cjs` 只是"打开的连接"的登记表，并不监视存储，它自己无法发现变更；写入存储的那段代码才是唯一知道"刚刚写过"的地方，所以调用要放在那里。并且应放在 **controller**：controller 既知道写入成功，也知道涉及 HTTP，而 `logic/` 不该知道 socket，`dao/` 不该知道传输层。
+服务端推送同时解决这两点：没变化时无人发问，每个打开的页面在一个往返内就能得知变更。`events.cjs` 只是"打开的连接"的登记表，并不监视存储，它自己无法发现变更；写入存储的那段代码才是唯一知道"刚刚写过"的地方，所以调用要放在那里。
+并且应放在 **controller**：
+controller 既知道写入成功，也知道涉及 HTTP，
+而 `logic/` 不该知道 socket，`dao/` 不该知道传输层。
 
 由此还有两条小规则：
 
 - **禁止跨层广播**：不要在 `dao/` 或 `logic/` 里调用 `events.broadcast()`，应把成功结果返回给 controller，由它广播。
-- **为通知写测试**：新增写路由时需要一条连接 `GET /api/events` 并断言收到 `event: files` 的测试，写法参照 [`test/controller/events.test.cjs`](../../test/controller/events.test.cjs)。
+- **为通知写测试**：新增写路由时需要一条连接 `GET /api/events` 并断言收到 `event: files` 的测试，
+  写法参照 [`test/controller/events.test.cjs`](../../test/controller/events.test.cjs)。
 
 ## 开发环境
 

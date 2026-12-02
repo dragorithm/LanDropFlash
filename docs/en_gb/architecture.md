@@ -37,8 +37,9 @@ flowchart TD
 
 ## Call chain
 
-Each controller module forwards only to its matching logic module, which then
-calls `dao/memory-store.cjs`:
+Each controller calls only its matching logic module, which then calls
+`dao/memory-store.cjs`. `controller/events.cjs` is the exception: it only keeps
+SSE streams open and never goes through logic or dao.
 
 ```mermaid
 flowchart LR
@@ -48,30 +49,44 @@ flowchart LR
     LF["logic/files.cjs"]
     CD["controller/download.cjs<br/>returns raw file bytes"]
     LD["logic/download.cjs"]
+    CX["controller/delete.cjs<br/>deletes a file, answers 204"]
+    LX["logic/delete.cjs"]
+    CE["controller/events.cjs<br/>holds SSE streams open"]
+    A["algorithm/hash-async.cjs<br/>hashes on a worker thread"]
+    E["events.cjs<br/>broadcast hub"]
     D["dao/memory-store.cjs<br/>O(1) key-value operations"]
 
     CU --> LU --> D
+    LU -.-> A
     CF --> LF --> D
     CD --> LD --> D
+    CX --> LX --> D
+    CE --> E
+    CU -.-> E
+    CX -.-> E
 ```
 
 ## Layer responsibilities
 
-| Layer       | Directory     | Role                                                                                                          |
-| ----------- | ------------- | ------------------------------------------------------------------------------------------------------------- |
-| Controller  | `controller/` | Express route handlers. Validates input, calls the logic layer, and sends HTTP responses.                     |
-| Logic       | `logic/`      | Business logic. Calls the data-access layer; never touches HTTP or storage directly.                          |
-| Data-access | `dao/`        | In-memory key-value store holding `File` objects (`buffer`, `date` as epoch milliseconds, `hash`, `size`). Pushes human-readable error messages into an `errors` array and returns a boolean. |
+**Controller** — `controller/`<br>
+Express route handlers. Validates input, calls the logic layer, and sends HTTP responses.
+
+**Logic** — `logic/`<br>
+Business logic. Calls the data-access layer; never touches HTTP or storage directly.
+
+**Data-access** — `dao/`<br>
+In-memory key-value store holding `File` objects (`buffer`, `date` as epoch milliseconds, `hash`, `size`). Pushes
+human-readable error messages into an `errors` array and returns a boolean.
 
 ### Modules per layer
 
-| Endpoint                     | Controller                | Logic                | DAO call    |
-| ---------------------------- | ------------------------- | -------------------- | ----------- |
-| `POST /api/upload`           | `controller/upload.cjs`   | `logic/upload.cjs`   | `add`       |
-| `GET /api/files`             | `controller/files.cjs`    | `logic/files.cjs`    | `listFiles` |
-| `GET /api/download/:u/:name` | `controller/download.cjs` | `logic/download.cjs` | `get`       |
-| `DELETE /api/delete/:u/:name` | `controller/delete.cjs`  | `logic/delete.cjs`   | `remove`    |
-| `GET /api/events`            | `controller/events.cjs`   | none                 | none        |
+| Endpoint                      | Controller                | Logic                | DAO call    |
+| ----------------------------- | ------------------------- | -------------------- | ----------- |
+| `POST /api/upload`            | `controller/upload.cjs`   | `logic/upload.cjs`   | `add`       |
+| `GET /api/files`              | `controller/files.cjs`    | `logic/files.cjs`    | `listFiles` |
+| `GET /api/download/:u/:name`  | `controller/download.cjs` | `logic/download.cjs` | `get`       |
+| `DELETE /api/delete/:u/:name` | `controller/delete.cjs`   | `logic/delete.cjs`   | `remove`    |
+| `GET /api/events`             | `controller/events.cjs`   | none                 | none        |
 
 The delete route calls the DAO's `remove` through `logic/delete.cjs`, and the
 controller broadcasts `files` on success. After a successful upload the
@@ -86,9 +101,13 @@ each client then fetches `GET /api/files` itself, so the data has one source.
 ## Rules
 
 - **No cross-layer calls**: a controller must never import from `dao/`; a logic module must never import from `controller/`.
-- **Error passing**: the `dao` layer writes errors into the supplied `errors` array and returns a boolean. The caller decides how to handle them.
-- **Shared utilities**: [`logger.cjs`](../../logger.cjs) (log level controlled by `LOG_LEVEL`) and [`algorithm/`](../../algorithm/) (stateless algorithm functions) belong to no layer; any layer may import them.
-- **Entry point**: [`index.cjs`](../../index.cjs) boots the Express server and reads `PORT` and `HOST`. [`app.cjs`](../../app.cjs) creates the app, registers the routes and reads `MAX_UPLOAD_MIB` (default 3096 MiB). Configuration comes from the `.env` file (loaded via `node --env-file`).
+- **Error passing**: the `dao` layer writes errors into the supplied `errors` array and returns a boolean. The caller
+  decides how to handle them.
+- **Shared utilities**: [`logger.cjs`](../../logger.cjs) (log level controlled by `LOG_LEVEL`) and
+  [`algorithm/`](../../algorithm/) (stateless algorithm functions) belong to no layer; any layer may import them.
+- **Entry point**: [`index.cjs`](../../index.cjs) boots the Express server and reads `PORT` and `HOST`.
+  [`app.cjs`](../../app.cjs) creates the app, registers the routes and reads `MAX_UPLOAD_MIB` (default 3096 MiB).
+  Configuration comes from the `.env` file (loaded via `node --env-file`).
 
 ## Front end
 
@@ -102,12 +121,20 @@ page then fetches `GET /api/files` and redraws the whole list. `onopen` covers
 the first connection and every reconnect, so the page needs no separate fetch on
 load or after an upload.
 
-| File             | Responsibility                                                   |
-| ---------------- | ---------------------------------------------------------------- |
-| `web/index.html` | Page structure: the always-visible tab bar and the file list      |
-| `web/render.js`  | Reads the DOM, renders the list, binds interactions (including the theme toggle), holds the stream |
-| `web/network.js` | Wraps requests to `/api/files`, `/api/upload` and `/api/download` |
-| `web/style.css`  | Minimal monochrome styling; the night palette follows VS Code Dark Modern (`#1f1f1f` background, `#cccccc` text, `#3c3c3c` borders), buttons fill green on hover |
+**`web/index.html`**<br>
+Page structure: the always-visible tab bar and the file list.
+
+**`web/render.js`**<br>
+Reads the DOM, renders the list, binds interactions (including the theme toggle),
+holds the stream.
+
+**`web/network.js`**<br>
+Wraps requests to `/api/files`, `/api/upload` and `/api/download`.
+
+**`web/style.css`**<br>
+Minimal monochrome styling; the night palette follows VS Code Dark Modern
+(`#1f1f1f` background, `#cccccc` text, `#3c3c3c` borders), buttons fill green on
+hover.
 
 ## Directory tree
 
@@ -180,22 +207,26 @@ Versions follow `pnpm-lock.yaml`. The `COPYING` column holds each dependency's
 own licence identifier; this project's licence text is in [`COPYING`](../../COPYING)
 and the per-file header template in [`LICENSE-HEADER`](../../LICENSE-HEADER).
 
-| name                     | version | COPYING    | native |
-| ------------------------ | ------- | ---------- | ------ |
-| `blake3-wasm-rs`         | 0.6.7   | MIT or Apache-2.0 | no     |
-| `express`                | 5.3.0   | MIT        | no     |
-| `multer`                 | 2.5.0   | MIT        | no     |
-| `jest`                   | 30.5.2  | MIT        | no     |
-| `license-check-and-add`  | 4.0.5   | Apache-2.0 | no     |
-| `madge`                  | 8.0.0   | MIT        | no     |
+| name                    | version | COPYING           | FOSS                        |
+| ----------------------- | ------- | ----------------- | --------------------------- |
+| `blake3-wasm-rs`        | 0.6.7   | MIT or Apache-2.0 | yes                         |
+| `express`               | 5.3.0   | MIT               | yes                         |
+| `multer`                | 2.5.0   | MIT               | yes                         |
+| `jest`                  | 30.5.2  | MIT               | yes (CC-BY-4.0 data inside) |
+| `license-check-and-add` | 4.0.5   | Apache-2.0        | yes                         |
+| `madge`                 | 8.0.0   | MIT               | yes (MPL-2.0 inside)        |
 
-The table lists the direct dependencies from `package.json`. All of them are pure
-JavaScript or WebAssembly, so nothing has to be compiled locally at install time.
-`jest`, `license-check-and-add` and `madge` are development-only; the other three
-are used at run time.
+The table lists the direct dependencies from `package.json`. `FOSS` says whether
+the package's whole dependency tree uses only free/open-source licences, that is,
+it contains no proprietary package. All six are `yes`: the `jest` tree carries the
+CC-BY-4.0 data licence of `caniuse-lite` and the `madge` tree carries MPL-2.0, an
+OSI-approved weak copyleft; both still count as free/open. `jest`,
+`license-check-and-add` and `madge` are development-only; the other three are used
+at run time.
 
 Two prebuilt native binaries arrive through the dependency tree, both via `jest`:
-`@parcel/watcher-linux-x64-glibc` and `@unrs/resolver-binding-linux-x64-gnu`. `@parcel/watcher` itself ships an install script (it picks the binary for the
+`@parcel/watcher-linux-x64-glibc` and `@unrs/resolver-binding-linux-x64-gnu`. `@parcel/watcher` itself ships an install
+script (it picks the binary for the
 current platform), which is why [`pnpm-workspace.yaml`](../../pnpm-workspace.yaml)
 explicitly allows it to run; without that, a fresh `pnpm install` fails with
 `ERR_PNPM_IGNORED_BUILDS`. Such platform-specific package names change per

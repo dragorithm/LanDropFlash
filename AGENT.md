@@ -20,20 +20,20 @@ download, and share files through a simple web interface.
 
 ## Key Files
 
-| Path               | Purpose                                     |
-| ------------------ | ------------------------------------------- |
-| `index.cjs`        | Entry point — starts the server             |
-| `app.cjs`          | Express application setup                   |
-| `events.cjs`       | Server-Sent Events hub for list changes     |
-| `logger.cjs`       | Logging utility                             |
-| `algorithm/`       | Stateless algorithm helpers (BLAKE3 hashing) |
-| `dao/`             | Data access layer                           |
-| `controller/`      | Route handlers                              |
-| `logic/`           | Business logic                              |
-| `web/`             | Static page served at the site root         |
-| `docs/`            | Documentation                               |
-| `test/`            | Test suites                                 |
-| `.env`             | Environment variables (port, host, etc.)    |
+| Path          | Purpose                                      |
+| ------------- | -------------------------------------------- |
+| `index.cjs`   | Entry point — starts the server             |
+| `app.cjs`     | Express application setup                    |
+| `events.cjs`  | Server-Sent Events hub for list changes      |
+| `logger.cjs`  | Logging utility                              |
+| `algorithm/`  | Stateless algorithm helpers (BLAKE3 hashing) |
+| `dao/`        | Data access layer                            |
+| `controller/` | Route handlers                               |
+| `logic/`      | Business logic                               |
+| `web/`        | Static page served at the site root          |
+| `docs/`       | Documentation                                |
+| `test/`       | Test suites                                  |
+| `.env`        | Environment variables (port, host, etc.)     |
 
 ## Development Conventions
 

@@ -35,7 +35,8 @@ chore: update the pnpm version
 
 ### Breaking changes
 
-If a change is not backward-compatible, append `!` before the colon and include a `BREAKING CHANGE:` footer explaining the impact and migration steps:
+If a change is not backward-compatible, append `!` before the colon and include a `BREAKING CHANGE:` footer explaining
+the impact and migration steps:
 
 ```text
 feat(api)!: rename the upload response field
@@ -50,6 +51,7 @@ BREAKING CHANGE: The upload response field `id` has been renamed to
 - **Semicolons**: removed (following `js/ts.format.semicolons`: `remove`).
 - **Comments**: must be written in **British English (en-GB)**.
 - **Trailing newline**: every text file must end with an empty line.
+- **Line width**: Markdown lines must not exceed 140 characters.
 
 ### Licence headers
 
@@ -95,7 +97,8 @@ When a module exposes only one function, export it directly so that `require()` 
 module.exports = getFile
 ```
 
-When a module exposes multiple members, export them as a frozen object to prevent the caller from accidentally adding, deleting or replacing members:
+When a module exposes multiple members, export them as a frozen object to prevent the caller from accidentally adding,
+deleting or replacing members:
 
 ```js
 module.exports = Object.freeze({ add, remove, listFiles, get })
@@ -134,10 +137,10 @@ The server is the only place that knows the file list changed, and HTTP gives
 the browser no way to notice on its own. Without a notification there are only
 two alternatives, and both are worse:
 
-| Alternative | Problem |
-| ----------- | ------- |
+| Alternative                                | Problem                                                                             |
+| ------------------------------------------ | ----------------------------------------------------------------------------------- |
 | The page polls `GET /api/files` on a timer | Wasted requests when nothing changes, and a visible delay before a new file appears |
-| The page refetches after its own upload | Helps only the uploader; everyone else keeps a stale list |
+| The page refetches after its own upload    | Helps only the uploader; everyone else keeps a stale list                           |
 
 A server push fixes both: nobody asks while nothing changes, and every open page
 learns within a round trip. `events.cjs` is a registry of open streams, not a
