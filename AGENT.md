@@ -128,6 +128,8 @@ pnpm arch        # Redraw docs/arch.svg from the require() graph (madge)
 - Keep changes focused and limited to a single purpose.
 - Ensure commit messages follow the convention above.
 - Update relevant documentation (under `docs/`) when changing behaviour.
+- **Do not commit unless the user explicitly asks.** Leave finished changes in
+  the working tree so they can be reviewed first.
 
 ## Architecture
 
