@@ -20,13 +20,16 @@
  * The values are the strings stored in `File.type` and returned by the API,
  * so compare against these constants instead of spelling them out.
  *
- * @type {{file: 'File', text: 'Text', image: 'Image', textImage: 'TextImage'}}
+ * @type {{file: 'File', text: 'Text', image: 'Image', textImage: 'TextImage', audio: 'Audio', audioImage: 'AudioImage', multimedia: 'Multimedia'}}
  */
 const FileType = Object.freeze({
     file: 'File',
     text: 'Text',
     image: 'Image',
     textImage: 'TextImage',
+    audio: 'Audio',
+    audioImage: 'AudioImage',
+    multimedia: 'Multimedia',
 })
 
 module.exports = FileType

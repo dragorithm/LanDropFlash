@@ -67,14 +67,18 @@ the version of the snapshot it last drew and discard a response that arrives out
 | ------ | ------ | -------- | ------------------------------------------- |
 | `name` | string | yes      | File name                                   |
 | `date` | number | yes      | Upload time, Unix timestamp in milliseconds |
-| `type` | string | yes      | Content kind: `File`, `Text`, `Image` or `TextImage` |
+| `type` | string | yes      | `File`, `Text`, `Image`, `TextImage`, `Audio`, `AudioImage` or `Multimedia` |
 | `hash` | string | no       | BLAKE3 digest, 64 lowercase hex characters  |
 | `size` | number | no       | File size in bytes                          |
 
 `type` starts as `File` and may become `Image` when the file name maps to an `image/*` media type, or `Text`
 when the bytes look like text. A text file whose name ends in `.svg` (in any case) becomes `TextImage`,
-because it can be read as text and displayed as a picture. `hash` and `size` are computed asynchronously
-too, so a freshly uploaded file may list only `name`, `date` and the default `type` at first; once the
+because it can be read as text and displayed as a picture. For names whose media type is `audio/*` or
+`video/*`, ffprobe inspects the real streams: a real video track gives `Multimedia`, audio whose only
+image stream is attached cover art gives `AudioImage`, audio with no image gives `Audio`, and a file
+it cannot read keeps `File`.
+`hash` and `size` are computed asynchronously too, so a freshly uploaded file may list only `name`,
+`date` and the default `type` at first; once the
 details are ready the server pushes another `files` event.
 
 ```json

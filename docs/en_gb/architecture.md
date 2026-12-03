@@ -55,11 +55,13 @@ flowchart LR
     LA["logic/delete-all.cjs"]
     CE["controller/events.cjs<br/>holds SSE streams open"]
     A["algorithm/hash-async.cjs<br/>hashes on a worker thread"]
+    P["algorithm/ffprobe.cjs<br/>reads media streams"]
     E["events.cjs<br/>broadcast hub"]
     D["dao/memory-store.cjs<br/>O(1) key-value operations"]
 
     CU --> LU --> D
     LU -.-> A
+    LU -.-> P
     CF --> LF --> D
     CD --> LD --> D
     CX --> LX --> D
@@ -186,6 +188,7 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 .
 ├── algorithm
 │   ├── blake3.cjs
+│   ├── ffprobe.cjs
 │   ├── hash-async.cjs
 │   └── hash-worker.cjs
 ├── app.cjs
@@ -226,7 +229,8 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 ├── pnpm-workspace.yaml
 ├── test
 │   ├── algorithm
-│   │   └── blake3.test.cjs
+│   │   ├── blake3.test.cjs
+│   │   └── ffprobe.test.cjs
 │   ├── controller
 │   │   ├── delete-all.test.cjs
 │   │   ├── delete.test.cjs
@@ -273,6 +277,10 @@ and the per-file header template in [`LICENSE-HEADER`](../../LICENSE-HEADER).
 `mime-types` is not listed: [`logic/upload.cjs`](../../logic/upload.cjs) resolves it
 through Express's own dependency with `createRequire`, so it needs no entry in
 `package.json`.
+
+`ffprobe` is an external runtime tool, not an npm dependency. It must be on
+`PATH`, or `FFPROBE_PATH` must point at it; without it media detection falls
+back to `File`.
 
 The table lists the direct dependencies from `package.json`. `FOSS` says whether
 the package's whole dependency tree uses only free/open-source licences, that is,

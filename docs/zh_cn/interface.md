@@ -71,12 +71,14 @@ Content-Type：`application/json`
 | ------ | ------ | ---- | ------------------------------ |
 | `name` | string | 是   | 文件名                         |
 | `date` | number | 是   | 上传时间，Unix 毫秒时间戳      |
-| `type` | string | 是   | 内容类型：`File`、`Text`、`Image` 或 `TextImage` |
+| `type` | string | 是   | 内容类型：`File`、`Text`、`Image`、`TextImage`、`Audio`、`AudioImage` 或 `Multimedia` |
 | `hash` | string | 否   | BLAKE3 摘要，64 位小写十六进制 |
 | `size` | number | 否   | 文件字节数                     |
 
 `type` 初始为 `File`：文件名对应 `image/*` 媒体类型时更新为 `Image`，字节内容像文本时更新为 `Text`。
 文件名为 `.svg`（不区分大小写）且内容是文本时归为 `TextImage`，因为它既可以按文本读取，也可以按图片显示。
+文件名对应 `audio/*` 或 `video/*` 时，会用 ffprobe 检查真实流：存在真正的视频轨时是 `Multimedia`，
+音频文件的唯一图像流是内嵌封面时是 `AudioImage`，没有图像流的音频是 `Audio`；无法读取时保持 `File`。
 `hash` 与 `size` 也异步计算，因此刚上传的文件可能暂时只有 `name`、`date` 和默认的 `type`，完成后再推送一次 `files` 事件。
 
 ```json

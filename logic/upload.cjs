@@ -20,6 +20,7 @@ const store = require('../dao/memory-store.cjs')
 const logger = require('../logger.cjs')
 const FileType = require('../file-type.cjs')
 const hashAsync = require('../algorithm/hash-async.cjs')
+const { probeMedia } = require('../algorithm/ffprobe.cjs')
 const { isText } = require('istextorbinary')
 
 /*
@@ -39,6 +40,17 @@ const { lookup } = requireFromExpress('mime-types')
 const isImage = (fileName) => {
     const mime = lookup(fileName)
     return Boolean(mime) && mime.startsWith('image/')
+}
+
+/**
+ * Report whether a file name maps to an audio or video media type.
+ *
+ * @param {string} fileName - Name of the file
+ * @returns {boolean}
+ */
+const isMedia = (fileName) => {
+    const mime = lookup(fileName)
+    return Boolean(mime) && (mime.startsWith('audio/') || mime.startsWith('video/'))
 }
 
 /**
@@ -79,7 +91,10 @@ const detectType = (fileName, content) => {
  * @returns {Promise<boolean>} `true` if the details were stored, `false` otherwise
  */
 const fillDetails = async (fileName, uploader, content, errors) => {
-    const type = detectType(fileName, content)
+    let type = detectType(fileName, content)
+    if (type === FileType.file && isMedia(fileName)) {
+        type = (await probeMedia(content)) || type
+    }
     const details = { type, ...(await hashAsync(content)) }
     const stored = store.updateDetails(fileName, uploader, details, content, errors)
     if (stored) {

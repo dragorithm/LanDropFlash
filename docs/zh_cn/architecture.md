@@ -50,11 +50,13 @@ flowchart LR
     LA["logic/delete-all.cjs"]
     CE["controller/events.cjs<br/>保持 SSE 连接"]
     A["algorithm/hash-async.cjs<br/>工作线程计算摘要"]
+    P["algorithm/ffprobe.cjs<br/>读取媒体流"]
     E["events.cjs<br/>广播枢纽"]
     D["dao/memory-store.cjs<br/>O(1) 键值操作"]
 
     CU --> LU --> D
     LU -.-> A
+    LU -.-> P
     CF --> LF --> D
     CD --> LD --> D
     CX --> LX --> D
@@ -152,6 +154,7 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 .
 ├── algorithm
 │   ├── blake3.cjs
+│   ├── ffprobe.cjs
 │   ├── hash-async.cjs
 │   └── hash-worker.cjs
 ├── app.cjs
@@ -192,7 +195,8 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 ├── pnpm-workspace.yaml
 ├── test
 │   ├── algorithm
-│   │   └── blake3.test.cjs
+│   │   ├── blake3.test.cjs
+│   │   └── ffprobe.test.cjs
 │   ├── controller
 │   │   ├── delete-all.test.cjs
 │   │   ├── delete.test.cjs
@@ -236,6 +240,9 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 
 `mime-types` 不在表中：[`logic/upload.cjs`](../../logic/upload.cjs) 通过 `createRequire`
 从 Express 自身的依赖中解析它，因此无需加入 `package.json`。
+
+`ffprobe` 是外部运行时工具，不是 npm 依赖：它需要在 `PATH` 中，或用 `FFPROBE_PATH`
+指定路径；缺失时媒体检测回退为 `File`。
 
 上表是 `package.json` 中的直接依赖。`FOSS` 列表示该包的**整棵依赖树**是否只使用自由/开源许可，即不含专有许可证的包。
 七项均为「是」：`istextorbinary` 的树全部是 Artistic-2.0，`jest` 的树里包含 `caniuse-lite` 的 CC-BY-4.0 数据许可，

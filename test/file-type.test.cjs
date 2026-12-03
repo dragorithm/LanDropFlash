@@ -22,6 +22,9 @@ describe('file-type', () => {
         expect(FileType.text).toBe('Text')
         expect(FileType.image).toBe('Image')
         expect(FileType.textImage).toBe('TextImage')
+        expect(FileType.audio).toBe('Audio')
+        expect(FileType.audioImage).toBe('AudioImage')
+        expect(FileType.multimedia).toBe('Multimedia')
     })
 
     it('cannot be changed', () => {
