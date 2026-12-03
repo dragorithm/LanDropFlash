@@ -68,10 +68,12 @@ Content-Type：`application/json`
 | ------ | ------ | ---- | ------------------------------ |
 | `name` | string | 是   | 文件名                         |
 | `date` | number | 是   | 上传时间，Unix 毫秒时间戳      |
+| `type` | string | 是   | 内容类型，默认 `File`，文本为 `Text` |
 | `hash` | string | 否   | BLAKE3 摘要，64 位小写十六进制 |
 | `size` | number | 否   | 文件字节数                     |
 
-`hash` 与 `size` 由服务端在上传响应返回后异步计算，因此刚上传的文件可能暂时只有 `name` 和 `date`；计算完成后服务端会再推送一次 `files` 事件。
+`type` 初始为 `File`，服务端异步检测后可能更新为 `Text`；`hash` 与 `size` 也异步计算。
+因此刚上传的文件可能暂时只有 `name`、`date` 和默认的 `type`，完成后再推送一次 `files` 事件。
 
 ```json
 {
@@ -79,6 +81,7 @@ Content-Type：`application/json`
     {
       "name": "photo.png",
       "date": 1795961424857,
+      "type": "File",
       "hash": "6437b3ac38465133ffb63b75273a8db548c558465d79db03fd359c6cd5bd9d85",
       "size": 12345
     }
@@ -87,6 +90,7 @@ Content-Type：`application/json`
     {
       "name": "report.pdf",
       "date": 1795961424857,
+      "type": "File",
       "hash": "e5fb50ba8ea1fcffb7d9877ede5e78f73ecd1c7572e5b4e898ffae236cc996b1",
       "size": 6789
     }

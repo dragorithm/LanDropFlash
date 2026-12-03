@@ -70,7 +70,7 @@ Express 路由处理器。校验输入，调用 logic 层，发送 HTTP 响应�
 业务逻辑。调用 dao 层；不直接接触 HTTP 或存储。
 
 **Data-access** — `dao/`<br>
-内存键值存储，保存 `File` 对象（`buffer`、`date` 毫秒时间戳、`hash`、`size`）。将可读的错误消息推入 `errors` 数组并返回布尔值。
+内存键值存储，保存 `File` 对象（`buffer`、`date` 毫秒时间戳、`type`（默认 `File`）、`hash`、`size`）。将可读的错误消息推入 `errors` 数组并返回布尔值。
 
 ### 各层模块
 
@@ -83,7 +83,7 @@ Express 路由处理器。校验输入，调用 logic 层，发送 HTTP 响应�
 | `GET /api/events`             | `controller/events.cjs`   | 无                   | 无          |
 
 删除路由由 `logic/delete.cjs` 调用 DAO 的 `remove`，成功后 controller 广播 `files`。上传成功后，controller 会在响应发出之后调用 `fillDetails`；
-它通过 [`algorithm/hash-async.cjs`](../../algorithm/hash-async.cjs) 把 BLAKE3 计算交给工作线程（`hash-worker.cjs`），事件循环因此不被占用，算完再把摘要与字节数写入记录，
+它通过 [`algorithm/hash-async.cjs`](../../algorithm/hash-async.cjs) 把 BLAKE3 计算交给工作线程（`hash-worker.cjs`），事件循环因此不被占用，算完再把类型、摘要与字节数写入记录，
 并再广播一次 `files` 事件。
 
 `GET /api/events` 不读存储：它保持一条 SSE（Server-Sent Events）长连接，只负责通知。上传成功后 `controller/upload.cjs` 调用 [`events.cjs`](../../events.cjs) 广播，
@@ -149,6 +149,7 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 │       ├── CONTRIBUTING.md
 │       └── interface.md
 ├── events.cjs
+├── file-type.cjs
 ├── index.cjs
 ├── LICENSE-HEADER
 ├── logger.cjs
@@ -171,6 +172,7 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 │   │   └── upload.test.cjs
 │   ├── dao
 │   │   └── memory-store.test.cjs
+│   ├── file-type.test.cjs
 │   └── logic
 │       ├── delete.test.cjs
 │       ├── download.test.cjs
@@ -191,14 +193,16 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 | ----------------------- | ------- | ----------------- | ----------------------- |
 | `blake3-wasm-rs`        | 0.6.7   | MIT 或 Apache-2.0 | 是                      |
 | `express`               | 5.3.0   | MIT               | 是                      |
+| `istextorbinary`        | 9.5.0   | Artistic-2.0      | 是                      |
 | `multer`                | 2.5.0   | MIT               | 是                      |
 | `jest`                  | 30.5.2  | MIT               | 是（含 CC-BY-4.0 数据） |
 | `license-check-and-add` | 4.0.5   | Apache-2.0        | 是                      |
 | `madge`                 | 8.0.0   | MIT               | 是（含 MPL-2.0）        |
 
-上表是 `package.json` 中的直接依赖。`FOSS` 列表示该包的**整棵依赖树**是否只使用自由/开源许可，即不含专有许可证的包。六项均为「是」：`jest` 的树里包含 `caniuse-lite` 的 CC-BY-4.0 数据许可，
+上表是 `package.json` 中的直接依赖。`FOSS` 列表示该包的**整棵依赖树**是否只使用自由/开源许可，即不含专有许可证的包。
+七项均为「是」：`istextorbinary` 的树全部是 Artistic-2.0，`jest` 的树里包含 `caniuse-lite` 的 CC-BY-4.0 数据许可，
 `madge` 的树里包含 MPL-2.0（OSI 认可的弱 copyleft），两者仍属自由/开源许可。
-其中 `jest`、`license-check-and-add` 与 `madge` 仅用于开发，其余三项在运行时使用。
+其中 `jest`、`license-check-and-add` 与 `madge` 仅用于开发，其余四项在运行时使用。
 
 传递依赖里有两个预编译的原生二进制，都由 `jest` 引入：`@parcel/watcher-linux-x64-glibc` 与 `@unrs/resolver-binding-linux-x64-gnu`。
 `@parcel/watcher` 本身带有安装脚本（用于挑出对应平台的二进制），

@@ -75,7 +75,7 @@ Express route handlers. Validates input, calls the logic layer, and sends HTTP r
 Business logic. Calls the data-access layer; never touches HTTP or storage directly.
 
 **Data-access** — `dao/`<br>
-In-memory key-value store holding `File` objects (`buffer`, `date` as epoch milliseconds, `hash`, `size`). Pushes
+In-memory key-value store holding `File` objects (`buffer`, `date` as epoch milliseconds, `type` (default `File`), `hash`, `size`). Pushes
 human-readable error messages into an `errors` array and returns a boolean.
 
 ### Modules per layer
@@ -167,6 +167,7 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 │       ├── CONTRIBUTING.md
 │       └── interface.md
 ├── events.cjs
+├── file-type.cjs
 ├── index.cjs
 ├── LICENSE-HEADER
 ├── logger.cjs
@@ -189,6 +190,7 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 │   │   └── upload.test.cjs
 │   ├── dao
 │   │   └── memory-store.test.cjs
+│   ├── file-type.test.cjs
 │   └── logic
 │       ├── delete.test.cjs
 │       ├── download.test.cjs
@@ -211,6 +213,7 @@ and the per-file header template in [`LICENSE-HEADER`](../../LICENSE-HEADER).
 | ----------------------- | ------- | ----------------- | --------------------------- |
 | `blake3-wasm-rs`        | 0.6.7   | MIT or Apache-2.0 | yes                         |
 | `express`               | 5.3.0   | MIT               | yes                         |
+| `istextorbinary`        | 9.5.0   | Artistic-2.0      | yes                         |
 | `multer`                | 2.5.0   | MIT               | yes                         |
 | `jest`                  | 30.5.2  | MIT               | yes (CC-BY-4.0 data inside) |
 | `license-check-and-add` | 4.0.5   | Apache-2.0        | yes                         |
@@ -218,10 +221,10 @@ and the per-file header template in [`LICENSE-HEADER`](../../LICENSE-HEADER).
 
 The table lists the direct dependencies from `package.json`. `FOSS` says whether
 the package's whole dependency tree uses only free/open-source licences, that is,
-it contains no proprietary package. All six are `yes`: the `jest` tree carries the
+it contains no proprietary package. All seven are `yes`: the `istextorbinary` tree is entirely Artistic-2.0, and the `jest` tree carries the
 CC-BY-4.0 data licence of `caniuse-lite` and the `madge` tree carries MPL-2.0, an
 OSI-approved weak copyleft; both still count as free/open. `jest`,
-`license-check-and-add` and `madge` are development-only; the other three are used
+`license-check-and-add` and `madge` are development-only; the other four are used
 at run time.
 
 Two prebuilt native binaries arrive through the dependency tree, both via `jest`:

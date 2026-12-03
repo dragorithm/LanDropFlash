@@ -86,10 +86,14 @@ body.dragging {
  * to separate it from the file list.
  */
 header {
+    position: sticky;
+    top: 0;
+    z-index: 1;
     display: flex;
     gap: 0.5rem;
     padding-bottom: 1rem;
     border-bottom: 1px solid var(--line);
+    background: var(--paper);
 }
 
 /*
@@ -247,10 +251,125 @@ li {
 }
 
 /*
+ * Text files show their kind as a button, so clicking it opens the preview.
+ * Strip the button back to the surrounding text and underline it to show it
+ * can be activated.
+ */
+.type.preview {
+    border: 0;
+    padding: 0;
+    text-decoration: underline;
+}
+
+/*
+ * Preview dialog. Keeps the black-on-white palette and lets long content
+ * scroll inside the <pre> instead of stretching the page.
+ */
+#preview {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    background: var(--paper);
+    color: var(--ink);
+}
+
+/*
+ * The `display: flex` above beats the browser's default `[hidden]` rule, so
+ * the element needs an explicit rule to stay out of sight until opened.
+ */
+#preview[hidden] {
+    display: none;
+}
+
+/*
+ * Bar at the top of the dialog: file name on the left, Close on the right.
+ */
+.preview-bar {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.5rem 1rem;
+    border-bottom: 1px solid var(--line);
+}
+
+.preview-bar p {
+    flex: 1;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+/*
+ * File contents. Preserved whitespace with wrapping, monospace for code,
+ * and scrolling once the dialog reaches its height limit.
+ */
+#preview-body {
+    flex: 1;
+    min-height: 0;
+    margin: 0;
+    padding: 1rem;
+    overflow: auto;
+    overscroll-behavior: contain;
+    font: 0.9rem/1.4 monospace;
+}
+
+/*
+ * One numbered line. The number column is right-aligned to a width set from
+ * the line count, so the text starts at the same place on every row and
+ * wrapped lines stay inside their text column.
+ */
+.code-line {
+    display: flex;
+    gap: 0.75rem;
+}
+
+/*
+ * The number is generated content, not a text node, so select-all and copying
+ * pick up the file text only. It still lines up in a fixed-width column.
+ */
+.code-line::before {
+    content: attr(data-line);
+    flex: 0 0 auto;
+    min-width: var(--line-width, 3ch);
+    padding-right: 0.5rem;
+    border-right: 1px solid var(--line);
+    text-align: right;
+    user-select: none;
+}
+
+.line-text {
+    flex: 1;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/*
+ * While the preview is open, stop the page behind it from scrolling. Without
+ * this the scroll chains out of the dialog once the <pre> reaches its end,
+ * which pushes the top bar out of view. The class goes on <html> because
+ * `overflow: hidden` there reliably locks the viewport on mobile browsers.
+ */
+html.preview-open {
+    overflow: hidden;
+}
+
+/*
  * Status line (<p id="status">) below the list, used for "uploading…" and
  * error messages. Spaced away from the last row. The element itself stays
  * hidden until it has a message to show.
  */
 #status {
     margin: 1rem 0 0;
+}
+
+/*
+ * Off-screen copy of a digest, used to measure whether the full value fits
+ * in the list row before deciding to show it instead of the short form.
+ */
+.hash-measure {
+    position: absolute;
+    visibility: hidden;
+    white-space: nowrap;
+    pointer-events: none;
 }

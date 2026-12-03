@@ -91,5 +91,23 @@ describe('logic/upload', () => {
 
             expect(listFiles()['type-binary'][0].type).toBe('File')
         })
+
+        it('classifies an armoured .sig as Text', async () => {
+            const content = Buffer.from(
+                '-----BEGIN PGP SIGNATURE-----\n\niQIzBAABCAAdFiEE\n-----END PGP SIGNATURE-----\n'
+            )
+            addFile('armoured.sig', 'type-armoured-sig', errors, content)
+            await fillDetails('armoured.sig', 'type-armoured-sig', content, errors)
+
+            expect(listFiles()['type-armoured-sig'][0].type).toBe('Text')
+        })
+
+        it('classifies a binary .sig as File', async () => {
+            const content = Buffer.from([0x89, 0x01, 0x0d, 0x03, 0x00, 0xff])
+            addFile('binary.sig', 'type-binary-sig', errors, content)
+            await fillDetails('binary.sig', 'type-binary-sig', content, errors)
+
+            expect(listFiles()['type-binary-sig'][0].type).toBe('File')
+        })
     })
 })

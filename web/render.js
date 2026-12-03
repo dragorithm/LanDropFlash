@@ -20,6 +20,16 @@ const uploadButton = document.getElementById('upload')
 const picker = document.getElementById('picker')
 const list = document.getElementById('files')
 const status = document.getElementById('status')
+const preview = document.getElementById('preview')
+const previewName = document.getElementById('preview-name')
+const previewBody = document.getElementById('preview-body')
+const previewClose = document.getElementById('preview-close')
+let previewFocus = null
+
+const hashMeasure = document.createElement('span')
+hashMeasure.className = 'hash-measure'
+hashMeasure.setAttribute('aria-hidden', 'true')
+document.body.append(hashMeasure)
 const uploads = document.getElementById('uploads')
 
 /*
@@ -149,18 +159,21 @@ const renderFiles = (grouped) => {
             rows.push(`
                 <li>
                     <div class="row">
-                        <span class="type">file</span>
+                        ${file.type === 'Text'
+                            ? `<button type="button" class="type preview" data-uploader="${escapeHtml(uploader)}" data-name="${escapeHtml(file.name)}">Text</button>`
+                            : `<span class="type">${escapeHtml(file.type || '\u2014')}</span>`}
                         <span class="size">${formatSize(file.size)}</span>
                         <span class="owner">${escapeHtml(uploader)}</span>
                         <time class="date" datetime="${new Date(file.date).toISOString()}">${formatDate(file.date)}</time>
                         <a class="name" href="${escapeHtml(downloadUrl(uploader, file.name))}">${escapeHtml(file.name)}</a>
                         <button type="button" class="delete" data-uploader="${escapeHtml(uploader)}" data-name="${escapeHtml(file.name)}">Delete</button>
                     </div>
-                    <p class="hash"${file.hash === undefined ? '' : ` title="${escapeHtml(file.hash)}"`}>${escapeHtml(shortHash(file.hash))}</p>
+                    <p class="hash"${file.hash === undefined ? '' : ` data-full="${escapeHtml(file.hash)}" data-short="${escapeHtml(shortHash(file.hash))}" title="${escapeHtml(file.hash)}"`}>${escapeHtml(shortHash(file.hash))}</p>
                 </li>`)
         }
     }
     list.innerHTML = rows.join('')
+    fitHashes()
     setStatus('')
 }
 
@@ -302,7 +315,120 @@ themeButton.addEventListener('click', toggleTheme)
 uploadButton.addEventListener('click', () => picker.click())
 picker.addEventListener('change', onFileChosen)
 
+/**
+ * Show a text file in the preview dialog.
+ *
+ * @param {string} uploader - Uploader name
+ * @param {string} name - File name
+ * @returns {Promise<void>}
+ */
+const openPreview = async (uploader, name) => {
+    previewFocus = document.activeElement
+    previewName.textContent = name
+    previewBody.textContent = '\u2026'
+    document.documentElement.classList.add('preview-open')
+    preview.hidden = false
+    previewClose.focus()
+    try {
+        renderPreview(await fetchText(uploader, name))
+    } catch (error) {
+        previewBody.textContent = error.message
+    }
+}
+
+/**
+ * Leave the preview and put focus back where it was.
+ */
+const closePreview = () => {
+    preview.hidden = true
+    document.documentElement.classList.remove('preview-open')
+    if (previewFocus && typeof previewFocus.focus === 'function') {
+        previewFocus.focus()
+    }
+}
+
+/**
+ * Keep the whole digest when its line has room for it, otherwise fall back to
+ * the short form. Runs after every redraw and whenever the window resizes.
+ */
+const fitHashes = () => {
+    for (const element of document.querySelectorAll('.hash[data-full]')) {
+        const full = element.dataset.full
+        hashMeasure.style.font = getComputedStyle(element).font
+        hashMeasure.textContent = full
+        const room = element.clientWidth
+        element.textContent = hashMeasure.getBoundingClientRect().width <= room
+            ? full
+            : element.dataset.short
+    }
+}
+
+window.addEventListener('resize', fitHashes)
+
+/**
+ * Draw text one numbered row per line.
+ *
+ * Text is set with `textContent`, so markup inside the file is shown
+ * literally instead of being rendered. A trailing newline does not add an
+ * extra numbered line.
+ *
+ * @param {string} text - File contents
+ */
+const renderPreview = (text) => {
+    const lines = text.split('\n')
+    if (lines.length > 1 && lines[lines.length - 1] === '') {
+        lines.pop()
+    }
+    if (lines.length === 1 && lines[0] === '') {
+        lines[0] = ''
+    }
+
+    previewBody.style.setProperty('--line-width', `${String(lines.length).length}ch`)
+    const fragment = document.createDocumentFragment()
+    lines.forEach((line, index) => {
+        const row = document.createElement('div')
+        row.className = 'code-line'
+        row.dataset.line = String(index + 1)
+
+        const content = document.createElement('span')
+        content.className = 'line-text'
+        content.textContent = line
+
+        row.append(content)
+        fragment.append(row)
+    })
+    previewBody.replaceChildren(fragment)
+}
+
+previewClose.addEventListener('click', closePreview)
+
+document.addEventListener('keydown', (event) => {
+    if (preview.hidden) {
+        return
+    }
+    if (event.key === 'Escape') {
+        closePreview()
+        return
+    }
+    if (event.key.toLowerCase() === 'a' && (event.ctrlKey || event.metaKey) && !event.altKey) {
+        // Select the file text only, not the page behind the preview.
+        event.preventDefault()
+        const range = document.createRange()
+        range.selectNodeContents(previewBody)
+        const selection = window.getSelection()
+        selection.removeAllRanges()
+        selection.addRange(range)
+    }
+})
+
 list.addEventListener('click', async (event) => {
+    const previewButton = event.target.closest('button.preview')
+    if (previewButton) {
+        const { uploader, name } = previewButton.dataset
+        await openPreview(uploader, name)
+        return
+    }
+
     const button = event.target.closest('button.delete')
     if (!button) {
         return

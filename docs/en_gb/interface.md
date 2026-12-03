@@ -64,11 +64,13 @@ The response object uses uploader names as keys and arrays of file objects as va
 | ------ | ------ | -------- | ------------------------------------------- |
 | `name` | string | yes      | File name                                   |
 | `date` | number | yes      | Upload time, Unix timestamp in milliseconds |
+| `type` | string | yes      | Content kind, `File` by default or `Text`   |
 | `hash` | string | no       | BLAKE3 digest, 64 lowercase hex characters  |
 | `size` | number | no       | File size in bytes                          |
 
-The server computes `hash` and `size` asynchronously after the upload response, so a freshly uploaded file may list only
-`name` and `date` at first. Once the details are ready the server pushes another `files` event.
+`type` starts as `File` and may be updated to `Text` once detection runs; `hash` and `size` are computed
+asynchronously too. A freshly uploaded file may therefore list only `name`, `date` and the default `type` at
+first; once the details are ready the server pushes another `files` event.
 
 ```json
 {
@@ -76,6 +78,7 @@ The server computes `hash` and `size` asynchronously after the upload response, 
     {
       "name": "photo.png",
       "date": 1795961424857,
+      "type": "File",
       "hash": "6437b3ac38465133ffb63b75273a8db548c558465d79db03fd359c6cd5bd9d85",
       "size": 12345
     }
@@ -84,6 +87,7 @@ The server computes `hash` and `size` asynchronously after the upload response, 
     {
       "name": "report.pdf",
       "date": 1795961424857,
+      "type": "File",
       "hash": "e5fb50ba8ea1fcffb7d9877ede5e78f73ecd1c7572e5b4e898ffae236cc996b1",
       "size": 6789
     }

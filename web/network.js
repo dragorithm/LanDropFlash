@@ -114,6 +114,21 @@ const downloadUrl = (uploader, name) => {
 }
 
 /**
+ * Read a stored file as text, for the preview dialog.
+ *
+ * @param {string} uploader - Uploader name
+ * @param {string} name - File name
+ * @returns {Promise<string>} File contents decoded as UTF-8
+ */
+const fetchText = async (uploader, name) => {
+    const response = await fetch(downloadUrl(uploader, name))
+    if (!response.ok) {
+        throw new Error(await errorMessage(response))
+    }
+    return response.text()
+}
+
+/**
  * Delete one stored file.
  *
  * Both path parameters are encoded separately, for the same reason as in
