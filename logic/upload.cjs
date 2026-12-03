@@ -53,15 +53,17 @@ const isImage = (fileName) => {
  * @returns {'File'|'Text'|'Image'|'TextImage'} Content kind
  */
 const detectType = (fileName, content) => {
-    const text = isText(fileName, content)
     const svg = path.extname(fileName).toLowerCase() === '.svg'
+
     if (isImage(fileName)) {
-        return svg && text ? FileType.textImage : FileType.image
+        return svg && isText(fileName, content) ? FileType.textImage : FileType.image
     }
-    if (text) {
-        return svg ? FileType.textImage : FileType.text
+
+    if (!isText(fileName, content)) {
+        return FileType.file
     }
-    return FileType.file
+
+    return svg ? FileType.textImage : FileType.text
 }
 
 /**
