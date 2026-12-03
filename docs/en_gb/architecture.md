@@ -128,6 +128,10 @@ page then fetches `GET /api/files` and redraws the whole list. `onopen` covers
 the first connection and every reconnect, so the page needs no separate fetch on
 load or after an upload.
 
+The Upload button opens a picker that accepts one or more files. Every selected
+file is sent as its own request and gets its own progress row, so one failure
+does not stop the rest; files dropped on the page take the same path.
+
 The top bar also carries **Download all**. It starts one download per listed
 file, spaced 200 ms apart, because browsers treat each click as a separate
 download and may still ask the user to allow more than one. The button stays
