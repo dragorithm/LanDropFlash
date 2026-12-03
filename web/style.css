@@ -82,14 +82,16 @@ body.dragging {
 
 /*
  * Top bar (<header>): the always-visible strip holding the uploader name
- * field and the Upload button. Laid out as a single row, with a rule below
- * to separate it from the file list.
+ * field, the theme toggle, Upload and Download all. Laid out as one row that
+ * wraps on narrow screens, with a rule below to separate it from the file
+ * list.
  */
 header {
     position: sticky;
     top: 0;
     z-index: 1;
     display: flex;
+    flex-wrap: wrap;
     gap: 0.5rem;
     padding-bottom: 1rem;
     border-bottom: 1px solid var(--line);
@@ -124,8 +126,8 @@ input {
 }
 
 /*
- * Buttons: the theme toggle, the Upload button in the top bar and the
- * Download button on each list row. Adds a pointer cursor and fills the
+ * Buttons: the theme toggle, Upload and Download all in the top bar, and the
+ * Delete button on each list row. Adds a pointer cursor and fills an enabled
  * button with green while the pointer is over it, so the target is obvious
  * against the black-and-white page. The text goes black on green to keep it
  * readable in both themes.
@@ -134,7 +136,17 @@ button {
     cursor: pointer;
 }
 
-button:hover {
+/*
+ * Disabled buttons (Download all with no files, Delete while its request is
+ * in flight) keep their place but cannot be activated, so they get a dimmed
+ * look and must not turn green on hover.
+ */
+button:disabled {
+    cursor: default;
+    opacity: 0.5;
+}
+
+button:not(:disabled):hover {
     color: black;
     background: var(--accent);
 }

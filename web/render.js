@@ -17,6 +17,7 @@
 const nameInput = document.querySelector('header input[type="text"]')
 const themeButton = document.getElementById('theme')
 const uploadButton = document.getElementById('upload')
+const downloadAllButton = document.getElementById('download-all')
 const picker = document.getElementById('picker')
 const list = document.getElementById('files')
 const status = document.getElementById('status')
@@ -148,6 +149,13 @@ const formatDate = (timestamp) => {
 }
 
 /**
+ * Enable Download all only while the list holds at least one file.
+ */
+const syncDownloadAll = () => {
+    downloadAllButton.disabled = list.querySelector('a.name') === null
+}
+
+/**
  * Redraw the whole file list from a grouped map.
  *
  * @param {Object<string, Array<object>>} grouped - Uploader name to file summaries
@@ -174,6 +182,7 @@ const renderFiles = (grouped) => {
     }
     list.innerHTML = rows.join('')
     fitHashes()
+    syncDownloadAll()
     setStatus('')
 }
 
@@ -312,6 +321,36 @@ document.addEventListener('dragend', () => {
 })
 
 themeButton.addEventListener('click', toggleTheme)
+
+/**
+ * Start a download for every listed file.
+ *
+ * The rows are read from the DOM rather than a cached listing, so a file
+ * deleted since the last redraw is not downloaded. Browsers treat each link
+ * click as a separate download, so the clicks are spaced out; Chrome and
+ * Firefox may still ask the user to allow multiple downloads.
+ */
+const onDownloadAll = () => {
+    const links = [...list.querySelectorAll('a.name')]
+    if (links.length === 0) {
+        return
+    }
+
+    setStatus('')
+    links.forEach((link, index) => {
+        setTimeout(() => {
+            const trigger = document.createElement('a')
+            trigger.href = link.href
+            trigger.download = link.textContent
+            trigger.hidden = true
+            document.body.append(trigger)
+            trigger.click()
+            trigger.remove()
+        }, index * 200)
+    })
+}
+
+downloadAllButton.addEventListener('click', onDownloadAll)
 uploadButton.addEventListener('click', () => picker.click())
 picker.addEventListener('change', onFileChosen)
 
@@ -442,6 +481,7 @@ list.addEventListener('click', async (event) => {
         // Drop the row straight away; the files event redraws the list too,
         // but this keeps the page correct even if the stream is down.
         button.closest('li').remove()
+        syncDownloadAll()
     } catch (error) {
         setStatus(error.message)
         button.disabled = false

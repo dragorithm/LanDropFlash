@@ -112,7 +112,7 @@ each client then fetches `GET /api/files` itself, so the data has one source.
 ## Front end
 
 `web/` is a static page served by `app.cjs` through `express.static` at the site
-root, so `/` returns `index.html`. It talks to the server only through the four
+root, so `/` returns `index.html`. It talks to the server only through the five
 `/api/*` endpoints and needs no build step or third-party dependency.
 
 The file list is not polled. The page opens an `EventSource` on
@@ -121,8 +121,14 @@ page then fetches `GET /api/files` and redraws the whole list. `onopen` covers
 the first connection and every reconnect, so the page needs no separate fetch on
 load or after an upload.
 
+The top bar also carries **Download all**. It starts one download per listed
+file, spaced 200 ms apart, because browsers treat each click as a separate
+download and may still ask the user to allow more than one. The button stays
+disabled while the list is empty.
+
 **`web/index.html`**<br>
-Page structure: the always-visible tab bar and the file list.
+Page structure: the always-visible top bar (uploader name, theme toggle, Upload
+and Download all) and the file list.
 
 **`web/render.js`**<br>
 Reads the DOM, renders the list, binds interactions (including the theme toggle),
