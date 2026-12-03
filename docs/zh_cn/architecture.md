@@ -46,6 +46,8 @@ flowchart LR
     LD["logic/download.cjs"]
     CX["controller/delete.cjs<br/>删除文件，返回 204"]
     LX["logic/delete.cjs"]
+    CA["controller/delete-all.cjs<br/>删除全部文件，返回 204"]
+    LA["logic/delete-all.cjs"]
     CE["controller/events.cjs<br/>保持 SSE 连接"]
     A["algorithm/hash-async.cjs<br/>工作线程计算摘要"]
     E["events.cjs<br/>广播枢纽"]
@@ -56,9 +58,11 @@ flowchart LR
     CF --> LF --> D
     CD --> LD --> D
     CX --> LX --> D
+    CA --> LA --> D
     CE --> E
     CU -.-> E
     CX -.-> E
+    CA -.-> E
 ```
 
 ## 层职责
@@ -74,15 +78,18 @@ Express 路由处理器。校验输入，调用 logic 层，发送 HTTP 响应�
 
 ### 各层模块
 
-| 端点                          | Controller                | Logic                | DAO 调用    |
-| ----------------------------- | ------------------------- | -------------------- | ----------- |
-| `POST /api/upload`            | `controller/upload.cjs`   | `logic/upload.cjs`   | `add`       |
-| `GET /api/files`              | `controller/files.cjs`    | `logic/files.cjs`    | `listFiles` |
-| `GET /api/download/:u/:name`  | `controller/download.cjs` | `logic/download.cjs` | `get`       |
-| `DELETE /api/delete/:u/:name` | `controller/delete.cjs`   | `logic/delete.cjs`   | `remove`    |
-| `GET /api/events`             | `controller/events.cjs`   | 无                   | 无          |
+| 端点                          | Controller                  | Logic                  | DAO 调用    |
+| ----------------------------- | --------------------------- | ---------------------- | ----------- |
+| `POST /api/upload`            | `controller/upload.cjs`     | `logic/upload.cjs`     | `add`       |
+| `GET /api/files`              | `controller/files.cjs`      | `logic/files.cjs`      | `listFiles` |
+| `GET /api/download/:u/:name`  | `controller/download.cjs`   | `logic/download.cjs`   | `get`       |
+| `DELETE /api/delete/:u/:name` | `controller/delete.cjs`     | `logic/delete.cjs`     | `remove`    |
+| `DELETE /api/delete/all`      | `controller/delete-all.cjs` | `logic/delete-all.cjs` | `removeAll` |
+| `GET /api/events`             | `controller/events.cjs`     | 无                     | 无          |
 
-删除路由由 `logic/delete.cjs` 调用 DAO 的 `remove`，成功后 controller 广播 `files`。上传成功后，controller 会在响应发出之后调用 `fillDetails`；
+删除路由由 `logic/delete.cjs` 调用 DAO 的 `remove`，成功后 controller 广播 `files`。
+批量删除路由由 `logic/delete-all.cjs` 调用 `removeAll`，controller 只在确实删除了文件时广播一次 `files`。
+上传成功后，controller 会在响应发出之后调用 `fillDetails`；
 它通过 [`algorithm/hash-async.cjs`](../../algorithm/hash-async.cjs) 把 BLAKE3 计算交给工作线程（`hash-worker.cjs`），事件循环因此不被占用，算完再把类型、摘要与字节数写入记录，
 并再广播一次 `files` 事件。
 
@@ -100,22 +107,23 @@ Express 路由处理器。校验输入，调用 logic 层，发送 HTTP 响应�
 
 ## 前端
 
-`web/` 是纯静态页面，由 `app.cjs` 通过 `express.static` 挂载在站点根路径，访问 `/` 即返回 `index.html`；页面只通过五个 `/api/*` 端点与服务端交互，不引入任何构建步骤或第三方依赖。
+`web/` 是纯静态页面，由 `app.cjs` 通过 `express.static` 挂载在站点根路径，访问 `/` 即返回 `index.html`；页面只通过六个 `/api/*` 端点与服务端交互，不引入任何构建步骤或第三方依赖。
 
 文件列表不轮询，而是由 `GET /api/events` 推送：页面建立 `EventSource` 连接，服务端在上传成功后推一条 `files` 事件，页面收到后拉取 `GET /api/files` 并整体重绘。
 首次连接与断线重连由 `EventSource` 的 `onopen` 触发一次拉取，因此不需要在页面加载和上传后各拉一次。
 
 顶部栏还提供 **Download all**：它为列表中的每个文件各触发一次下载，间隔 200 毫秒，
-因为浏览器会把每次点击当作一次独立下载，并可能询问用户是否允许多个下载。列表为空时按钮保持禁用。
+因为浏览器会把每次点击当作一次独立下载，并可能询问用户是否允许多个下载。
+旁边的 **Delete all** 通过一次请求删除全部已存文件，不设确认步骤；列表为空时两个按钮都保持禁用。
 
 **`web/index.html`**<br>
-页面结构：常驻的顶部栏（上传者名称、主题切换、Upload 与 Download all）和文件列表。
+页面结构：常驻的顶部栏（上传者名称、主题切换、Upload、Download all 与 Delete all）和文件列表。
 
 **`web/render.js`**<br>
 读取 DOM、渲染文件列表、绑定交互事件（含昼夜主题切换），并维护 SSE 连接。
 
 **`web/network.js`**<br>
-封装对 `/api/files`、`/api/upload`、`/api/download` 的请求。
+封装页面对 `/api/*` 各端点的请求。
 
 **`web/style.css`**<br>
 极简单色样式；夜间配色参考 VS Code Dark Modern（`#1f1f1f` 背景、`#cccccc` 文字、
@@ -133,6 +141,7 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 ├── app.cjs
 ├── CONTRIBUTING.md
 ├── controller
+│   ├── delete-all.cjs
 │   ├── delete.cjs
 │   ├── download.cjs
 │   ├── events.cjs
@@ -157,6 +166,7 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 ├── LICENSE-HEADER
 ├── logger.cjs
 ├── logic
+│   ├── delete-all.cjs
 │   ├── delete.cjs
 │   ├── download.cjs
 │   ├── files.cjs
@@ -167,6 +177,7 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 │   ├── algorithm
 │   │   └── blake3.test.cjs
 │   ├── controller
+│   │   ├── delete-all.test.cjs
 │   │   ├── delete.test.cjs
 │   │   ├── download.test.cjs
 │   │   ├── events.test.cjs
@@ -177,6 +188,7 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 │   │   └── memory-store.test.cjs
 │   ├── file-type.test.cjs
 │   └── logic
+│       ├── delete-all.test.cjs
 │       ├── delete.test.cjs
 │       ├── download.test.cjs
 │       ├── files.test.cjs

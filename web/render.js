@@ -18,6 +18,7 @@ const nameInput = document.querySelector('header input[type="text"]')
 const themeButton = document.getElementById('theme')
 const uploadButton = document.getElementById('upload')
 const downloadAllButton = document.getElementById('download-all')
+const deleteAllButton = document.getElementById('delete-all')
 const picker = document.getElementById('picker')
 const list = document.getElementById('files')
 const status = document.getElementById('status')
@@ -149,10 +150,12 @@ const formatDate = (timestamp) => {
 }
 
 /**
- * Enable Download all only while the list holds at least one file.
+ * Enable the bulk actions only while the list holds at least one file.
  */
-const syncDownloadAll = () => {
-    downloadAllButton.disabled = list.querySelector('a.name') === null
+const syncActions = () => {
+    const empty = list.querySelector('a.name') === null
+    downloadAllButton.disabled = empty
+    deleteAllButton.disabled = empty
 }
 
 /**
@@ -182,7 +185,7 @@ const renderFiles = (grouped) => {
     }
     list.innerHTML = rows.join('')
     fitHashes()
-    syncDownloadAll()
+    syncActions()
     setStatus('')
 }
 
@@ -350,6 +353,28 @@ const onDownloadAll = () => {
     })
 }
 
+/**
+ * Delete every listed file.
+ *
+ * There is no confirmation step. The rows are cleared straight away; the
+ * files event redraws the list too, but this keeps the page correct even if
+ * the stream is down. The button stays disabled while the request runs so a
+ * second click cannot repeat it.
+ */
+const onDeleteAll = async () => {
+    deleteAllButton.disabled = true
+    try {
+        await deleteAllFiles()
+        list.innerHTML = ''
+        syncActions()
+        setStatus('')
+    } catch (error) {
+        setStatus(error.message)
+        syncActions()
+    }
+}
+
+deleteAllButton.addEventListener('click', onDeleteAll)
 downloadAllButton.addEventListener('click', onDownloadAll)
 uploadButton.addEventListener('click', () => picker.click())
 picker.addEventListener('change', onFileChosen)
@@ -481,7 +506,7 @@ list.addEventListener('click', async (event) => {
         // Drop the row straight away; the files event redraws the list too,
         // but this keeps the page correct even if the stream is down.
         button.closest('li').remove()
-        syncDownloadAll()
+        syncActions()
     } catch (error) {
         setStatus(error.message)
         button.disabled = false

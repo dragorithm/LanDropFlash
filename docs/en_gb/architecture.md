@@ -51,6 +51,8 @@ flowchart LR
     LD["logic/download.cjs"]
     CX["controller/delete.cjs<br/>deletes a file, answers 204"]
     LX["logic/delete.cjs"]
+    CA["controller/delete-all.cjs<br/>deletes every file, answers 204"]
+    LA["logic/delete-all.cjs"]
     CE["controller/events.cjs<br/>holds SSE streams open"]
     A["algorithm/hash-async.cjs<br/>hashes on a worker thread"]
     E["events.cjs<br/>broadcast hub"]
@@ -61,9 +63,11 @@ flowchart LR
     CF --> LF --> D
     CD --> LD --> D
     CX --> LX --> D
+    CA --> LA --> D
     CE --> E
     CU -.-> E
     CX -.-> E
+    CA -.-> E
 ```
 
 ## Layer responsibilities
@@ -80,16 +84,19 @@ human-readable error messages into an `errors` array and returns a boolean.
 
 ### Modules per layer
 
-| Endpoint                      | Controller                | Logic                | DAO call    |
-| ----------------------------- | ------------------------- | -------------------- | ----------- |
-| `POST /api/upload`            | `controller/upload.cjs`   | `logic/upload.cjs`   | `add`       |
-| `GET /api/files`              | `controller/files.cjs`    | `logic/files.cjs`    | `listFiles` |
-| `GET /api/download/:u/:name`  | `controller/download.cjs` | `logic/download.cjs` | `get`       |
-| `DELETE /api/delete/:u/:name` | `controller/delete.cjs`   | `logic/delete.cjs`   | `remove`    |
-| `GET /api/events`             | `controller/events.cjs`   | none                 | none        |
+| Endpoint                      | Controller                  | Logic                  | DAO call    |
+| ----------------------------- | --------------------------- | ---------------------- | ----------- |
+| `POST /api/upload`            | `controller/upload.cjs`     | `logic/upload.cjs`     | `add`       |
+| `GET /api/files`              | `controller/files.cjs`      | `logic/files.cjs`      | `listFiles` |
+| `GET /api/download/:u/:name`  | `controller/download.cjs`   | `logic/download.cjs`   | `get`       |
+| `DELETE /api/delete/:u/:name` | `controller/delete.cjs`     | `logic/delete.cjs`     | `remove`    |
+| `DELETE /api/delete/all`      | `controller/delete-all.cjs` | `logic/delete-all.cjs` | `removeAll` |
+| `GET /api/events`             | `controller/events.cjs`     | none                   | none        |
 
 The delete route calls the DAO's `remove` through `logic/delete.cjs`, and the
-controller broadcasts `files` on success. After a successful upload the
+controller broadcasts `files` on success. The bulk route calls `removeAll`
+through `logic/delete-all.cjs`, and its controller broadcasts `files` once, and
+only when a file was actually removed. After a successful upload the
 controller defers a `fillDetails` call with `setImmediate`, once the response is sent, and writes the
 BLAKE3 digest and byte count into the record; that step broadcasts `files` again.
 
@@ -112,7 +119,7 @@ each client then fetches `GET /api/files` itself, so the data has one source.
 ## Front end
 
 `web/` is a static page served by `app.cjs` through `express.static` at the site
-root, so `/` returns `index.html`. It talks to the server only through the five
+root, so `/` returns `index.html`. It talks to the server only through the six
 `/api/*` endpoints and needs no build step or third-party dependency.
 
 The file list is not polled. The page opens an `EventSource` on
@@ -126,16 +133,19 @@ file, spaced 200 ms apart, because browsers treat each click as a separate
 download and may still ask the user to allow more than one. The button stays
 disabled while the list is empty.
 
+Next to it, **Delete all** removes every stored file in one request, with no
+confirmation step, and is disabled while the list is empty.
+
 **`web/index.html`**<br>
-Page structure: the always-visible top bar (uploader name, theme toggle, Upload
-and Download all) and the file list.
+Page structure: the always-visible top bar (uploader name, theme toggle, Upload,
+Download all and Delete all) and the file list.
 
 **`web/render.js`**<br>
 Reads the DOM, renders the list, binds interactions (including the theme toggle),
 holds the stream.
 
 **`web/network.js`**<br>
-Wraps requests to `/api/files`, `/api/upload` and `/api/download`.
+Wraps the requests the page makes to the `/api/*` endpoints.
 
 **`web/style.css`**<br>
 Minimal monochrome styling; the night palette follows VS Code Dark Modern
@@ -154,6 +164,7 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 ├── app.cjs
 ├── CONTRIBUTING.md
 ├── controller
+│   ├── delete-all.cjs
 │   ├── delete.cjs
 │   ├── download.cjs
 │   ├── events.cjs
@@ -178,6 +189,7 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 ├── LICENSE-HEADER
 ├── logger.cjs
 ├── logic
+│   ├── delete-all.cjs
 │   ├── delete.cjs
 │   ├── download.cjs
 │   ├── files.cjs
@@ -188,6 +200,7 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 │   ├── algorithm
 │   │   └── blake3.test.cjs
 │   ├── controller
+│   │   ├── delete-all.test.cjs
 │   │   ├── delete.test.cjs
 │   │   ├── download.test.cjs
 │   │   ├── events.test.cjs
@@ -198,6 +211,7 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 │   │   └── memory-store.test.cjs
 │   ├── file-type.test.cjs
 │   └── logic
+│       ├── delete-all.test.cjs
 │       ├── delete.test.cjs
 │       ├── download.test.cjs
 │       ├── files.test.cjs

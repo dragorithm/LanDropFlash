@@ -177,6 +177,34 @@ curl -X DELETE 'http://localhost:53127/api/delete/anonymous/photo.png'
 
 ---
 
+## DELETE /api/delete/all
+
+### description
+
+Delete every stored file, regardless of uploader. The operation is idempotent:
+deleting an empty store still succeeds.
+
+### request
+
+No path parameters, query parameters or request body are required.
+
+### response
+
+| Status code      | Description                 |
+| ---------------- | --------------------------- |
+| `204 No Content` | Everything deleted; no body |
+
+When at least one file was removed, the server pushes a `files` event to every
+connected client.
+
+### curl
+
+```bash
+curl -X DELETE 'http://localhost:53127/api/delete/all'
+```
+
+---
+
 ## GET /api/events
 
 ### description

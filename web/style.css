@@ -82,9 +82,9 @@ body.dragging {
 
 /*
  * Top bar (<header>): the always-visible strip holding the uploader name
- * field, the theme toggle, Upload and Download all. Laid out as one row that
- * wraps on narrow screens, with a rule below to separate it from the file
- * list.
+ * field, the theme toggle, Upload, Download all and Delete all. Laid out as
+ * one row that wraps on narrow screens, with a rule below to separate it from
+ * the file list.
  */
 header {
     position: sticky;
@@ -126,11 +126,11 @@ input {
 }
 
 /*
- * Buttons: the theme toggle, Upload and Download all in the top bar, and the
- * Delete button on each list row. Adds a pointer cursor and fills an enabled
- * button with green while the pointer is over it, so the target is obvious
- * against the black-and-white page. The text goes black on green to keep it
- * readable in both themes.
+ * Buttons: the theme toggle, Upload, Download all and Delete all in the top
+ * bar, and the Delete button on each list row. Adds a pointer cursor and
+ * fills an enabled button with green while the pointer is over it, so the
+ * target is obvious against the black-and-white page. The text goes black on
+ * green to keep it readable in both themes.
  */
 button {
     cursor: pointer;

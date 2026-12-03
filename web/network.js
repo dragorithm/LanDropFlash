@@ -100,6 +100,18 @@ const uploadFile = (file, uploader, onProgress) => {
 }
 
 /**
+ * Delete every stored file.
+ *
+ * @returns {Promise<void>}
+ */
+const deleteAllFiles = async () => {
+    const response = await fetch('/api/delete/all', { method: 'DELETE' })
+    if (!response.ok) {
+        throw new Error(await errorMessage(response))
+    }
+}
+
+/**
  * Build the download URL for one file.
  *
  * Both path parameters are encoded separately because uploader names and

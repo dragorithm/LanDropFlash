@@ -177,6 +177,32 @@ curl -X DELETE 'http://localhost:53127/api/delete/anonymous/photo.png'
 
 ---
 
+## DELETE /api/delete/all
+
+### 说明
+
+删除所有已存文件，不区分上传者。该操作幂等：存储为空时调用同样成功。
+
+### 请求
+
+无需路径参数、查询参数或请求体。
+
+### 响应
+
+| 状态码           | 说明               |
+| ---------------- | ------------------ |
+| `204 No Content` | 全部删除，无响应体 |
+
+至少删除一个文件后，服务端会向所有已连接的客户端推送 `files` 事件。
+
+### 示例
+
+```bash
+curl -X DELETE 'http://localhost:53127/api/delete/all'
+```
+
+---
+
 ## GET /api/events
 
 ### 说明

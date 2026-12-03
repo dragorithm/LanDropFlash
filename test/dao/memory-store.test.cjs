@@ -192,4 +192,21 @@ describe('dao/memory-store', () => {
             expect(errors).toContain('stale error')
         })
     })
+
+    describe('removeAll', () => {
+        it('removes every file across uploaders and returns the count', () => {
+            store.removeAll()
+            store.add('a.txt', 'all-alice', errors)
+            store.add('b.txt', 'all-alice', errors)
+            store.add('c.txt', 'all-bob', errors)
+
+            expect(store.removeAll()).toBe(3)
+            expect(store.listFiles()).toEqual({})
+        })
+
+        it('returns 0 when the store is already empty', () => {
+            store.removeAll()
+            expect(store.removeAll()).toBe(0)
+        })
+    })
 })

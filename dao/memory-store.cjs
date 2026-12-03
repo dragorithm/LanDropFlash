@@ -156,7 +156,21 @@ const get = (fileName, uploader, errors) => {
     return { fileName, uploader, content: file.buffer }
 }
 
-const memoryStore = { add, updateDetails, remove, listFiles, get }
+/**
+ * Remove every stored file record.
+ *
+ * @returns {number} How many files were removed
+ */
+const removeAll = () => {
+    let count = 0
+    for (const userFiles of records.values()) {
+        count += userFiles.size
+    }
+    records.clear()
+    return count
+}
+
+const memoryStore = { add, updateDetails, remove, removeAll, listFiles, get }
 
 Object.freeze(memoryStore)
 
