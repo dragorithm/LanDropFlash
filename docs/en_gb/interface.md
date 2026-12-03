@@ -60,6 +60,9 @@ Content-Type: `application/json`
 
 The response object uses uploader names as keys and arrays of file objects as values. Returns `{}` when no uploads exist.
 
+`X-Files-Version` is a monotonically increasing counter for the stored list. A client can compare it with
+the version of the snapshot it last drew and discard a response that arrives out of order.
+
 | Field  | Type   | Required | Description                                 |
 | ------ | ------ | -------- | ------------------------------------------- |
 | `name` | string | yes      | File name                                   |

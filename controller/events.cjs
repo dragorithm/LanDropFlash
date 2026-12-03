@@ -35,12 +35,16 @@ const stream = (req, res) => {
         // Ask nginx and friends not to buffer an event stream.
         'X-Accel-Buffering': 'no',
     })
+
+    // Register before the headers reach the client: the browser fires
+    // `onopen` as soon as it sees them, and a broadcast in between would
+    // miss this stream.
+    events.subscribe(res)
     res.flushHeaders()
 
     // Tells EventSource how long to wait before reconnecting.
     res.write('retry: 3000\n\n')
 
-    events.subscribe(res)
     logger.info('event stream opened', { open: events.size() })
 }
 

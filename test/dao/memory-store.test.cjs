@@ -209,4 +209,26 @@ describe('dao/memory-store', () => {
             expect(store.removeAll()).toBe(0)
         })
     })
+
+    describe('getVersion', () => {
+        it('grows on every change that alters the list', () => {
+            store.removeAll()
+            const start = store.getVersion()
+
+            store.add('version.txt', 'version-user', errors)
+            expect(store.getVersion()).toBe(start + 1)
+
+            store.remove('version.txt', 'version-user', errors)
+            expect(store.getVersion()).toBe(start + 2)
+        })
+
+        it('does not grow when a write changes nothing', () => {
+            store.removeAll()
+            const start = store.getVersion()
+
+            expect(store.remove('missing.txt', 'version-user', errors)).toBe(false)
+            expect(store.removeAll()).toBe(0)
+            expect(store.getVersion()).toBe(start)
+        })
+    })
 })

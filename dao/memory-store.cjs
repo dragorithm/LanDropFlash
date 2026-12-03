@@ -24,6 +24,24 @@ const File = require('./file.cjs')
 const records = new Map()
 
 /**
+ * Monotonic version of the stored list.
+ *
+ * Bumped after every mutation so a client can discard a snapshot that arrives
+ * after a newer one. It starts at zero in each process; the client resets its
+ * counter when the event stream reconnects, which also covers a restart.
+ *
+ * @type {number}
+ */
+let version = 0
+
+/**
+ * Record that the stored list changed.
+ */
+const bumpVersion = () => {
+    version += 1
+}
+
+/**
  * Look up a stored file without reporting anything.
  *
  * @param {string} fileName - Name of the file
@@ -52,6 +70,7 @@ const add = (fileName, uploader, errors, content) => {
         records.set(uploader, new Map())
     }
     records.get(uploader).set(fileName, new File(content))
+    bumpVersion()
     return true
 }
 
@@ -82,6 +101,7 @@ const updateDetails = (fileName, uploader, details, content, errors) => {
     file.type = details.type
     file.hash = details.hash
     file.size = details.size
+    bumpVersion()
     return true
 }
 
@@ -103,6 +123,7 @@ const remove = (fileName, uploader, errors) => {
     if (userFiles.size === 0) {
         records.delete(uploader)
     }
+    bumpVersion()
     return true
 }
 
@@ -167,10 +188,20 @@ const removeAll = () => {
         count += userFiles.size
     }
     records.clear()
+    if (count > 0) {
+        bumpVersion()
+    }
     return count
 }
 
-const memoryStore = { add, updateDetails, remove, removeAll, listFiles, get }
+/**
+ * Return the current version of the stored list.
+ *
+ * @returns {number} Monotonic version
+ */
+const getVersion = () => version
+
+const memoryStore = { add, updateDetails, remove, removeAll, listFiles, get, getVersion }
 
 Object.freeze(memoryStore)
 

@@ -47,19 +47,35 @@ const subscribe = (res) => {
 }
 
 /**
+ * Write one complete SSE frame to every registered stream.
+ *
+ * A stream can vanish between the registry check and the write; dropping it
+ * here keeps one dead client from stopping the notification for the rest.
+ *
+ * @param {string} frame - Complete SSE frame, including the blank line
+ */
+const send = (frame) => {
+    for (const res of clients) {
+        if (res.writableEnded || res.destroyed) {
+            clients.delete(res)
+            continue
+        }
+        try {
+            res.write(frame)
+        } catch {
+            clients.delete(res)
+        }
+    }
+}
+
+/**
  * Tell every connected client that the file list may have changed.
  *
  * No payload is sent: the event is a bare notification, so clients reload
  * through `GET /api/files` and render one consistent snapshot.
  */
 const broadcast = () => {
-    for (const res of clients) {
-        if (res.writableEnded || res.destroyed) {
-            clients.delete(res)
-            continue
-        }
-        res.write('event: files\ndata: {}\n\n')
-    }
+    send('event: files\ndata: {}\n\n')
 }
 
 /**
@@ -70,9 +86,7 @@ const broadcast = () => {
 const size = () => clients.size
 
 const heartbeat = setInterval(() => {
-    for (const res of clients) {
-        res.write(': ping\n\n')
-    }
+    send(': ping\n\n')
 }, HEARTBEAT_MS)
 
 // Do not keep the process alive just for the heartbeat.

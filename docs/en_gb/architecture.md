@@ -79,8 +79,10 @@ Express route handlers. Validates input, calls the logic layer, and sends HTTP r
 Business logic. Calls the data-access layer; never touches HTTP or storage directly.
 
 **Data-access** — `dao/`<br>
-In-memory key-value store holding `File` objects (`buffer`, `date` as epoch milliseconds, `type` (default `File`), `hash`, `size`). Pushes
-human-readable error messages into an `errors` array and returns a boolean.
+In-memory key-value store holding `File` objects (`buffer`, `date` as epoch
+milliseconds, `type` (default `File`), `hash`, `size`) and a monotonic list
+version. Pushes human-readable error messages into an `errors` array and
+returns a boolean.
 
 ### Modules per layer
 
@@ -127,6 +129,11 @@ The file list is not polled. The page opens an `EventSource` on
 page then fetches `GET /api/files` and redraws the whole list. `onopen` covers
 the first connection and every reconnect, so the page needs no separate fetch on
 load or after an upload.
+
+Every `GET /api/files` response carries `X-Files-Version`, the store version
+that produced it. The page draws a snapshot only when its version is not older
+than the last one drawn, so a response that arrives out of order cannot hide a
+file. A reconnect resets the counter, since a restarted server begins at zero.
 
 The Upload button opens a picker that accepts one or more files. Every selected
 file is sent as its own request and gets its own progress row, so one failure
@@ -213,6 +220,7 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 │   │   └── upload.test.cjs
 │   ├── dao
 │   │   └── memory-store.test.cjs
+│   ├── events.test.cjs
 │   ├── file-type.test.cjs
 │   └── logic
 │       ├── delete-all.test.cjs

@@ -74,7 +74,7 @@ Express 路由处理器。校验输入，调用 logic 层，发送 HTTP 响应�
 业务逻辑。调用 dao 层；不直接接触 HTTP 或存储。
 
 **Data-access** — `dao/`<br>
-内存键值存储，保存 `File` 对象（`buffer`、`date` 毫秒时间戳、`type`（默认 `File`）、`hash`、`size`）。将可读的错误消息推入 `errors` 数组并返回布尔值。
+内存键值存储，保存 `File` 对象（`buffer`、`date` 毫秒时间戳、`type`（默认 `File`）、`hash`、`size`）以及单调递增的列表版本。将可读的错误消息推入 `errors` 数组并返回布尔值。
 
 ### 各层模块
 
@@ -111,6 +111,10 @@ Express 路由处理器。校验输入，调用 logic 层，发送 HTTP 响应�
 
 文件列表不轮询，而是由 `GET /api/events` 推送：页面建立 `EventSource` 连接，服务端在上传成功后推一条 `files` 事件，页面收到后拉取 `GET /api/files` 并整体重绘。
 首次连接与断线重连由 `EventSource` 的 `onopen` 触发一次拉取，因此不需要在页面加载和上传后各拉一次。
+
+每个 `GET /api/files` 响应都带有 `X-Files-Version`，即生成该快照的存储版本。
+页面只绘制版本不低于上次已绘制版本的快照，因此乱序到达的旧响应不会把刚上传的文件藏起来。
+重连时会重置版本号，因为服务端重启后计数从零开始。
 
 Upload 按钮打开的选择器支持一次选择多个文件。每个文件作为独立请求发送，并拥有自己的进度行，
 因此一个文件失败不会中断其余文件；拖拽到页面的文件走同一条路径。
@@ -189,6 +193,7 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 │   │   └── upload.test.cjs
 │   ├── dao
 │   │   └── memory-store.test.cjs
+│   ├── events.test.cjs
 │   ├── file-type.test.cjs
 │   └── logic
 │       ├── delete-all.test.cjs

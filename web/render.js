@@ -189,16 +189,35 @@ const renderFiles = (grouped) => {
     setStatus('')
 }
 
+/*
+ * Optimistic locking on the list version. Every `GET /api/files` response
+ * carries the store version it was built from, so a snapshot that arrives
+ * after a newer one is dropped instead of drawn over it. The epoch changes
+ * when the stream reopens: a restarted server starts its counter at zero, and
+ * a response from the previous connection must not win against the new one.
+ */
+let connectionEpoch = 0
+let latestVersion = -1
+
 /**
  * Reload the list from the server, reporting failures in the status line.
  *
  * The server only says *that* the list changed, so the data always comes
  * from `GET /api/files`. That keeps one source of truth for the contents
  * and means a dropped stream cannot leave stale rows behind.
+ *
+ * A snapshot is drawn only when its version is not older than the last drawn
+ * one, so overlapping reloads cannot hide a just-uploaded file.
  */
 const refreshFiles = async () => {
+    const epoch = connectionEpoch
     try {
-        renderFiles(await fetchFiles())
+        const { version, files } = await fetchFiles()
+        if (epoch !== connectionEpoch || version < latestVersion) {
+            return
+        }
+        latestVersion = version
+        renderFiles(files)
     } catch (error) {
         setStatus(error.message)
     }
@@ -520,5 +539,11 @@ const stream = new EventSource('/api/events')
 
 // Fires on the first connection and again after every automatic
 // reconnect, which catches up on any change missed while disconnected.
-stream.onopen = refreshFiles
+// A reconnect also restarts the server's version counter after a restart, so
+// accept its first snapshot instead of comparing it with the old one.
+stream.onopen = () => {
+    connectionEpoch += 1
+    latestVersion = -1
+    refreshFiles()
+}
 stream.addEventListener('files', refreshFiles)
