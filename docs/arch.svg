@@ -18,32 +18,32 @@
 <!-- app.cjs -->
 <g id="node2" class="node">
 <title>app.cjs</title>
-<path fill="none" stroke="#c6c5fe" d="M155.33,-256.75C155.33,-256.75 112.42,-256.75 112.42,-256.75 108.46,-256.75 104.5,-252.79 104.5,-248.83 104.5,-248.83 104.5,-240.92 104.5,-240.92 104.5,-236.96 108.46,-233 112.42,-233 112.42,-233 155.33,-233 155.33,-233 159.29,-233 163.25,-236.96 163.25,-240.92 163.25,-240.92 163.25,-248.83 163.25,-248.83 163.25,-252.79 159.29,-256.75 155.33,-256.75"/>
-<text xml:space="preserve" text-anchor="middle" x="133.88" y="-239.45" font-family="Arial" font-size="14.00" fill="#c6c5fe">app.cjs</text>
+<path fill="none" stroke="#c6c5fe" d="M155.33,-229.75C155.33,-229.75 112.42,-229.75 112.42,-229.75 108.46,-229.75 104.5,-225.79 104.5,-221.83 104.5,-221.83 104.5,-213.92 104.5,-213.92 104.5,-209.96 108.46,-206 112.42,-206 112.42,-206 155.33,-206 155.33,-206 159.29,-206 163.25,-209.96 163.25,-213.92 163.25,-213.92 163.25,-221.83 163.25,-221.83 163.25,-225.79 159.29,-229.75 155.33,-229.75"/>
+<text xml:space="preserve" text-anchor="middle" x="133.88" y="-212.45" font-family="Arial" font-size="14.00" fill="#c6c5fe">app.cjs</text>
 </g>
 <!-- controller/delete&#45;all.cjs -->
 <g id="node3" class="node">
 <title>controller/delete&#45;all.cjs</title>
-<path fill="none" stroke="#c6c5fe" d="M343.08,-293.75C343.08,-293.75 208.67,-293.75 208.67,-293.75 204.71,-293.75 200.75,-289.79 200.75,-285.83 200.75,-285.83 200.75,-277.92 200.75,-277.92 200.75,-273.96 204.71,-270 208.67,-270 208.67,-270 343.08,-270 343.08,-270 347.04,-270 351,-273.96 351,-277.92 351,-277.92 351,-285.83 351,-285.83 351,-289.79 347.04,-293.75 343.08,-293.75"/>
-<text xml:space="preserve" text-anchor="middle" x="275.88" y="-276.45" font-family="Arial" font-size="14.00" fill="#c6c5fe">controller/delete&#45;all.cjs</text>
+<path fill="none" stroke="#c6c5fe" d="M343.08,-285.75C343.08,-285.75 208.67,-285.75 208.67,-285.75 204.71,-285.75 200.75,-281.79 200.75,-277.83 200.75,-277.83 200.75,-269.92 200.75,-269.92 200.75,-265.96 204.71,-262 208.67,-262 208.67,-262 343.08,-262 343.08,-262 347.04,-262 351,-265.96 351,-269.92 351,-269.92 351,-277.83 351,-277.83 351,-281.79 347.04,-285.75 343.08,-285.75"/>
+<text xml:space="preserve" text-anchor="middle" x="275.88" y="-268.45" font-family="Arial" font-size="14.00" fill="#c6c5fe">controller/delete&#45;all.cjs</text>
 </g>
 <!-- app.cjs&#45;&gt;controller/delete&#45;all.cjs -->
 <g id="edge1" class="edge">
 <title>app.cjs&#45;&gt;controller/delete&#45;all.cjs</title>
-<path fill="none" stroke="#757575" d="M163.54,-252.45C178.99,-256.53 198.61,-261.72 217.07,-266.6"/>
-<polygon fill="#757575" stroke="#757575" points="216.03,-269.94 226.59,-269.11 217.82,-263.18 216.03,-269.94"/>
+<path fill="none" stroke="#757575" d="M163.54,-229.34C183.76,-237.43 211.13,-248.38 233.68,-257.4"/>
+<polygon fill="#757575" stroke="#757575" points="232.31,-260.62 242.9,-261.08 234.91,-254.12 232.31,-260.62"/>
 </g>
 <!-- controller/delete.cjs -->
 <g id="node4" class="node">
 <title>controller/delete.cjs</title>
-<path fill="none" stroke="#c6c5fe" d="M334.08,-235.75C334.08,-235.75 217.67,-235.75 217.67,-235.75 213.71,-235.75 209.75,-231.79 209.75,-227.83 209.75,-227.83 209.75,-219.92 209.75,-219.92 209.75,-215.96 213.71,-212 217.67,-212 217.67,-212 334.08,-212 334.08,-212 338.04,-212 342,-215.96 342,-219.92 342,-219.92 342,-227.83 342,-227.83 342,-231.79 338.04,-235.75 334.08,-235.75"/>
-<text xml:space="preserve" text-anchor="middle" x="275.88" y="-218.45" font-family="Arial" font-size="14.00" fill="#c6c5fe">controller/delete.cjs</text>
+<path fill="none" stroke="#c6c5fe" d="M334.08,-229.75C334.08,-229.75 217.67,-229.75 217.67,-229.75 213.71,-229.75 209.75,-225.79 209.75,-221.83 209.75,-221.83 209.75,-213.92 209.75,-213.92 209.75,-209.96 213.71,-206 217.67,-206 217.67,-206 334.08,-206 334.08,-206 338.04,-206 342,-209.96 342,-213.92 342,-213.92 342,-221.83 342,-221.83 342,-225.79 338.04,-229.75 334.08,-229.75"/>
+<text xml:space="preserve" text-anchor="middle" x="275.88" y="-212.45" font-family="Arial" font-size="14.00" fill="#c6c5fe">controller/delete.cjs</text>
 </g>
 <!-- app.cjs&#45;&gt;controller/delete.cjs -->
 <g id="edge2" class="edge">
 <title>app.cjs&#45;&gt;controller/delete.cjs</title>
-<path fill="none" stroke="#757575" d="M163.54,-240.57C173.71,-239.05 185.69,-237.25 197.96,-235.41"/>
-<polygon fill="#757575" stroke="#757575" points="198.39,-238.89 207.76,-233.94 197.35,-231.96 198.39,-238.89"/>
+<path fill="none" stroke="#757575" d="M163.54,-217.88C173.71,-217.88 185.69,-217.88 197.96,-217.88"/>
+<polygon fill="#757575" stroke="#757575" points="197.74,-221.38 207.74,-217.88 197.74,-214.38 197.74,-221.38"/>
 </g>
 <!-- controller/download.cjs -->
 <g id="node5" class="node">
@@ -54,8 +54,8 @@
 <!-- app.cjs&#45;&gt;controller/download.cjs -->
 <g id="edge3" class="edge">
 <title>app.cjs&#45;&gt;controller/download.cjs</title>
-<path fill="none" stroke="#757575" d="M151.44,-232.51C164.07,-223.47 182.16,-211.36 199.25,-202.88 207.15,-198.95 215.77,-195.32 224.26,-192.08"/>
-<polygon fill="#757575" stroke="#757575" points="225.29,-195.43 233.48,-188.7 222.88,-188.85 225.29,-195.43"/>
+<path fill="none" stroke="#757575" d="M163.63,-208.19C174.73,-204.54 187.55,-200.41 199.25,-196.88 205.43,-195.01 211.92,-193.11 218.39,-191.26"/>
+<polygon fill="#757575" stroke="#757575" points="219.06,-194.71 227.73,-188.62 217.16,-187.97 219.06,-194.71"/>
 </g>
 <!-- controller/events.cjs -->
 <g id="node6" class="node">
@@ -66,8 +66,8 @@
 <!-- app.cjs&#45;&gt;controller/events.cjs -->
 <g id="edge4" class="edge">
 <title>app.cjs&#45;&gt;controller/events.cjs</title>
-<path fill="none" stroke="#757575" d="M145.69,-256.97C157.71,-269.81 178.21,-289.98 199.25,-302.88 207.01,-307.63 215.67,-311.83 224.29,-315.46"/>
-<polygon fill="#757575" stroke="#757575" points="222.73,-318.6 233.31,-319.04 225.31,-312.1 222.73,-318.6"/>
+<path fill="none" stroke="#757575" d="M142.73,-230.19C153.74,-246.66 175.11,-275.96 199.25,-294.88 209.11,-302.61 220.86,-309.31 232.11,-314.81"/>
+<polygon fill="#757575" stroke="#757575" points="230.32,-317.84 240.87,-318.87 233.27,-311.49 230.32,-317.84"/>
 </g>
 <!-- controller/files.cjs -->
 <g id="node7" class="node">
@@ -78,242 +78,254 @@
 <!-- app.cjs&#45;&gt;controller/files.cjs -->
 <g id="edge5" class="edge">
 <title>app.cjs&#45;&gt;controller/files.cjs</title>
-<path fill="none" stroke="#757575" d="M140.26,-232.65C149.48,-213.18 170.13,-175.25 199.25,-154.88 201.21,-153.5 203.26,-152.22 205.38,-151.02"/>
-<polygon fill="#757575" stroke="#757575" points="206.87,-154.19 214.32,-146.66 203.8,-147.9 206.87,-154.19"/>
+<path fill="none" stroke="#757575" d="M143.99,-205.82C155.39,-191.57 176.22,-168.15 199.25,-154.88 202.02,-153.28 204.91,-151.8 207.89,-150.43"/>
+<polygon fill="#757575" stroke="#757575" points="208.92,-153.79 216.85,-146.75 206.27,-147.31 208.92,-153.79"/>
+</g>
+<!-- controller/not&#45;found.cjs -->
+<g id="node8" class="node">
+<title>controller/not&#45;found.cjs</title>
+<path fill="none" stroke="#cfffac" d="M344.21,-103.75C344.21,-103.75 207.54,-103.75 207.54,-103.75 203.58,-103.75 199.62,-99.79 199.62,-95.83 199.62,-95.83 199.62,-87.92 199.62,-87.92 199.62,-83.96 203.58,-80 207.54,-80 207.54,-80 344.21,-80 344.21,-80 348.17,-80 352.12,-83.96 352.12,-87.92 352.12,-87.92 352.12,-95.83 352.12,-95.83 352.12,-99.79 348.17,-103.75 344.21,-103.75"/>
+<text xml:space="preserve" text-anchor="middle" x="275.88" y="-86.45" font-family="Arial" font-size="14.00" fill="#cfffac">controller/not&#45;found.cjs</text>
+</g>
+<!-- app.cjs&#45;&gt;controller/not&#45;found.cjs -->
+<g id="edge6" class="edge">
+<title>app.cjs&#45;&gt;controller/not&#45;found.cjs</title>
+<path fill="none" stroke="#757575" d="M138.91,-205.76C146.85,-183.81 166.63,-137.46 199.25,-112.88 200.82,-111.69 202.46,-110.57 204.14,-109.52"/>
+<polygon fill="#757575" stroke="#757575" points="205.74,-112.63 212.93,-104.85 202.46,-106.45 205.74,-112.63"/>
 </g>
 <!-- controller/upload.cjs -->
-<g id="node8" class="node">
+<g id="node9" class="node">
 <title>controller/upload.cjs</title>
 <path fill="none" stroke="#c6c5fe" d="M335.96,-403.75C335.96,-403.75 215.79,-403.75 215.79,-403.75 211.83,-403.75 207.88,-399.79 207.88,-395.83 207.88,-395.83 207.88,-387.92 207.88,-387.92 207.88,-383.96 211.83,-380 215.79,-380 215.79,-380 335.96,-380 335.96,-380 339.92,-380 343.88,-383.96 343.88,-387.92 343.88,-387.92 343.88,-395.83 343.88,-395.83 343.88,-399.79 339.92,-403.75 335.96,-403.75"/>
 <text xml:space="preserve" text-anchor="middle" x="275.88" y="-386.45" font-family="Arial" font-size="14.00" fill="#c6c5fe">controller/upload.cjs</text>
 </g>
 <!-- app.cjs&#45;&gt;controller/upload.cjs -->
-<g id="edge6" class="edge">
+<g id="edge7" class="edge">
 <title>app.cjs&#45;&gt;controller/upload.cjs</title>
-<path fill="none" stroke="#757575" d="M139.48,-257.04C148.21,-278.73 169.04,-324.46 199.25,-352.88 208.56,-361.63 220.21,-368.92 231.57,-374.74"/>
-<polygon fill="#757575" stroke="#757575" points="229.94,-377.84 240.46,-379.01 232.97,-371.53 229.94,-377.84"/>
+<path fill="none" stroke="#757575" d="M137.88,-230.23C144.72,-256 163.65,-316.15 199.25,-352.88 207.74,-361.64 218.63,-368.8 229.48,-374.5"/>
+<polygon fill="#757575" stroke="#757575" points="227.9,-377.62 238.43,-378.84 230.96,-371.32 227.9,-377.62"/>
 </g>
 <!-- events.cjs -->
-<g id="node9" class="node">
+<g id="node10" class="node">
 <title>events.cjs</title>
 <path fill="none" stroke="#cfffac" d="M481.33,-343.75C481.33,-343.75 421.17,-343.75 421.17,-343.75 417.21,-343.75 413.25,-339.79 413.25,-335.83 413.25,-335.83 413.25,-327.92 413.25,-327.92 413.25,-323.96 417.21,-320 421.17,-320 421.17,-320 481.33,-320 481.33,-320 485.29,-320 489.25,-323.96 489.25,-327.92 489.25,-327.92 489.25,-335.83 489.25,-335.83 489.25,-339.79 485.29,-343.75 481.33,-343.75"/>
 <text xml:space="preserve" text-anchor="middle" x="451.25" y="-326.45" font-family="Arial" font-size="14.00" fill="#cfffac">events.cjs</text>
 </g>
 <!-- controller/delete&#45;all.cjs&#45;&gt;events.cjs -->
-<g id="edge7" class="edge">
+<g id="edge8" class="edge">
 <title>controller/delete&#45;all.cjs&#45;&gt;events.cjs</title>
-<path fill="none" stroke="#757575" d="M319.73,-294.23C344.63,-301.41 376.07,-310.48 401.85,-317.92"/>
-<polygon fill="#757575" stroke="#757575" points="400.85,-321.27 411.43,-320.68 402.79,-314.55 400.85,-321.27"/>
+<path fill="none" stroke="#757575" d="M313.64,-286.18C339.62,-294.86 374.66,-306.59 402.75,-315.99"/>
+<polygon fill="#757575" stroke="#757575" points="401.51,-319.26 412.1,-319.11 403.73,-312.62 401.51,-319.26"/>
 </g>
 <!-- logger.cjs -->
-<g id="node10" class="node">
+<g id="node11" class="node">
 <title>logger.cjs</title>
 <path fill="none" stroke="#cfffac" d="M661.21,-303.75C661.21,-303.75 604.04,-303.75 604.04,-303.75 600.08,-303.75 596.12,-299.79 596.12,-295.83 596.12,-295.83 596.12,-287.92 596.12,-287.92 596.12,-283.96 600.08,-280 604.04,-280 604.04,-280 661.21,-280 661.21,-280 665.17,-280 669.12,-283.96 669.12,-287.92 669.12,-287.92 669.12,-295.83 669.12,-295.83 669.12,-299.79 665.17,-303.75 661.21,-303.75"/>
 <text xml:space="preserve" text-anchor="middle" x="632.62" y="-286.45" font-family="Arial" font-size="14.00" fill="#cfffac">logger.cjs</text>
 </g>
 <!-- controller/delete&#45;all.cjs&#45;&gt;logger.cjs -->
-<g id="edge8" class="edge">
+<g id="edge9" class="edge">
 <title>controller/delete&#45;all.cjs&#45;&gt;logger.cjs</title>
-<path fill="none" stroke="#757575" d="M351.24,-283.97C421.53,-285.95 524.83,-288.86 584.45,-290.55"/>
-<polygon fill="#757575" stroke="#757575" points="584.16,-294.04 594.26,-290.82 584.36,-287.04 584.16,-294.04"/>
+<path fill="none" stroke="#757575" d="M351.24,-277.65C421.53,-281.21 524.83,-286.46 584.45,-289.48"/>
+<polygon fill="#757575" stroke="#757575" points="584.1,-292.97 594.26,-289.98 584.45,-285.98 584.1,-292.97"/>
 </g>
 <!-- logic/delete&#45;all.cjs -->
-<g id="node11" class="node">
+<g id="node12" class="node">
 <title>logic/delete&#45;all.cjs</title>
 <path fill="none" stroke="#c6c5fe" d="M504.58,-263.75C504.58,-263.75 397.92,-263.75 397.92,-263.75 393.96,-263.75 390,-259.79 390,-255.83 390,-255.83 390,-247.92 390,-247.92 390,-243.96 393.96,-240 397.92,-240 397.92,-240 504.58,-240 504.58,-240 508.54,-240 512.5,-243.96 512.5,-247.92 512.5,-247.92 512.5,-255.83 512.5,-255.83 512.5,-259.79 508.54,-263.75 504.58,-263.75"/>
 <text xml:space="preserve" text-anchor="middle" x="451.25" y="-246.45" font-family="Arial" font-size="14.00" fill="#c6c5fe">logic/delete&#45;all.cjs</text>
 </g>
 <!-- controller/delete&#45;all.cjs&#45;&gt;logic/delete&#45;all.cjs -->
-<g id="edge9" class="edge">
+<g id="edge10" class="edge">
 <title>controller/delete&#45;all.cjs&#45;&gt;logic/delete&#45;all.cjs</title>
-<path fill="none" stroke="#757575" d="M348.14,-269.54C358.19,-267.81 368.52,-266.02 378.57,-264.28"/>
-<polygon fill="#757575" stroke="#757575" points="379.02,-267.75 388.27,-262.6 377.82,-260.86 379.02,-267.75"/>
+<path fill="none" stroke="#757575" d="M351.41,-264.42C360.38,-263.28 369.52,-262.12 378.45,-260.99"/>
+<polygon fill="#757575" stroke="#757575" points="378.64,-264.49 388.12,-259.76 377.76,-257.55 378.64,-264.49"/>
 </g>
 <!-- controller/delete.cjs&#45;&gt;events.cjs -->
-<g id="edge10" class="edge">
+<g id="edge11" class="edge">
 <title>controller/delete.cjs&#45;&gt;events.cjs</title>
-<path fill="none" stroke="#757575" d="M304.78,-236.12C319.33,-242.85 337.22,-251.68 352.5,-260.88 378.79,-276.69 406.95,-297.62 426.26,-312.65"/>
-<polygon fill="#757575" stroke="#757575" points="424.03,-315.34 434.05,-318.77 428.35,-309.84 424.03,-315.34"/>
+<path fill="none" stroke="#757575" d="M307.94,-230.19C321.97,-236.27 338.5,-244.16 352.5,-252.88 380.68,-270.41 409.88,-295 428.94,-312.07"/>
+<polygon fill="#757575" stroke="#757575" points="426.56,-314.63 436.32,-318.76 431.27,-309.45 426.56,-314.63"/>
 </g>
 <!-- controller/delete.cjs&#45;&gt;logger.cjs -->
-<g id="edge11" class="edge">
+<g id="edge12" class="edge">
 <title>controller/delete.cjs&#45;&gt;logger.cjs</title>
-<path fill="none" stroke="#757575" d="M342.39,-218.06C390.63,-215.63 457.39,-216.18 514,-230.88 547.36,-239.53 581.96,-258.95 604.93,-273.57"/>
-<polygon fill="#757575" stroke="#757575" points="602.76,-276.33 613.05,-278.87 606.58,-270.47 602.76,-276.33"/>
+<path fill="none" stroke="#757575" d="M342.46,-214.14C390.74,-213.14 457.52,-215.45 514,-230.88 547.06,-239.9 581.47,-259.08 604.47,-273.53"/>
+<polygon fill="#757575" stroke="#757575" points="602.31,-276.31 612.61,-278.77 606.1,-270.42 602.31,-276.31"/>
 </g>
 <!-- logic/delete.cjs -->
-<g id="node12" class="node">
+<g id="node13" class="node">
 <title>logic/delete.cjs</title>
 <path fill="none" stroke="#c6c5fe" d="M495.58,-107.75C495.58,-107.75 406.92,-107.75 406.92,-107.75 402.96,-107.75 399,-103.79 399,-99.83 399,-99.83 399,-91.92 399,-91.92 399,-87.96 402.96,-84 406.92,-84 406.92,-84 495.58,-84 495.58,-84 499.54,-84 503.5,-87.96 503.5,-91.92 503.5,-91.92 503.5,-99.83 503.5,-99.83 503.5,-103.79 499.54,-107.75 495.58,-107.75"/>
 <text xml:space="preserve" text-anchor="middle" x="451.25" y="-90.45" font-family="Arial" font-size="14.00" fill="#c6c5fe">logic/delete.cjs</text>
 </g>
 <!-- controller/delete.cjs&#45;&gt;logic/delete.cjs -->
-<g id="edge12" class="edge">
+<g id="edge13" class="edge">
 <title>controller/delete.cjs&#45;&gt;logic/delete.cjs</title>
-<path fill="none" stroke="#757575" d="M322.06,-211.56C332.5,-207.69 343.24,-202.84 352.5,-196.88 386.09,-175.23 416.71,-139.95 434.41,-117.33"/>
-<polygon fill="#757575" stroke="#757575" points="437.17,-119.48 440.47,-109.41 431.61,-115.23 437.17,-119.48"/>
+<path fill="none" stroke="#757575" d="M333.99,-205.58C340.45,-203.16 346.76,-200.29 352.5,-196.88 387.19,-176.26 417.85,-140.13 435.21,-117.13"/>
+<polygon fill="#757575" stroke="#757575" points="437.81,-119.51 440.92,-109.38 432.17,-115.36 437.81,-119.51"/>
 </g>
 <!-- controller/download.cjs&#45;&gt;logger.cjs -->
-<g id="edge13" class="edge">
+<g id="edge14" class="edge">
 <title>controller/download.cjs&#45;&gt;logger.cjs</title>
-<path fill="none" stroke="#757575" d="M352.76,-179.3C400.41,-183.48 462.4,-192.68 514,-212.88 550.28,-227.08 586.69,-253.94 609.18,-272.37"/>
-<polygon fill="#757575" stroke="#757575" points="606.85,-274.98 616.77,-278.71 611.34,-269.61 606.85,-274.98"/>
+<path fill="none" stroke="#757575" d="M352.82,-178.32C400.5,-181.96 462.5,-190.61 514,-210.88 550.74,-225.33 587.29,-253.15 609.67,-272.11"/>
+<polygon fill="#757575" stroke="#757575" points="607.35,-274.73 617.2,-278.63 611.94,-269.44 607.35,-274.73"/>
 </g>
 <!-- logic/download.cjs -->
-<g id="node13" class="node">
+<g id="node14" class="node">
 <title>logic/download.cjs</title>
 <path fill="none" stroke="#c6c5fe" d="M506.08,-65.75C506.08,-65.75 396.42,-65.75 396.42,-65.75 392.46,-65.75 388.5,-61.79 388.5,-57.83 388.5,-57.83 388.5,-49.92 388.5,-49.92 388.5,-45.96 392.46,-42 396.42,-42 396.42,-42 506.08,-42 506.08,-42 510.04,-42 514,-45.96 514,-49.92 514,-49.92 514,-57.83 514,-57.83 514,-61.79 510.04,-65.75 506.08,-65.75"/>
 <text xml:space="preserve" text-anchor="middle" x="451.25" y="-48.45" font-family="Arial" font-size="14.00" fill="#c6c5fe">logic/download.cjs</text>
 </g>
 <!-- controller/download.cjs&#45;&gt;logic/download.cjs -->
-<g id="edge14" class="edge">
+<g id="edge15" class="edge">
 <title>controller/download.cjs&#45;&gt;logic/download.cjs</title>
 <path fill="none" stroke="#757575" d="M339.08,-163.65C343.91,-161.23 348.47,-158.34 352.5,-154.88 382.08,-129.48 359.65,-101.1 388.5,-74.88 389.56,-73.91 390.67,-72.99 391.81,-72.11"/>
 <polygon fill="#757575" stroke="#757575" points="393.36,-75.27 399.96,-66.98 389.63,-69.35 393.36,-75.27"/>
 </g>
 <!-- controller/events.cjs&#45;&gt;events.cjs -->
-<g id="edge15" class="edge">
+<g id="edge16" class="edge">
 <title>controller/events.cjs&#45;&gt;events.cjs</title>
 <path fill="none" stroke="#757575" d="M343.91,-331.88C363.14,-331.88 383.73,-331.88 401.62,-331.88"/>
 <polygon fill="#757575" stroke="#757575" points="401.43,-335.38 411.43,-331.88 401.43,-328.38 401.43,-335.38"/>
 </g>
 <!-- controller/events.cjs&#45;&gt;logger.cjs -->
-<g id="edge16" class="edge">
+<g id="edge17" class="edge">
 <title>controller/events.cjs&#45;&gt;logger.cjs</title>
 <path fill="none" stroke="#757575" d="M320.79,-344.18C368.87,-355.72 447.95,-368.98 514,-352.88 547.48,-344.71 582.07,-325.21 604.99,-310.43"/>
 <polygon fill="#757575" stroke="#757575" points="606.69,-313.51 613.1,-305.07 602.82,-307.67 606.69,-313.51"/>
 </g>
 <!-- controller/files.cjs&#45;&gt;logger.cjs -->
-<g id="edge17" class="edge">
+<g id="edge18" class="edge">
 <title>controller/files.cjs&#45;&gt;logger.cjs</title>
-<path fill="none" stroke="#757575" d="M335.92,-136.13C385.82,-140.13 457.91,-150.94 514,-179.88 557.11,-202.11 595.39,-245.04 615.87,-270.81"/>
-<polygon fill="#757575" stroke="#757575" points="613,-272.81 621.9,-278.57 618.53,-268.52 613,-272.81"/>
+<path fill="none" stroke="#757575" d="M335.95,-135.77C385.86,-139.48 457.96,-149.95 514,-178.88 557.29,-201.22 595.51,-244.56 615.93,-270.59"/>
+<polygon fill="#757575" stroke="#757575" points="613.08,-272.62 621.94,-278.43 618.64,-268.37 613.08,-272.62"/>
 </g>
 <!-- logic/files.cjs -->
-<g id="node14" class="node">
+<g id="node15" class="node">
 <title>logic/files.cjs</title>
 <path fill="none" stroke="#c6c5fe" d="M489.21,-23.75C489.21,-23.75 413.29,-23.75 413.29,-23.75 409.33,-23.75 405.38,-19.79 405.38,-15.83 405.38,-15.83 405.38,-7.92 405.38,-7.92 405.38,-3.96 409.33,0 413.29,0 413.29,0 489.21,0 489.21,0 493.17,0 497.12,-3.96 497.12,-7.92 497.12,-7.92 497.12,-15.83 497.12,-15.83 497.12,-19.79 493.17,-23.75 489.21,-23.75"/>
 <text xml:space="preserve" text-anchor="middle" x="451.25" y="-6.45" font-family="Arial" font-size="14.00" fill="#c6c5fe">logic/files.cjs</text>
 </g>
 <!-- controller/files.cjs&#45;&gt;logic/files.cjs -->
-<g id="edge18" class="edge">
+<g id="edge19" class="edge">
 <title>controller/files.cjs&#45;&gt;logic/files.cjs</title>
-<path fill="none" stroke="#757575" d="M287.35,-121.55C305.8,-100.58 346.15,-57.78 388.5,-32.88 390.98,-31.42 393.57,-30.04 396.23,-28.75"/>
-<polygon fill="#757575" stroke="#757575" points="397.59,-31.98 405.35,-24.76 394.78,-25.56 397.59,-31.98"/>
+<path fill="none" stroke="#757575" d="M336.07,-123.08C342.02,-120.39 347.64,-117.05 352.5,-112.88 382.08,-87.48 359.65,-59.1 388.5,-32.88 390.51,-31.04 392.7,-29.37 394.99,-27.84"/>
+<polygon fill="#757575" stroke="#757575" points="396.58,-30.96 403.65,-23.07 393.2,-24.83 396.58,-30.96"/>
 </g>
 <!-- controller/upload.cjs&#45;&gt;events.cjs -->
-<g id="edge19" class="edge">
+<g id="edge20" class="edge">
 <title>controller/upload.cjs&#45;&gt;events.cjs</title>
 <path fill="none" stroke="#757575" d="M312.38,-379.59C338.82,-370.44 375.16,-357.86 403.89,-347.92"/>
 <polygon fill="#757575" stroke="#757575" points="404.76,-351.32 413.07,-344.74 402.47,-344.71 404.76,-351.32"/>
 </g>
 <!-- controller/upload.cjs&#45;&gt;logger.cjs -->
-<g id="edge20" class="edge">
+<g id="edge21" class="edge">
 <title>controller/upload.cjs&#45;&gt;logger.cjs</title>
 <path fill="none" stroke="#757575" d="M344.18,-394.73C392.71,-394.7 459.06,-390.3 514,-370.88 550.93,-357.82 587.43,-330.43 609.75,-311.6"/>
 <polygon fill="#757575" stroke="#757575" points="611.98,-314.3 617.26,-305.11 607.4,-309 611.98,-314.3"/>
 </g>
 <!-- logic/upload.cjs -->
-<g id="node15" class="node">
+<g id="node16" class="node">
 <title>logic/upload.cjs</title>
 <path fill="none" stroke="#c6c5fe" d="M497.46,-461.75C497.46,-461.75 405.04,-461.75 405.04,-461.75 401.08,-461.75 397.12,-457.79 397.12,-453.83 397.12,-453.83 397.12,-445.92 397.12,-445.92 397.12,-441.96 401.08,-438 405.04,-438 405.04,-438 497.46,-438 497.46,-438 501.42,-438 505.38,-441.96 505.38,-445.92 505.38,-445.92 505.38,-453.83 505.38,-453.83 505.38,-457.79 501.42,-461.75 497.46,-461.75"/>
 <text xml:space="preserve" text-anchor="middle" x="451.25" y="-444.45" font-family="Arial" font-size="14.00" fill="#c6c5fe">logic/upload.cjs</text>
 </g>
 <!-- controller/upload.cjs&#45;&gt;logic/upload.cjs -->
-<g id="edge21" class="edge">
+<g id="edge22" class="edge">
 <title>controller/upload.cjs&#45;&gt;logic/upload.cjs</title>
 <path fill="none" stroke="#757575" d="M313.64,-404.18C339.62,-412.86 374.66,-424.59 402.75,-433.99"/>
 <polygon fill="#757575" stroke="#757575" points="401.51,-437.26 412.1,-437.11 403.73,-430.62 401.51,-437.26"/>
 </g>
 <!-- dao/memory&#45;store.cjs -->
-<g id="node18" class="node">
+<g id="node19" class="node">
 <title>dao/memory&#45;store.cjs</title>
 <path fill="none" stroke="#c6c5fe" d="M698.33,-184.75C698.33,-184.75 566.92,-184.75 566.92,-184.75 562.96,-184.75 559,-180.79 559,-176.83 559,-176.83 559,-168.92 559,-168.92 559,-164.96 562.96,-161 566.92,-161 566.92,-161 698.33,-161 698.33,-161 702.29,-161 706.25,-164.96 706.25,-168.92 706.25,-168.92 706.25,-176.83 706.25,-176.83 706.25,-180.79 702.29,-184.75 698.33,-184.75"/>
 <text xml:space="preserve" text-anchor="middle" x="632.62" y="-167.45" font-family="Arial" font-size="14.00" fill="#c6c5fe">dao/memory&#45;store.cjs</text>
 </g>
 <!-- logic/delete&#45;all.cjs&#45;&gt;dao/memory&#45;store.cjs -->
-<g id="edge25" class="edge">
+<g id="edge26" class="edge">
 <title>logic/delete&#45;all.cjs&#45;&gt;dao/memory&#45;store.cjs</title>
 <path fill="none" stroke="#757575" d="M480.28,-239.53C510.68,-226.14 559.42,-204.68 593.34,-189.74"/>
 <polygon fill="#757575" stroke="#757575" points="594.67,-192.98 602.41,-185.74 591.85,-186.57 594.67,-192.98"/>
 </g>
 <!-- logic/delete.cjs&#45;&gt;dao/memory&#45;store.cjs -->
-<g id="edge26" class="edge">
+<g id="edge27" class="edge">
 <title>logic/delete.cjs&#45;&gt;dao/memory&#45;store.cjs</title>
 <path fill="none" stroke="#757575" d="M481.8,-108.24C492.01,-112.54 503.52,-117.4 514,-121.88 540.5,-133.2 570.29,-146.12 593.26,-156.12"/>
 <polygon fill="#757575" stroke="#757575" points="591.66,-159.24 602.23,-160.03 594.46,-152.82 591.66,-159.24"/>
 </g>
 <!-- logic/download.cjs&#45;&gt;dao/memory&#45;store.cjs -->
-<g id="edge27" class="edge">
+<g id="edge28" class="edge">
 <title>logic/download.cjs&#45;&gt;dao/memory&#45;store.cjs</title>
 <path fill="none" stroke="#757575" d="M495.32,-66.24C501.75,-68.73 508.17,-71.61 514,-74.88 552.27,-96.34 590.1,-130.88 612.14,-152.7"/>
 <polygon fill="#757575" stroke="#757575" points="609.45,-154.95 618.98,-159.58 614.41,-150.02 609.45,-154.95"/>
 </g>
 <!-- logic/files.cjs&#45;&gt;dao/memory&#45;store.cjs -->
-<g id="edge28" class="edge">
+<g id="edge29" class="edge">
 <title>logic/files.cjs&#45;&gt;dao/memory&#45;store.cjs</title>
 <path fill="none" stroke="#757575" d="M497.49,-24.02C503.29,-26.49 508.95,-29.42 514,-32.88 560.88,-64.94 599.68,-120.56 618.8,-151.16"/>
 <polygon fill="#757575" stroke="#757575" points="615.74,-152.85 623.94,-159.56 621.71,-149.2 615.74,-152.85"/>
 </g>
 <!-- logic/upload.cjs&#45;&gt;algorithm/hash&#45;async.cjs -->
-<g id="edge29" class="edge">
+<g id="edge30" class="edge">
 <title>logic/upload.cjs&#45;&gt;algorithm/hash&#45;async.cjs</title>
 <path fill="none" stroke="#757575" d="M505.58,-449.88C515.96,-449.88 527.12,-449.88 538.36,-449.88"/>
 <polygon fill="#757575" stroke="#757575" points="538.08,-453.38 548.08,-449.88 538.08,-446.38 538.08,-453.38"/>
 </g>
 <!-- logic/upload.cjs&#45;&gt;logger.cjs -->
-<g id="edge32" class="edge">
+<g id="edge33" class="edge">
 <title>logic/upload.cjs&#45;&gt;logger.cjs</title>
 <path fill="none" stroke="#757575" d="M492.49,-437.62C500.21,-434.03 507.8,-429.51 514,-423.88 539.01,-401.13 528.33,-382.82 550,-356.88 565.04,-338.86 585.77,-322.43 602.57,-310.59"/>
 <polygon fill="#757575" stroke="#757575" points="604.42,-313.57 610.69,-305.03 600.46,-307.8 604.42,-313.57"/>
 </g>
 <!-- file&#45;type.cjs -->
-<g id="node17" class="node">
+<g id="node18" class="node">
 <title>file&#45;type.cjs</title>
 <path fill="none" stroke="#cfffac" d="M942.58,-302.75C942.58,-302.75 874.92,-302.75 874.92,-302.75 870.96,-302.75 867,-298.79 867,-294.83 867,-294.83 867,-286.92 867,-286.92 867,-282.96 870.96,-279 874.92,-279 874.92,-279 942.58,-279 942.58,-279 946.54,-279 950.5,-282.96 950.5,-286.92 950.5,-286.92 950.5,-294.83 950.5,-294.83 950.5,-298.79 946.54,-302.75 942.58,-302.75"/>
 <text xml:space="preserve" text-anchor="middle" x="908.75" y="-285.45" font-family="Arial" font-size="14.00" fill="#cfffac">file&#45;type.cjs</text>
 </g>
 <!-- logic/upload.cjs&#45;&gt;file&#45;type.cjs -->
-<g id="edge31" class="edge">
+<g id="edge32" class="edge">
 <title>logic/upload.cjs&#45;&gt;file&#45;type.cjs</title>
 <path fill="none" stroke="#757575" d="M487.61,-437.53C569.18,-409.06 770.46,-338.8 861.6,-306.99"/>
 <polygon fill="#757575" stroke="#757575" points="862.69,-310.31 870.98,-303.71 860.39,-303.7 862.69,-310.31"/>
 </g>
 <!-- logic/upload.cjs&#45;&gt;dao/memory&#45;store.cjs -->
-<g id="edge30" class="edge">
+<g id="edge31" class="edge">
 <title>logic/upload.cjs&#45;&gt;dao/memory&#45;store.cjs</title>
 <path fill="none" stroke="#757575" d="M460.87,-437.69C473.43,-419.65 497.08,-384.58 514,-352.88 532.74,-317.76 529.06,-304.72 550,-270.88 568,-241.78 594.01,-212.1 611.8,-193.15"/>
 <polygon fill="#757575" stroke="#757575" points="614.17,-195.74 618.53,-186.09 609.1,-190.91 614.17,-195.74"/>
 </g>
 <!-- dao/file.cjs -->
-<g id="node16" class="node">
+<g id="node17" class="node">
 <title>dao/file.cjs</title>
 <path fill="none" stroke="#c6c5fe" d="M823.08,-282.75C823.08,-282.75 759.17,-282.75 759.17,-282.75 755.21,-282.75 751.25,-278.79 751.25,-274.83 751.25,-274.83 751.25,-266.92 751.25,-266.92 751.25,-262.96 755.21,-259 759.17,-259 759.17,-259 823.08,-259 823.08,-259 827.04,-259 831,-262.96 831,-266.92 831,-266.92 831,-274.83 831,-274.83 831,-278.79 827.04,-282.75 823.08,-282.75"/>
 <text xml:space="preserve" text-anchor="middle" x="791.12" y="-265.45" font-family="Arial" font-size="14.00" fill="#c6c5fe">dao/file.cjs</text>
 </g>
 <!-- dao/file.cjs&#45;&gt;file&#45;type.cjs -->
-<g id="edge22" class="edge">
+<g id="edge23" class="edge">
 <title>dao/file.cjs&#45;&gt;file&#45;type.cjs</title>
 <path fill="none" stroke="#757575" d="M831.27,-277.65C839.02,-278.99 847.27,-280.41 855.37,-281.82"/>
 <polygon fill="#757575" stroke="#757575" points="854.73,-285.26 865.18,-283.51 855.92,-278.36 854.73,-285.26"/>
 </g>
 <!-- dao/memory&#45;store.cjs&#45;&gt;dao/file.cjs -->
-<g id="edge23" class="edge">
+<g id="edge24" class="edge">
 <title>dao/memory&#45;store.cjs&#45;&gt;dao/file.cjs</title>
 <path fill="none" stroke="#757575" d="M653.13,-185.09C680.19,-202.03 729.34,-232.81 760.82,-252.53"/>
 <polygon fill="#757575" stroke="#757575" points="758.76,-255.36 769.09,-257.7 762.47,-249.43 758.76,-255.36"/>
 </g>
 <!-- index.cjs -->
-<g id="node19" class="node">
+<g id="node20" class="node">
 <title>index.cjs</title>
-<path fill="none" stroke="#c6c5fe" d="M60.58,-256.75C60.58,-256.75 7.92,-256.75 7.92,-256.75 3.96,-256.75 0,-252.79 0,-248.83 0,-248.83 0,-240.92 0,-240.92 0,-236.96 3.96,-233 7.92,-233 7.92,-233 60.58,-233 60.58,-233 64.54,-233 68.5,-236.96 68.5,-240.92 68.5,-240.92 68.5,-248.83 68.5,-248.83 68.5,-252.79 64.54,-256.75 60.58,-256.75"/>
-<text xml:space="preserve" text-anchor="middle" x="34.25" y="-239.45" font-family="Arial" font-size="14.00" fill="#c6c5fe">index.cjs</text>
+<path fill="none" stroke="#c6c5fe" d="M60.58,-229.75C60.58,-229.75 7.92,-229.75 7.92,-229.75 3.96,-229.75 0,-225.79 0,-221.83 0,-221.83 0,-213.92 0,-213.92 0,-209.96 3.96,-206 7.92,-206 7.92,-206 60.58,-206 60.58,-206 64.54,-206 68.5,-209.96 68.5,-213.92 68.5,-213.92 68.5,-221.83 68.5,-221.83 68.5,-225.79 64.54,-229.75 60.58,-229.75"/>
+<text xml:space="preserve" text-anchor="middle" x="34.25" y="-212.45" font-family="Arial" font-size="14.00" fill="#c6c5fe">index.cjs</text>
 </g>
 <!-- index.cjs&#45;&gt;app.cjs -->
-<g id="edge24" class="edge">
+<g id="edge25" class="edge">
 <title>index.cjs&#45;&gt;app.cjs</title>
-<path fill="none" stroke="#757575" d="M68.85,-244.88C76.55,-244.88 84.83,-244.88 92.78,-244.88"/>
-<polygon fill="#757575" stroke="#757575" points="92.58,-248.38 102.58,-244.88 92.58,-241.38 92.58,-248.38"/>
+<path fill="none" stroke="#757575" d="M68.85,-217.88C76.55,-217.88 84.83,-217.88 92.78,-217.88"/>
+<polygon fill="#757575" stroke="#757575" points="92.58,-221.38 102.58,-217.88 92.58,-214.38 92.58,-221.38"/>
 </g>
 </g>
 </svg>

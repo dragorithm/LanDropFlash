@@ -94,11 +94,16 @@ returns a boolean.
 | `DELETE /api/delete/:u/:name` | `controller/delete.cjs`     | `logic/delete.cjs`     | `remove`    |
 | `DELETE /api/delete/all`      | `controller/delete-all.cjs` | `logic/delete-all.cjs` | `removeAll` |
 | `GET /api/events`             | `controller/events.cjs`     | none                   | none        |
+| Unmatched paths               | `controller/not-found.cjs`  | none                   | none        |
 
 The delete route calls the DAO's `remove` through `logic/delete.cjs`, and the
 controller broadcasts `files` on success. The bulk route calls `removeAll`
 through `logic/delete-all.cjs`, and its controller broadcasts `files` once, and
-only when a file was actually removed. After a successful upload the
+only when a file was actually removed. Unmatched paths end at the catch-all
+controller: `/api` and `/api/*` get `{ "error": "Not found" }`, everything
+else gets `web/404.html`, so a wrong URL keeps the look of the site.
+
+After a successful upload the
 controller defers a `fillDetails` call with `setImmediate`, once the response is sent, and writes the
 BLAKE3 digest and byte count into the record; that step broadcasts `files` again.
 
@@ -191,6 +196,7 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 │   ├── download.cjs
 │   ├── events.cjs
 │   ├── files.cjs
+│   ├── not-found.cjs
 │   └── upload.cjs
 ├── COPYING
 ├── dao
@@ -228,6 +234,7 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 │   │   ├── events.test.cjs
 │   │   ├── files.test.cjs
 │   │   ├── helpers.cjs
+│   │   ├── not-found.test.cjs
 │   │   └── upload.test.cjs
 │   ├── dao
 │   │   └── memory-store.test.cjs
@@ -240,6 +247,7 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 │       ├── files.test.cjs
 │       └── upload.test.cjs
 └── web
+    ├── 404.html
     ├── index.html
     ├── network.js
     ├── render.js

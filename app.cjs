@@ -22,6 +22,7 @@ const downloadController = require('./controller/download.cjs')
 const deleteController = require('./controller/delete.cjs')
 const deleteAllController = require('./controller/delete-all.cjs')
 const eventsController = require('./controller/events.cjs')
+const notFoundController = require('./controller/not-found.cjs')
 
 const maxBytes = (parseInt(process.env.MAX_UPLOAD_MIB, 10) || 3096) * 1024 * 1024
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: maxBytes } })
@@ -39,5 +40,6 @@ app.get('/api/download/:uploader/:name', downloadController)
 app.delete('/api/delete/all', deleteAllController)
 app.delete('/api/delete/:uploader/:name', deleteController)
 app.get('/api/events', eventsController)
+app.use(notFoundController)
 
 module.exports = app

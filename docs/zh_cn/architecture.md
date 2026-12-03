@@ -86,9 +86,12 @@ Express 路由处理器。校验输入，调用 logic 层，发送 HTTP 响应�
 | `DELETE /api/delete/:u/:name` | `controller/delete.cjs`     | `logic/delete.cjs`     | `remove`    |
 | `DELETE /api/delete/all`      | `controller/delete-all.cjs` | `logic/delete-all.cjs` | `removeAll` |
 | `GET /api/events`             | `controller/events.cjs`     | 无                     | 无          |
+| 未匹配路径                    | `controller/not-found.cjs`  | 无                     | 无          |
 
 删除路由由 `logic/delete.cjs` 调用 DAO 的 `remove`，成功后 controller 广播 `files`。
 批量删除路由由 `logic/delete-all.cjs` 调用 `removeAll`，controller 只在确实删除了文件时广播一次 `files`。
+未匹配的路径由兜底 controller 处理：`/api` 与 `/api/*` 返回 `{ "error": "Not found" }`，
+其余路径返回 `web/404.html`，让错误地址也保持站点外观。
 上传成功后，controller 会在响应发出之后调用 `fillDetails`；
 它通过 [`algorithm/hash-async.cjs`](../../algorithm/hash-async.cjs) 把 BLAKE3 计算交给工作线程（`hash-worker.cjs`），事件循环因此不被占用，算完再把类型、摘要与字节数写入记录，
 并再广播一次 `files` 事件。
@@ -159,6 +162,7 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 │   ├── download.cjs
 │   ├── events.cjs
 │   ├── files.cjs
+│   ├── not-found.cjs
 │   └── upload.cjs
 ├── COPYING
 ├── dao
@@ -196,6 +200,7 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 │   │   ├── events.test.cjs
 │   │   ├── files.test.cjs
 │   │   ├── helpers.cjs
+│   │   ├── not-found.test.cjs
 │   │   └── upload.test.cjs
 │   ├── dao
 │   │   └── memory-store.test.cjs
@@ -208,6 +213,7 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 │       ├── files.test.cjs
 │       └── upload.test.cjs
 └── web
+    ├── 404.html
     ├── index.html
     ├── network.js
     ├── render.js
