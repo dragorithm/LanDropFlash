@@ -123,6 +123,10 @@ Upload 按钮打开的选择器支持一次选择多个文件。每个文件作�
 因为浏览器会把每次点击当作一次独立下载，并可能询问用户是否允许多个下载。
 旁边的 **Delete all** 通过一次请求删除全部已存文件，不设确认步骤；列表为空时两个按钮都保持禁用。
 
+点击 **Text** 打开带行号的文本视图；点击 **Image** 打开图片。只有浏览器能成功解码探测图时，
+Image 单元格才会变成可点击按钮，否则保持普通的 `Image` 文本。图片视图可用按钮、滚轮或 `+`/`-` 缩放，
+放大后可拖拽平移；最大可放到适配视图的 256 倍，放大后按最近邻显示硬像素，不做平滑。
+
 **`web/index.html`**<br>
 页面结构：常驻的顶部栏（上传者名称、主题切换、Upload、Download all 与 Delete all）和文件列表。
 
@@ -221,6 +225,9 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 | `jest`                  | 30.5.2  | MIT               | 是（含 CC-BY-4.0 数据） |
 | `license-check-and-add` | 4.0.5   | Apache-2.0        | 是                      |
 | `madge`                 | 8.0.0   | MIT               | 是（含 MPL-2.0）        |
+
+`mime-types` 不在表中：[`logic/upload.cjs`](../../logic/upload.cjs) 通过 `createRequire`
+从 Express 自身的依赖中解析它，因此无需加入 `package.json`。
 
 上表是 `package.json` 中的直接依赖。`FOSS` 列表示该包的**整棵依赖树**是否只使用自由/开源许可，即不含专有许可证的包。
 七项均为「是」：`istextorbinary` 的树全部是 Artistic-2.0，`jest` 的树里包含 `caniuse-lite` 的 CC-BY-4.0 数据许可，

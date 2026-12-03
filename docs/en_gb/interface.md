@@ -67,13 +67,14 @@ the version of the snapshot it last drew and discard a response that arrives out
 | ------ | ------ | -------- | ------------------------------------------- |
 | `name` | string | yes      | File name                                   |
 | `date` | number | yes      | Upload time, Unix timestamp in milliseconds |
-| `type` | string | yes      | Content kind, `File` by default or `Text`   |
+| `type` | string | yes      | Content kind: `File`, `Text` or `Image`     |
 | `hash` | string | no       | BLAKE3 digest, 64 lowercase hex characters  |
 | `size` | number | no       | File size in bytes                          |
 
-`type` starts as `File` and may be updated to `Text` once detection runs; `hash` and `size` are computed
-asynchronously too. A freshly uploaded file may therefore list only `name`, `date` and the default `type` at
-first; once the details are ready the server pushes another `files` event.
+`type` starts as `File` and may become `Image` when the file name maps to an `image/*` media type, or `Text`
+when the bytes look like text. `hash` and `size` are computed asynchronously too, so a freshly uploaded file
+may list only `name`, `date` and the default `type` at first; once the details are ready the server pushes
+another `files` event.
 
 ```json
 {

@@ -25,6 +25,13 @@ const status = document.getElementById('status')
 const preview = document.getElementById('preview')
 const previewName = document.getElementById('preview-name')
 const previewBody = document.getElementById('preview-body')
+const previewStage = document.getElementById('preview-stage')
+const previewImage = document.getElementById('preview-image')
+const zoomControls = document.getElementById('zoom-controls')
+const zoomLevel = document.getElementById('zoom-level')
+const zoomInButton = document.getElementById('zoom-in')
+const zoomOutButton = document.getElementById('zoom-out')
+const zoomResetButton = document.getElementById('zoom-reset')
 const previewClose = document.getElementById('preview-close')
 let previewFocus = null
 
@@ -159,6 +166,101 @@ const syncActions = () => {
 }
 
 /**
+ * Build the content-kind cell for one file.
+ *
+ * Text is clickable straight away. An image starts as a plain span because
+ * only a successful probe may turn it into a preview button.
+ *
+ * @param {object} file - File summary
+ * @param {string} uploader - Uploader name
+ * @returns {string} HTML for the cell
+ */
+const typeCell = (file, uploader) => {
+    if (file.type === 'Text') {
+        return `<button type="button" class="type preview" data-type="Text" data-uploader="${escapeHtml(uploader)}" data-name="${escapeHtml(file.name)}">Text</button>`
+    }
+    if (file.type === 'Image') {
+        return `<span class="type image-check" data-uploader="${escapeHtml(uploader)}" data-name="${escapeHtml(file.name)}" data-date="${file.date}">Image</span>`
+    }
+    return `<span class="type">${escapeHtml(file.type || '\u2014')}</span>`
+}
+
+/*
+ * Probe results, keyed by uploader, name and upload date. A redraw must not
+ * download the same bytes again, and an overwritten file has a new date, so
+ * it is tested afresh. Pending probes are shared by later redraws.
+ */
+const imageStates = new Map()
+const imageProbes = new Map()
+
+/**
+ * Turn a successfully probed image cell into a preview button.
+ *
+ * @param {HTMLSpanElement} span - Placeholder cell
+ */
+const enableImagePreview = (span) => {
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.className = 'type preview'
+    button.dataset.type = 'Image'
+    button.dataset.uploader = span.dataset.uploader
+    button.dataset.name = span.dataset.name
+    button.textContent = 'Image'
+    span.replaceWith(button)
+}
+
+/**
+ * Check whether the browser can decode one stored image.
+ *
+ * The probe uses the download URL, so the browser has the bytes ready when
+ * the preview opens. A failure leaves the cell as plain text.
+ *
+ * @param {HTMLSpanElement} span - Placeholder cell
+ */
+const probeImage = (span) => {
+    const { uploader, name, date } = span.dataset
+    const key = `${uploader}\u0000${name}\u0000${date}`
+    const state = imageStates.get(key)
+    if (state === 'ok') {
+        enableImagePreview(span)
+        return
+    }
+    if (state === 'fail') {
+        return
+    }
+
+    let probe = imageProbes.get(key)
+    if (!probe) {
+        probe = new Promise((resolve) => {
+            const image = new Image()
+            image.onload = () => resolve(true)
+            image.onerror = () => resolve(false)
+            image.src = downloadUrl(uploader, name)
+        })
+        imageProbes.set(key, probe)
+        probe.then((ok) => {
+            imageStates.set(key, ok ? 'ok' : 'fail')
+            imageProbes.delete(key)
+        })
+    }
+
+    probe.then((ok) => {
+        if (ok && span.isConnected) {
+            enableImagePreview(span)
+        }
+    })
+}
+
+/**
+ * Start a probe for every image cell in the freshly drawn list.
+ */
+const probeImages = () => {
+    for (const span of list.querySelectorAll('span.image-check')) {
+        probeImage(span)
+    }
+}
+
+/**
  * Redraw the whole file list from a grouped map.
  *
  * @param {Object<string, Array<object>>} grouped - Uploader name to file summaries
@@ -170,9 +272,7 @@ const renderFiles = (grouped) => {
             rows.push(`
                 <li>
                     <div class="row">
-                        ${file.type === 'Text'
-                            ? `<button type="button" class="type preview" data-uploader="${escapeHtml(uploader)}" data-name="${escapeHtml(file.name)}">Text</button>`
-                            : `<span class="type">${escapeHtml(file.type || '\u2014')}</span>`}
+                        ${typeCell(file, uploader)}
                         <span class="size">${formatSize(file.size)}</span>
                         <span class="owner">${escapeHtml(uploader)}</span>
                         <time class="date" datetime="${new Date(file.date).toISOString()}">${formatDate(file.date)}</time>
@@ -185,6 +285,7 @@ const renderFiles = (grouped) => {
     }
     list.innerHTML = rows.join('')
     fitHashes()
+    probeImages()
     syncActions()
     setStatus('')
 }
@@ -398,25 +499,187 @@ downloadAllButton.addEventListener('click', onDownloadAll)
 uploadButton.addEventListener('click', () => picker.click())
 picker.addEventListener('change', onFileChosen)
 
+/*
+ * Image zoom. The fitted picture counts as 100%; the buttons, the wheel, the
+ * plus and minus keys and a double click move between that and 256x, which is
+ * deep enough to inspect individual pixels.
+ */
+const ZOOM_MIN = 1
+const ZOOM_MAX = 256
+const ZOOM_STEP = 1.25
+
+let zoomScale = ZOOM_MIN
+let zoomX = 0
+let zoomY = 0
+let panOrigin = null
+
 /**
- * Show a text file in the preview dialog.
+ * Apply the current zoom to the picture, its label and the button states.
+ */
+const paintZoom = () => {
+    previewImage.style.transform = `translate(${zoomX}px, ${zoomY}px) scale(${zoomScale})`
+    zoomLevel.textContent = `${Math.round(zoomScale * 100)}%`
+    previewStage.classList.toggle('zoomed', zoomScale > ZOOM_MIN)
+    zoomInButton.disabled = zoomScale >= ZOOM_MAX
+    zoomOutButton.disabled = zoomScale <= ZOOM_MIN
+}
+
+/**
+ * Return to the fitted view.
+ */
+const resetZoom = () => {
+    zoomScale = ZOOM_MIN
+    zoomX = 0
+    zoomY = 0
+    paintZoom()
+}
+
+/**
+ * Zoom while keeping the content under one point in place.
+ *
+ * The point is measured from the centre of the stage, which is also the
+ * centre the picture is fitted around.
+ *
+ * @param {number} scale - Requested scale
+ * @param {number} [pointX] - Horizontal anchor, from the stage centre
+ * @param {number} [pointY] - Vertical anchor, from the stage centre
+ */
+const zoomTo = (scale, pointX = 0, pointY = 0) => {
+    const next = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, scale))
+    if (next === zoomScale) {
+        return
+    }
+    zoomX = pointX - ((pointX - zoomX) / zoomScale) * next
+    zoomY = pointY - ((pointY - zoomY) / zoomScale) * next
+    zoomScale = next
+    if (zoomScale === ZOOM_MIN) {
+        zoomX = 0
+        zoomY = 0
+    }
+    paintZoom()
+}
+
+previewStage.addEventListener('wheel', (event) => {
+    event.preventDefault()
+    const rect = previewStage.getBoundingClientRect()
+    const pointX = event.clientX - rect.left - rect.width / 2
+    const pointY = event.clientY - rect.top - rect.height / 2
+    const factor = event.deltaY < 0 ? 1.15 : 1 / 1.15
+    zoomTo(zoomScale * factor, pointX, pointY)
+}, { passive: false })
+
+previewStage.addEventListener('pointerdown', (event) => {
+    if (zoomScale <= ZOOM_MIN || event.button !== 0) {
+        return
+    }
+    panOrigin = { x: event.clientX - zoomX, y: event.clientY - zoomY }
+    previewStage.setPointerCapture(event.pointerId)
+    previewStage.classList.add('dragging')
+})
+
+previewStage.addEventListener('pointermove', (event) => {
+    if (!panOrigin) {
+        return
+    }
+    zoomX = event.clientX - panOrigin.x
+    zoomY = event.clientY - panOrigin.y
+    paintZoom()
+})
+
+/**
+ * Finish a pan gesture and release the pointer.
+ *
+ * @param {PointerEvent} event - Pointer event that ended the pan
+ */
+const endPan = (event) => {
+    if (!panOrigin) {
+        return
+    }
+    panOrigin = null
+    previewStage.classList.remove('dragging')
+    if (previewStage.hasPointerCapture(event.pointerId)) {
+        previewStage.releasePointerCapture(event.pointerId)
+    }
+}
+
+previewStage.addEventListener('pointerup', endPan)
+previewStage.addEventListener('pointercancel', endPan)
+
+previewStage.addEventListener('dblclick', () => {
+    if (zoomScale > ZOOM_MIN) {
+        resetZoom()
+    } else {
+        zoomTo(2)
+    }
+})
+
+zoomInButton.addEventListener('click', () => zoomTo(zoomScale * ZOOM_STEP))
+zoomOutButton.addEventListener('click', () => zoomTo(zoomScale / ZOOM_STEP))
+zoomResetButton.addEventListener('click', resetZoom)
+
+/**
+ * Show a stored image in the preview dialog.
+ *
+ * @param {string} uploader - Uploader name
+ * @param {string} name - File name
+ */
+const openImagePreview = (uploader, name) => {
+    previewBody.hidden = true
+    previewBody.replaceChildren()
+    previewStage.hidden = false
+    zoomControls.hidden = false
+    previewImage.alt = name
+    previewImage.onload = paintZoom
+    previewImage.onerror = () => {
+        previewStage.hidden = true
+        zoomControls.hidden = true
+        previewBody.hidden = false
+        previewBody.textContent = 'The image could not be opened.'
+    }
+    resetZoom()
+    previewImage.src = downloadUrl(uploader, name)
+}
+
+/**
+ * Show a stored text file in the preview dialog.
  *
  * @param {string} uploader - Uploader name
  * @param {string} name - File name
  * @returns {Promise<void>}
  */
-const openPreview = async (uploader, name) => {
-    previewFocus = document.activeElement
-    previewName.textContent = name
+const openTextPreview = async (uploader, name) => {
+    previewStage.hidden = true
+    zoomControls.hidden = true
+    previewImage.onerror = null
+    previewImage.removeAttribute('src')
+    previewBody.hidden = false
     previewBody.textContent = '\u2026'
-    document.documentElement.classList.add('preview-open')
-    preview.hidden = false
-    previewClose.focus()
     try {
         renderPreview(await fetchText(uploader, name))
     } catch (error) {
         previewBody.textContent = error.message
     }
+}
+
+/**
+ * Open one file in the preview dialog.
+ *
+ * @param {string} uploader - Uploader name
+ * @param {string} name - File name
+ * @param {string} type - Content kind, `Text` or `Image`
+ * @returns {Promise<void>}
+ */
+const openPreview = async (uploader, name, type) => {
+    previewFocus = document.activeElement
+    previewName.textContent = name
+    document.documentElement.classList.add('preview-open')
+    preview.hidden = false
+    previewClose.focus()
+    if (type === 'Image') {
+        openImagePreview(uploader, name)
+        return
+    }
+    await openTextPreview(uploader, name)
 }
 
 /**
@@ -493,8 +756,28 @@ document.addEventListener('keydown', (event) => {
         closePreview()
         return
     }
+    if (!previewStage.hidden) {
+        if (event.key === '+' || event.key === '=') {
+            event.preventDefault()
+            zoomTo(zoomScale * ZOOM_STEP)
+            return
+        }
+        if (event.key === '-') {
+            event.preventDefault()
+            zoomTo(zoomScale / ZOOM_STEP)
+            return
+        }
+        if (event.key === '0') {
+            event.preventDefault()
+            resetZoom()
+            return
+        }
+    }
     if (event.key.toLowerCase() === 'a' && (event.ctrlKey || event.metaKey) && !event.altKey) {
         // Select the file text only, not the page behind the preview.
+        if (previewBody.hidden) {
+            return
+        }
         event.preventDefault()
         const range = document.createRange()
         range.selectNodeContents(previewBody)
@@ -507,8 +790,8 @@ document.addEventListener('keydown', (event) => {
 list.addEventListener('click', async (event) => {
     const previewButton = event.target.closest('button.preview')
     if (previewButton) {
-        const { uploader, name } = previewButton.dataset
-        await openPreview(uploader, name)
+        const { uploader, name, type } = previewButton.dataset
+        await openPreview(uploader, name, type)
         return
     }
 

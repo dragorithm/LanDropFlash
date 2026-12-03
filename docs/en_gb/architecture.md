@@ -147,6 +147,13 @@ disabled while the list is empty.
 Next to it, **Delete all** removes every stored file in one request, with no
 confirmation step, and is disabled while the list is empty.
 
+Clicking **Text** opens the numbered text view. Clicking **Image** opens the
+picture; an image cell only becomes clickable after the browser has decoded a
+probe, so a file it cannot display keeps its plain `Image` label. The image
+view zooms with the buttons, the wheel or `+`/`-`, and pans by dragging. It can
+be enlarged up to 256x the fitted view, and once magnified the browser shows
+hard pixel blocks instead of smoothing them.
+
 **`web/index.html`**<br>
 Page structure: the always-visible top bar (uploader name, theme toggle, Upload,
 Download all and Delete all) and the file list.
@@ -250,6 +257,10 @@ and the per-file header template in [`LICENSE-HEADER`](../../LICENSE-HEADER).
 | `jest`                  | 30.5.2  | MIT               | yes (CC-BY-4.0 data inside) |
 | `license-check-and-add` | 4.0.5   | Apache-2.0        | yes                         |
 | `madge`                 | 8.0.0   | MIT               | yes (MPL-2.0 inside)        |
+
+`mime-types` is not listed: [`logic/upload.cjs`](../../logic/upload.cjs) resolves it
+through Express's own dependency with `createRequire`, so it needs no entry in
+`package.json`.
 
 The table lists the direct dependencies from `package.json`. `FOSS` says whether
 the package's whole dependency tree uses only free/open-source licences, that is,

@@ -20,6 +20,7 @@ describe('file-type', () => {
     it('exposes the stored strings', () => {
         expect(FileType.file).toBe('File')
         expect(FileType.text).toBe('Text')
+        expect(FileType.image).toBe('Image')
     })
 
     it('cannot be changed', () => {

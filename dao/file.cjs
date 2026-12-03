@@ -43,10 +43,10 @@ function File(buffer) {
     this.date = Date.now()
 
     /**
-     * Content kind. Starts as `File` and becomes `Text` once the asynchronous
-     * detection recognises text.
+     * Content kind. Starts as `File` and becomes `Text` or `Image` once the
+     * asynchronous detection recognises text or an image media type.
      *
-     * @type {'File'|'Text'}
+     * @type {'File'|'Text'|'Image'}
      */
     this.type = FileType.file
 

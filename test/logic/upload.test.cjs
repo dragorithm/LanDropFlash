@@ -86,8 +86,8 @@ describe('logic/upload', () => {
 
         it('classifies binary content as File', async () => {
             const content = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x00, 0x01, 0xff])
-            addFile('image.png', 'type-binary', errors, content)
-            await fillDetails('image.png', 'type-binary', content, errors)
+            addFile('blob.bin', 'type-binary', errors, content)
+            await fillDetails('blob.bin', 'type-binary', content, errors)
 
             expect(listFiles()['type-binary'][0].type).toBe('File')
         })
@@ -108,6 +108,30 @@ describe('logic/upload', () => {
             await fillDetails('binary.sig', 'type-binary-sig', content, errors)
 
             expect(listFiles()['type-binary-sig'][0].type).toBe('File')
+        })
+
+        it('classifies an image media type as Image', async () => {
+            const content = Buffer.from([0x89, 0x50, 0x4e, 0x47])
+            addFile('photo.png', 'type-image', errors, content)
+            await fillDetails('photo.png', 'type-image', content, errors)
+
+            expect(listFiles()['type-image'][0].type).toBe('Image')
+        })
+
+        it('classifies an SVG as Image even though its bytes are text', async () => {
+            const content = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"></svg>')
+            addFile('drawing.svg', 'type-svg', errors, content)
+            await fillDetails('drawing.svg', 'type-svg', content, errors)
+
+            expect(listFiles()['type-svg'][0].type).toBe('Image')
+        })
+
+        it('keeps an unknown suffix as File', async () => {
+            const content = Buffer.from([0x00, 0x01, 0xff])
+            addFile('blob.unknownext', 'type-unknown', errors, content)
+            await fillDetails('blob.unknownext', 'type-unknown', content, errors)
+
+            expect(listFiles()['type-unknown'][0].type).toBe('File')
         })
     })
 })

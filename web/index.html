@@ -40,9 +40,18 @@ limitations under the License.
     <section id="preview" hidden aria-labelledby="preview-name">
         <div class="preview-bar">
             <p id="preview-name"></p>
+            <div id="zoom-controls" hidden>
+                <button type="button" id="zoom-out" aria-label="Zoom out">-</button>
+                <span id="zoom-level" aria-live="polite">100%</span>
+                <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
+                <button type="button" id="zoom-reset">Reset</button>
+            </div>
             <button type="button" id="preview-close">Back</button>
         </div>
         <div id="preview-body"></div>
+        <div id="preview-stage" hidden>
+            <img id="preview-image" alt="" draggable="false">
+        </div>
     </section>
 
     <script src="./network.js"></script>

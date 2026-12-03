@@ -327,6 +327,77 @@ li {
 }
 
 /*
+ * The `hidden` attribute is honoured explicitly because these elements have
+ * display rules of their own; the text and image views take turns.
+ */
+#preview-body[hidden],
+#preview-stage[hidden],
+#zoom-controls[hidden] {
+    display: none;
+}
+
+/*
+ * Zoom controls in the preview bar. The percentage sits between the buttons
+ * and keeps a stable width as the digits change.
+ */
+#zoom-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+#zoom-level {
+    min-width: 4ch;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+/*
+ * Image viewport. The picture is centred and clipped here, and dragging pans
+ * it once it is larger than the viewport. touch-action stays off so a drag
+ * does not also scroll the page.
+ */
+#preview-stage {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    box-sizing: border-box;
+    overflow: hidden;
+    cursor: grab;
+    touch-action: none;
+}
+
+#preview-stage.dragging {
+    cursor: grabbing;
+}
+
+/*
+ * The picture keeps its aspect ratio and shrinks to fit until the user zooms.
+ * Transforms do not affect layout, so the flex centring stays put.
+ */
+#preview-image {
+    max-width: 100%;
+    max-height: 100%;
+    transform-origin: center;
+    user-select: none;
+    -webkit-user-drag: none;
+    pointer-events: none;
+}
+
+/*
+ * Once magnified, show the stored pixels as hard blocks. Nearest-neighbour
+ * rendering keeps the individual pixels visible instead of smoothing them
+ * away the way a normal photo viewer would.
+ */
+#preview-stage.zoomed #preview-image {
+    image-rendering: crisp-edges;
+    image-rendering: pixelated;
+}
+
+/*
  * One numbered line. The number column is right-aligned to a width set from
  * the line count, so the text starts at the same place on every row and
  * wrapped lines stay inside their text column.

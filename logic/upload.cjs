@@ -14,11 +14,31 @@
  * limitations under the License.
  */
 
+const { createRequire } = require('node:module')
 const store = require('../dao/memory-store.cjs')
 const logger = require('../logger.cjs')
 const FileType = require('../file-type.cjs')
 const hashAsync = require('../algorithm/hash-async.cjs')
 const { isText } = require('istextorbinary')
+
+/*
+ * `mime-types` ships with Express. Resolving it through Express avoids adding
+ * a direct dependency for one lookup, while still using the same table the
+ * download endpoint uses for `Content-Type`.
+ */
+const requireFromExpress = createRequire(require.resolve('express'))
+const { lookup } = requireFromExpress('mime-types')
+
+/**
+ * Report whether a file name maps to an image media type.
+ *
+ * @param {string} fileName - Name of the file
+ * @returns {boolean}
+ */
+const isImage = (fileName) => {
+    const mime = lookup(fileName)
+    return Boolean(mime) && mime.startsWith('image/')
+}
 
 /**
  * Compute the digest and size of a stored file and save them.
@@ -33,7 +53,12 @@ const { isText } = require('istextorbinary')
  * @returns {Promise<boolean>} `true` if the details were stored, `false` otherwise
  */
 const fillDetails = async (fileName, uploader, content, errors) => {
-    const type = isText(fileName, content) ? FileType.text : FileType.file
+    let type = FileType.file
+    if (isImage(fileName)) {
+        type = FileType.image
+    } else if (isText(fileName, content)) {
+        type = FileType.text
+    }
     const details = { type, ...(await hashAsync(content)) }
     const stored = store.updateDetails(fileName, uploader, details, content, errors)
     if (stored) {
