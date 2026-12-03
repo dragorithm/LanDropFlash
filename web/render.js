@@ -27,6 +27,9 @@ const previewName = document.getElementById('preview-name')
 const previewBody = document.getElementById('preview-body')
 const previewStage = document.getElementById('preview-stage')
 const previewImage = document.getElementById('preview-image')
+const previewTabs = document.getElementById('preview-tabs')
+const previewTabText = document.getElementById('preview-tab-text')
+const previewTabImage = document.getElementById('preview-tab-image')
 const zoomControls = document.getElementById('zoom-controls')
 const zoomLevel = document.getElementById('zoom-level')
 const zoomInButton = document.getElementById('zoom-in')
@@ -34,6 +37,7 @@ const zoomOutButton = document.getElementById('zoom-out')
 const zoomResetButton = document.getElementById('zoom-reset')
 const previewClose = document.getElementById('preview-close')
 let previewFocus = null
+let previewFile = null
 
 const hashMeasure = document.createElement('span')
 hashMeasure.className = 'hash-measure'
@@ -178,6 +182,9 @@ const syncActions = () => {
 const typeCell = (file, uploader) => {
     if (file.type === 'Text') {
         return `<button type="button" class="type preview" data-type="Text" data-uploader="${escapeHtml(uploader)}" data-name="${escapeHtml(file.name)}">Text</button>`
+    }
+    if (file.type === 'TextImage') {
+        return `<button type="button" class="type preview" data-type="TextImage" data-uploader="${escapeHtml(uploader)}" data-name="${escapeHtml(file.name)}">TextImage</button>`
     }
     if (file.type === 'Image') {
         return `<span class="type image-check" data-uploader="${escapeHtml(uploader)}" data-name="${escapeHtml(file.name)}" data-date="${file.date}">Image</span>`
@@ -636,7 +643,6 @@ const openImagePreview = (uploader, name) => {
         previewBody.hidden = false
         previewBody.textContent = 'The image could not be opened.'
     }
-    resetZoom()
     previewImage.src = downloadUrl(uploader, name)
 }
 
@@ -662,19 +668,54 @@ const openTextPreview = async (uploader, name) => {
 }
 
 /**
+ * Switch a TextImage between its text and image views.
+ *
+ * @param {'text'|'image'} tab - View to show
+ */
+const showPreviewTab = (tab) => {
+    if (!previewFile) {
+        return
+    }
+    const image = tab === 'image'
+    previewTabText.setAttribute('aria-pressed', String(!image))
+    previewTabImage.setAttribute('aria-pressed', String(image))
+    if (image) {
+        openImagePreview(previewFile.uploader, previewFile.name)
+    } else {
+        openTextPreview(previewFile.uploader, previewFile.name)
+    }
+}
+
+previewTabText.addEventListener('click', () => showPreviewTab('text'))
+previewTabImage.addEventListener('click', () => showPreviewTab('image'))
+
+/**
  * Open one file in the preview dialog.
+ *
+ * A TextImage starts on the text view and keeps the Text/Image tabs visible;
+ * every other kind has a single view.
  *
  * @param {string} uploader - Uploader name
  * @param {string} name - File name
- * @param {string} type - Content kind, `Text` or `Image`
+ * @param {string} type - Content kind
  * @returns {Promise<void>}
  */
 const openPreview = async (uploader, name, type) => {
     previewFocus = document.activeElement
+    previewFile = { uploader, name, type }
+
+    // A newly opened file starts at 100%; switching tabs keeps the zoom.
+    resetZoom()
     previewName.textContent = name
     document.documentElement.classList.add('preview-open')
     preview.hidden = false
     previewClose.focus()
+
+    previewTabs.hidden = type !== 'TextImage'
+    if (type === 'TextImage') {
+        showPreviewTab('text')
+        return
+    }
     if (type === 'Image') {
         openImagePreview(uploader, name)
         return
@@ -687,6 +728,7 @@ const openPreview = async (uploader, name, type) => {
  */
 const closePreview = () => {
     preview.hidden = true
+    previewFile = null
     document.documentElement.classList.remove('preview-open')
     if (previewFocus && typeof previewFocus.focus === 'function') {
         previewFocus.focus()

@@ -15,6 +15,7 @@
  */
 
 const { createRequire } = require('node:module')
+const path = require('node:path')
 const store = require('../dao/memory-store.cjs')
 const logger = require('../logger.cjs')
 const FileType = require('../file-type.cjs')
@@ -41,6 +42,29 @@ const isImage = (fileName) => {
 }
 
 /**
+ * Work out the content kind of a file from its name and bytes.
+ *
+ * An SVG whose bytes are text is TextImage: it can be read as text and
+ * rendered as a picture. Other image media types stay Image, a text file
+ * with any other suffix stays Text, and everything else is File.
+ *
+ * @param {string} fileName - Name of the file
+ * @param {Buffer} content - Raw file content
+ * @returns {'File'|'Text'|'Image'|'TextImage'} Content kind
+ */
+const detectType = (fileName, content) => {
+    const text = isText(fileName, content)
+    const svg = path.extname(fileName).toLowerCase() === '.svg'
+    if (isImage(fileName)) {
+        return svg && text ? FileType.textImage : FileType.image
+    }
+    if (text) {
+        return svg ? FileType.textImage : FileType.text
+    }
+    return FileType.file
+}
+
+/**
  * Compute the digest and size of a stored file and save them.
  *
  * The digest is computed on a worker thread, so a large upload does not
@@ -53,12 +77,7 @@ const isImage = (fileName) => {
  * @returns {Promise<boolean>} `true` if the details were stored, `false` otherwise
  */
 const fillDetails = async (fileName, uploader, content, errors) => {
-    let type = FileType.file
-    if (isImage(fileName)) {
-        type = FileType.image
-    } else if (isText(fileName, content)) {
-        type = FileType.text
-    }
+    const type = detectType(fileName, content)
     const details = { type, ...(await hashAsync(content)) }
     const stored = store.updateDetails(fileName, uploader, details, content, errors)
     if (stored) {
@@ -89,6 +108,6 @@ const addFile = (fileName, uploader, errors, content) => {
     return store.add(fileName, uploader, errors, content)
 }
 
-const upload = { addFile, fillDetails }
+const upload = { addFile, fillDetails, detectType }
 Object.freeze(upload)
 module.exports = upload

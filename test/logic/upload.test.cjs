@@ -14,10 +14,30 @@
  * limitations under the License.
  */
 
-const { addFile, fillDetails } = require('../../logic/upload.cjs')
+const { addFile, fillDetails, detectType } = require('../../logic/upload.cjs')
 const { listFiles } = require('../../logic/files.cjs')
 
 describe('logic/upload', () => {
+    describe('detectType', () => {
+        it('returns Text for a text file', () => {
+            expect(detectType('notes.txt', Buffer.from('hello'))).toBe('Text')
+        })
+
+        it('returns TextImage for a text SVG, whatever the suffix case', () => {
+            const content = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"></svg>')
+            expect(detectType('drawing.svg', content)).toBe('TextImage')
+            expect(detectType('DRAWING.SVG', content)).toBe('TextImage')
+        })
+
+        it('returns Image for an image media type', () => {
+            expect(detectType('photo.png', Buffer.from([0x89, 0x50, 0x4e, 0x47]))).toBe('Image')
+        })
+
+        it('returns File when neither text nor an image type applies', () => {
+            expect(detectType('blob.unknownext', Buffer.from([0x00, 0xff]))).toBe('File')
+        })
+    })
+
     /** @type {string[]} */
     let errors
 
@@ -118,12 +138,20 @@ describe('logic/upload', () => {
             expect(listFiles()['type-image'][0].type).toBe('Image')
         })
 
-        it('classifies an SVG as Image even though its bytes are text', async () => {
+        it('classifies a text SVG as TextImage', async () => {
             const content = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"></svg>')
             addFile('drawing.svg', 'type-svg', errors, content)
             await fillDetails('drawing.svg', 'type-svg', content, errors)
 
-            expect(listFiles()['type-svg'][0].type).toBe('Image')
+            expect(listFiles()['type-svg'][0].type).toBe('TextImage')
+        })
+
+        it('recognises the SVG suffix regardless of case', async () => {
+            const content = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"></svg>')
+            addFile('DRAWING.SVG', 'type-svg-case', errors, content)
+            await fillDetails('DRAWING.SVG', 'type-svg-case', content, errors)
+
+            expect(listFiles()['type-svg-case'][0].type).toBe('TextImage')
         })
 
         it('keeps an unknown suffix as File', async () => {

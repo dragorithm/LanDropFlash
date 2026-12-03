@@ -21,6 +21,7 @@ describe('file-type', () => {
         expect(FileType.file).toBe('File')
         expect(FileType.text).toBe('Text')
         expect(FileType.image).toBe('Image')
+        expect(FileType.textImage).toBe('TextImage')
     })
 
     it('cannot be changed', () => {

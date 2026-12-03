@@ -332,8 +332,23 @@ li {
  */
 #preview-body[hidden],
 #preview-stage[hidden],
-#zoom-controls[hidden] {
+#zoom-controls[hidden],
+#preview-tabs[hidden] {
     display: none;
+}
+
+/*
+ * Text/Image switch inside the preview bar, shown for TextImage files. The
+ * selected view is inverted so both themes keep the black-and-white palette.
+ */
+#preview-tabs {
+    display: flex;
+    gap: 0.25rem;
+}
+
+#preview-tabs button[aria-pressed='true'] {
+    color: var(--paper);
+    background: var(--ink);
 }
 
 /*

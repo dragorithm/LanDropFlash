@@ -149,8 +149,12 @@ confirmation step, and is disabled while the list is empty.
 
 Clicking **Text** opens the numbered text view. Clicking **Image** opens the
 picture; an image cell only becomes clickable after the browser has decoded a
-probe, so a file it cannot display keeps its plain `Image` label. The image
-view zooms with the buttons, the wheel or `+`/`-`, and pans by dragging. It can
+probe, so a file it cannot display keeps its plain `Image` label. A
+**TextImage** (a text SVG) opens on the text view and keeps Text/Image tabs in
+the bar, so the same file can be read or rendered without closing it. Switching
+tabs keeps the current image zoom; opening a file starts at 100%, and Reset
+returns to it. The image view
+zooms with the buttons, the wheel or `+`/`-`, and pans by dragging. It can
 be enlarged up to 256x the fitted view, and once magnified the browser shows
 hard pixel blocks instead of smoothing them.
 
