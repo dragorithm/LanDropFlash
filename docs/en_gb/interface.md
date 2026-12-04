@@ -133,12 +133,18 @@ parameter separately when constructing the URL.
 | Status code       | Description                                            |
 | ----------------- | ------------------------------------------------------ |
 | `200 OK`          | Returns the file contents                              |
+| `206 Partial Content` | Returns the requested byte range                   |
 | `400 Bad Request` | A path parameter is invalid                            |
 | `404 Not Found`   | The specified uploader has no file with the given name |
+| `416 Range Not Satisfiable` | The range lies outside the file               |
 
 The response body contains the raw file bytes. `Content-Type` is set to the file's media type, or
 `application/octet-stream` if it is unknown. `Content-Disposition` is set to `attachment` and includes the original file
 name.
+
+The response advertises `Accept-Ranges: bytes`. A single `Range: bytes=start-end` (or `bytes=-suffix`) request
+returns `206 Partial Content` with `Content-Range`; a range outside the file returns `416` with
+`Content-Range: bytes */<size>`.
 
 ### curl
 

@@ -134,10 +134,15 @@ curl -i 'http://localhost:53127/api/files'
 | 状态码            | 说明                     |
 | ----------------- | ------------------------ |
 | `200 OK`          | 返回文件内容             |
+| `206 Partial Content` | 返回请求的字节区间   |
 | `400 Bad Request` | 路径参数无效             |
 | `404 Not Found`   | 指定的上传者下没有该文件 |
+| `416 Range Not Satisfiable` | 区间超出文件范围 |
 
 响应体为原始文件字节流。`Content-Type` 设置为文件的媒体类型，未知时使用 `application/octet-stream`。`Content-Disposition` 设置为 `attachment`，并包含原始文件名。
+
+响应会声明 `Accept-Ranges: bytes`。单段 `Range: bytes=start-end`（或 `bytes=-suffix`）请求返回
+`206 Partial Content` 与 `Content-Range`；超出文件范围的区间返回 `416`，并带 `Content-Range: bytes */<size>`。
 
 ### 示例
 

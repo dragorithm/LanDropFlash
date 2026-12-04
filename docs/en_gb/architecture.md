@@ -165,6 +165,11 @@ zooms with the buttons, the wheel or `+`/`-`, and pans by dragging. It can
 be enlarged up to 256x the fitted view, and once magnified the browser shows
 hard pixel blocks instead of smoothing them.
 
+Audio and AudioImage rows carry an always-visible player with play/pause, an
+editable current-time field, total time and a seek bar. The player is reused
+across list redraws, and the
+download route serves byte ranges so the bar can seek.
+
 **`web/index.html`**<br>
 Page structure: the always-visible top bar (uploader name, theme toggle, Upload,
 Download all and Delete all) and the file list.

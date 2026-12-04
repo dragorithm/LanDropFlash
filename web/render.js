@@ -268,6 +268,248 @@ const probeImages = () => {
 }
 
 /**
+ * Format a media time as m:ss or h:mm:ss.
+ *
+ * @param {number} seconds - Time in seconds
+ * @returns {string} Clock text
+ */
+const formatClock = (seconds) => {
+    if (!Number.isFinite(seconds) || seconds < 0) {
+        return '0:00'
+    }
+    const total = Math.floor(seconds)
+    const hours = Math.floor(total / 3600)
+    const minutes = String(Math.floor((total % 3600) / 60)).padStart(2, '0')
+    const secs = String(total % 60).padStart(2, '0')
+    if (hours > 0) {
+        return `${String(hours).padStart(2, '0')}:${minutes}:${secs}`
+    }
+    return `${minutes}:${secs}`
+}
+
+/**
+ * Parse a clock value such as 1:23, 1:02:03 or 83 into seconds.
+ *
+ * @param {string} text - User text
+ * @returns {number|null} Seconds, or null when the text is not a time
+ */
+const parseClock = (text) => {
+    const parts = text.trim().split(':')
+    if (parts.length > 3 || parts.some((part) => part.trim() === '')) {
+        return null
+    }
+    const values = parts.map(Number)
+    if (values.some((value) => !Number.isFinite(value) || value < 0)) {
+        return null
+    }
+    return values.reduce((total, value) => total * 60 + value, 0)
+}
+
+/**
+ * Stable key for a stored file's player across redraws.
+ *
+ * @param {string} uploader - Uploader name
+ * @param {string} name - File name
+ * @param {string} date - Upload date from the file summary
+ * @returns {string}
+ */
+const audioKey = (uploader, name, date) => `${uploader}\u0000${name}\u0000${date}`
+
+/**
+ * Render the placeholder that attachAudioPlayers turns into a player.
+ *
+ * @param {object} file - File summary
+ * @param {string} uploader - Uploader name
+ * @returns {string} Slot HTML, or an empty string for other kinds
+ */
+const audioSlot = (file, uploader) => {
+    if (file.type !== 'Audio' && file.type !== 'AudioImage') {
+        return ''
+    }
+    return `<div class="audio-slot" data-uploader="${escapeHtml(uploader)}" data-name="${escapeHtml(file.name)}" data-date="${file.date}"></div>`
+}
+
+/**
+ * Create the inline player for one audio file.
+ *
+ * @param {string} uploader - Uploader name
+ * @param {string} name - File name
+ * @param {string} date - Upload date
+ * @returns {HTMLDivElement} Player element
+ */
+const createAudioPlayer = (uploader, name, date) => {
+    const player = document.createElement('div')
+    player.className = 'audio-player'
+    player.dataset.uploader = uploader
+    player.dataset.name = name
+    player.dataset.date = date
+
+    const toggle = document.createElement('button')
+    toggle.type = 'button'
+    toggle.textContent = 'Play'
+    toggle.setAttribute('aria-label', `Play ${name}`)
+
+    const current = document.createElement('input')
+    current.type = 'text'
+    current.className = 'audio-current'
+    current.value = '0:00'
+    current.spellcheck = false
+    current.autocomplete = 'off'
+    current.setAttribute('aria-label', `Current time for ${name}`)
+
+    const seek = document.createElement('input')
+    seek.type = 'range'
+    seek.min = '0'
+    seek.max = '1000'
+    seek.step = '1'
+    seek.value = '0'
+    seek.disabled = true
+    seek.setAttribute('aria-label', `Seek ${name}`)
+
+    const durationLabel = document.createElement('span')
+    durationLabel.className = 'audio-duration'
+    durationLabel.textContent = '0:00'
+
+    const audio = document.createElement('audio')
+    audio.preload = 'metadata'
+    audio.src = downloadUrl(uploader, name)
+
+    let duration = 0
+
+    const paintTime = () => {
+        const percent = duration > 0 ? (audio.currentTime / duration) * 100 : 0
+        seek.style.setProperty('--seek', `${percent}%`)
+        if (duration > 0) {
+            seek.value = String(Math.round(percent * 10))
+        }
+        if (document.activeElement !== current) {
+            current.value = formatClock(audio.currentTime)
+        }
+        durationLabel.textContent = formatClock(duration)
+    }
+
+    audio.addEventListener('loadedmetadata', () => {
+        duration = Number.isFinite(audio.duration) ? audio.duration : 0
+        seek.disabled = duration <= 0
+        paintTime()
+    })
+    audio.addEventListener('timeupdate', () => {
+        paintTime()
+    })
+    audio.addEventListener('play', () => {
+        toggle.textContent = 'Pause'
+        toggle.setAttribute('aria-label', `Pause ${name}`)
+    })
+    audio.addEventListener('pause', () => {
+        toggle.textContent = 'Play'
+        toggle.setAttribute('aria-label', `Play ${name}`)
+    })
+    audio.addEventListener('ended', () => {
+        toggle.textContent = 'Play'
+        toggle.setAttribute('aria-label', `Play ${name}`)
+        paintTime()
+    })
+    audio.addEventListener('error', () => {
+        toggle.disabled = true
+        seek.disabled = true
+        current.disabled = true
+        durationLabel.textContent = 'Cannot play'
+    })
+
+    toggle.addEventListener('click', () => {
+        if (audio.paused) {
+            if (audio.ended) {
+                audio.currentTime = 0
+            }
+            audio.play().catch(() => {
+                durationLabel.textContent = 'Cannot play'
+            })
+        } else {
+            audio.pause()
+        }
+    })
+    seek.addEventListener('input', () => {
+        if (duration > 0) {
+            audio.currentTime = (Number(seek.value) / 1000) * duration
+            paintTime()
+        }
+    })
+
+    /**
+     * Jump to the time typed into the current-time field.
+     */
+    const commitCurrent = () => {
+        const seconds = parseClock(current.value)
+        if (seconds === null || duration <= 0) {
+            current.value = formatClock(audio.currentTime)
+            return
+        }
+        audio.currentTime = Math.min(seconds, duration)
+        paintTime()
+    }
+
+    current.addEventListener('focus', () => current.select())
+    current.addEventListener('change', commitCurrent)
+    current.addEventListener('blur', () => {
+        if (!current.disabled) {
+            current.value = formatClock(audio.currentTime)
+        }
+    })
+    current.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') {
+            event.preventDefault()
+            commitCurrent()
+            current.blur()
+        } else if (event.key === 'Escape') {
+            current.value = formatClock(audio.currentTime)
+            current.blur()
+        }
+    })
+
+    player.append(toggle, current, seek, durationLabel, audio)
+    return player
+}
+
+/**
+ * Stop a player that is no longer in the list.
+ *
+ * @param {HTMLDivElement} player - Removed player
+ */
+const disposeAudioPlayer = (player) => {
+    const audio = player.querySelector('audio')
+    if (!audio) {
+        return
+    }
+    audio.pause()
+    audio.removeAttribute('src')
+    audio.load()
+}
+
+/**
+ * Replace slots with players, reusing elements for files still in the list.
+ *
+ * @param {Map<string, HTMLDivElement>} existing - Players from the previous draw
+ */
+const attachAudioPlayers = (existing) => {
+    const used = new Set()
+    for (const slot of list.querySelectorAll('.audio-slot')) {
+        const key = audioKey(slot.dataset.uploader, slot.dataset.name, slot.dataset.date)
+        let player = existing.get(key)
+        if (player) {
+            used.add(key)
+        } else {
+            player = createAudioPlayer(slot.dataset.uploader, slot.dataset.name, slot.dataset.date)
+        }
+        slot.replaceWith(player)
+    }
+    for (const [key, player] of existing) {
+        if (!used.has(key)) {
+            disposeAudioPlayer(player)
+        }
+    }
+}
+
+/**
  * Redraw the whole file list from a grouped map.
  *
  * @param {Object<string, Array<object>>} grouped - Uploader name to file summaries
@@ -286,11 +528,19 @@ const renderFiles = (grouped) => {
                         <a class="name" href="${escapeHtml(downloadUrl(uploader, file.name))}">${escapeHtml(file.name)}</a>
                         <button type="button" class="delete" data-uploader="${escapeHtml(uploader)}" data-name="${escapeHtml(file.name)}">Delete</button>
                     </div>
+                    ${audioSlot(file, uploader)}
                     <p class="hash"${file.hash === undefined ? '' : ` data-full="${escapeHtml(file.hash)}" data-short="${escapeHtml(shortHash(file.hash))}" title="${escapeHtml(file.hash)}"`}>${escapeHtml(shortHash(file.hash))}</p>
                 </li>`)
         }
     }
+    const existingPlayers = new Map()
+    for (const player of list.querySelectorAll('.audio-player')) {
+        const key = audioKey(player.dataset.uploader, player.dataset.name, player.dataset.date)
+        existingPlayers.set(key, player)
+    }
+
     list.innerHTML = rows.join('')
+    attachAudioPlayers(existingPlayers)
     fitHashes()
     probeImages()
     syncActions()
