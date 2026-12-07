@@ -26,8 +26,6 @@ const currentLevel = levels[env.LOG_LEVEL] !== undefined ? levels[env.LOG_LEVEL]
  */
 const timestamp = () => new Date().toISOString()
 
-const logger = {}
-
 /**
  * Log a message at INFO level.
  *
@@ -57,7 +55,7 @@ const warn = (...str) => {
 /**
  * Log a message at ERROR level.
  *
- * Message is always printed unless the log level is set below `error`.
+ * Message is always printed, because `error` is the lowest level.
  *
  * @param {...unknown} str - One or more values to log
  */
@@ -80,9 +78,6 @@ const debug = (...str) => {
     }
 }
 
-logger.info = info
-logger.warn = warn
-logger.error = error
-logger.debug = debug
+const logger = Object.freeze({ info, warn, error, debug })
 
 module.exports = logger
