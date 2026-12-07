@@ -163,3 +163,12 @@ const deleteFile = async (uploader, name) => {
         throw new Error(await errorMessage(response))
     }
 }
+
+export {
+    fetchFiles,
+    uploadFile,
+    deleteAllFiles,
+    downloadUrl,
+    fetchText,
+    deleteFile,
+}

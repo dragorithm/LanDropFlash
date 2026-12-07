@@ -154,12 +154,13 @@ download route serves byte ranges so the bar can seek.
 Page structure: the always-visible top bar (uploader name, theme toggle, Upload,
 Download all and Delete all) and the file list.
 
-**`web/render.js`**<br>
-Reads the DOM, renders the list, binds interactions (including the theme toggle),
-and polls the file list.
-
-**`web/network.js`**<br>
-Wraps the requests the page makes to the `/api/*` endpoints.
+**`web/script/`**<br>
+Front-end ES modules. `main.js` wires the modules, delegates list clicks, runs
+the bulk actions and polls; `api.js` wraps the `/api/*` requests; `list.js`
+renders the file list and probes images; `audio.js` owns the inline players;
+`preview.js` and `zoom.js` implement the preview and zoom; `uploads.js` handles
+the picker, drag and drop and upload progress; `theme.js` owns the day/night
+theme and `helpers.js` holds escaping, formatting and the status line.
 
 **`web/styles/`**<br>
 Stylesheets split by responsibility, loaded in this order: `common.css` (theme
@@ -237,8 +238,16 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 └── web
     ├── 404.html
     ├── index.html
-    ├── network.js
-    ├── render.js
+    ├── script
+    │   ├── api.js
+    │   ├── audio.js
+    │   ├── helpers.js
+    │   ├── list.js
+    │   ├── main.js
+    │   ├── preview.js
+    │   ├── theme.js
+    │   ├── uploads.js
+    │   └── zoom.js
     └── styles
         ├── audio.css
         ├── common.css

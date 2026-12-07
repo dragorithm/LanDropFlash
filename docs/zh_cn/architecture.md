@@ -125,11 +125,11 @@ Audio 与 AudioImage 行会常驻显示播放器：播放/暂停、可编辑的�
 **`web/index.html`**<br>
 页面结构：常驻的顶部栏（上传者名称、主题切换、Upload、Download all 与 Delete all）和文件列表。
 
-**`web/render.js`**<br>
-读取 DOM、渲染文件列表、绑定交互事件（含昼夜主题切换），并轮询文件列表。
-
-**`web/network.js`**<br>
-封装页面对 `/api/*` 各端点的请求。
+**`web/script/`**<br>
+前端 ES modules。`main.js` 负责模块装配、列表事件委托、批量操作与轮询；`api.js` 封装
+`/api/*` 请求；`list.js` 渲染文件列表并探测图片；`audio.js` 管理内联播放器；`preview.js`
+与 `zoom.js` 负责预览和缩放；`uploads.js` 处理选择文件、拖放与上传进度；`theme.js`
+负责昼夜主题，`helpers.js` 提供转义、格式化与状态行。
 
 **`web/styles/`**<br>
 按职责拆分的样式表，必须按以下顺序加载：`common.css`（主题变量、页面基线与表单控件基础）、
@@ -205,8 +205,16 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 └── web
     ├── 404.html
     ├── index.html
-    ├── network.js
-    ├── render.js
+    ├── script
+    │   ├── api.js
+    │   ├── audio.js
+    │   ├── helpers.js
+    │   ├── list.js
+    │   ├── main.js
+    │   ├── preview.js
+    │   ├── theme.js
+    │   ├── uploads.js
+    │   └── zoom.js
     └── styles
         ├── audio.css
         ├── common.css
