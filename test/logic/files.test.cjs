@@ -15,7 +15,7 @@
  */
 
 const { addFile, fillDetails } = require('../../logic/upload.cjs')
-const { listFiles, version } = require('../../logic/files.cjs')
+const listFiles = require('../../logic/files.cjs')
 
 describe('logic/files', () => {
     /** @type {string[]} */
@@ -44,12 +44,6 @@ describe('logic/files', () => {
             expect(result['logic-list-bob']).toEqual([
                 { name: 'z.txt', date: expect.any(Number), type: 'File' },
             ])
-        })
-
-        it('reports a version that grows when a file is added', () => {
-            const before = version()
-            addFile('versioned.txt', 'logic-version', errors)
-            expect(version()).toBe(before + 1)
         })
 
         it('exposes the digest and size once they are filled in', async () => {

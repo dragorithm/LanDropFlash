@@ -20,7 +20,7 @@ const app = require('../../app.cjs')
 /**
  * Perform a GET /api/files request.
  *
- * @returns {Promise<{status: number, headers: object, body: object}>}
+ * @returns {Promise<{status: number, body: object}>}
  */
 function getFiles() {
     return new Promise((resolve, reject) => {
@@ -36,7 +36,7 @@ function getFiles() {
                         const json = chunks.length
                             ? JSON.parse(Buffer.concat(chunks).toString())
                             : {}
-                        resolve({ status: res.statusCode, headers: res.headers, body: json })
+                        resolve({ status: res.statusCode, body: json })
                     })
                 },
             )
@@ -55,18 +55,6 @@ describe('controller/files', () => {
             const { status, body } = await getFiles()
             expect(status).toBe(200)
             expect(body).toEqual({})
-        })
-
-        it('tags the list with a version that grows after an upload', async () => {
-            const postUpload = require('./helpers.cjs')
-            const before = await getFiles()
-            await postUpload({ file_name: 'version.txt', uploader: 'version-user' }, Buffer.from('v'), 'version.txt')
-            const after = await getFiles()
-
-            const beforeVersion = Number(before.headers['x-files-version'])
-            const afterVersion = Number(after.headers['x-files-version'])
-            expect(Number.isInteger(beforeVersion)).toBe(true)
-            expect(afterVersion).toBeGreaterThan(beforeVersion)
         })
 
         it('returns file summaries grouped by uploader after uploads', async () => {

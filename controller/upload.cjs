@@ -53,8 +53,8 @@ const upload = (req, res) => {
     logger.info('file uploaded', { fileName, uploader })
     res.status(201).json({ message: 'File uploaded successfully' })
 
-    // Compute the digest and size after the response, then tell the clients
-    // again so a listing open elsewhere picks up the new details.
+    // Compute the digest and size after the response; the next poll of every
+    // open listing picks up the new details.
     setImmediate(async () => {
         const detailErrors = []
         try {

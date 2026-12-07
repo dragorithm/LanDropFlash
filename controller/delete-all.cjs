@@ -20,8 +20,8 @@ const deleteAll = require('../logic/delete-all.cjs')
 /**
  * Handle `DELETE /api/delete/all`.
  *
- * Removes every stored file and tells connected clients that the list
- * changed. Responds with no body, even when the store was already empty.
+ * Removes every stored file. The next poll of every open page reflects the
+ * change. Responds with no body, even when the store was already empty.
  *
  * @param {import('express').Request} req - Express request object
  * @param {import('express').Response} res - Express response object

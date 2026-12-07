@@ -15,7 +15,7 @@
  */
 
 const { addFile } = require('../../logic/upload.cjs')
-const { listFiles } = require('../../logic/files.cjs')
+const listFiles = require('../../logic/files.cjs')
 const deleteAll = require('../../logic/delete-all.cjs')
 
 describe('logic/delete-all', () => {

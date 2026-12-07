@@ -192,8 +192,7 @@ const renderFiles = (grouped) => {
  */
 const refreshFiles = async () => {
     try {
-        const { files } = await fetchFiles()
-        renderFiles(files)
+        renderFiles(await fetchFiles())
     } catch (error) {
         setStatus(error.message)
     }

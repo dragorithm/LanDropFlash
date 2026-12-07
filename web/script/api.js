@@ -38,20 +38,14 @@ const errorMessage = async (response) => {
 /**
  * List every uploaded file, grouped by uploader.
  *
- * The response carries the store version in `X-Files-Version`, which the
- * caller uses to drop a snapshot that arrives after a newer one.
- *
- * @returns {Promise<{version: number, files: Object<string, Array<object>>}>}
+ * @returns {Promise<Object<string, Array<object>>>}
  */
 const fetchFiles = async () => {
     const response = await fetch('/api/files')
     if (!response.ok) {
         throw new Error(await errorMessage(response))
     }
-    return {
-        version: Number(response.headers.get('X-Files-Version')),
-        files: await response.json(),
-    }
+    return response.json()
 }
 
 /**

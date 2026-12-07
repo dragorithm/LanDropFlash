@@ -15,7 +15,7 @@
  */
 
 const { addFile, fillDetails, detectType } = require('../../logic/upload.cjs')
-const { listFiles } = require('../../logic/files.cjs')
+const listFiles = require('../../logic/files.cjs')
 
 describe('logic/upload', () => {
     describe('detectType', () => {

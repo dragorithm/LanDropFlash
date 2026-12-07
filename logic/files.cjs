@@ -27,13 +27,4 @@ const listFiles = () => {
     return store.listFiles()
 }
 
-/**
- * Return the version of the stored list.
- *
- * @returns {number} Monotonic version
- */
-const version = () => {
-    return store.getVersion()
-}
-
-module.exports = Object.freeze({ listFiles, version })
+module.exports = listFiles

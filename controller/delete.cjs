@@ -20,8 +20,8 @@ const removeFile = require('../logic/delete.cjs')
 /**
  * Handle `DELETE /api/delete/:uploader/:name`.
  *
- * Removes one stored file and tells every connected client that the list
- * changed. Responds with no body on success.
+ * Removes one stored file. The next poll of every open page reflects the
+ * change. Responds with no body on success.
  *
  * @param {import('express').Request} req - Express request object
  * @param {import('express').Response} res - Express response object
