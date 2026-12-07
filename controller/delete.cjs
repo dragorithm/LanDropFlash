@@ -15,7 +15,6 @@
  */
 
 const logger = require('../logger.cjs')
-const events = require('../events.cjs')
 const removeFile = require('../logic/delete.cjs')
 
 /**
@@ -44,7 +43,6 @@ const remove = (req, res) => {
     }
 
     logger.info('file deleted', { uploader, name })
-    events.broadcast()
     res.status(204).end()
 }
 

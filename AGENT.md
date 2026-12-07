@@ -24,7 +24,6 @@ download, and share files through a simple web interface.
 | ------------- | -------------------------------------------- |
 | `index.cjs`   | Entry point — starts the server             |
 | `app.cjs`     | Express application setup                    |
-| `events.cjs`  | Server-Sent Events hub for list changes      |
 | `logger.cjs`  | Logging utility                              |
 | `algorithm/`  | Stateless algorithm helpers (BLAKE3 hashing) |
 | `dao/`        | Data access layer                            |

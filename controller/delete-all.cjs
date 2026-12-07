@@ -15,7 +15,6 @@
  */
 
 const logger = require('../logger.cjs')
-const events = require('../events.cjs')
 const deleteAll = require('../logic/delete-all.cjs')
 
 /**
@@ -31,10 +30,6 @@ const removeAll = (req, res) => {
     const count = deleteAll()
     logger.info('all files deleted', { count })
 
-    // Announce only a real change; an empty store has nothing to redraw.
-    if (count > 0) {
-        events.broadcast()
-    }
     res.status(204).end()
 }
 

@@ -64,8 +64,7 @@ Content-Type：`application/json`
 
 响应对象以上传者名称为键，值为该上传者的文件对象数组。没有上传记录时返回 `{}`。
 
-`X-Files-Version` 是存储列表的单调递增版本号。客户端可将它与上次绘制快照的版本比较，
-丢弃乱序到达的旧响应。
+`X-Files-Version` 是存储列表的单调递增版本号，可用于判断两次快照的新旧。
 
 | 字段   | 类型   | 必有 | 说明                           |
 | ------ | ------ | ---- | ------------------------------ |
@@ -79,7 +78,7 @@ Content-Type：`application/json`
 文件名为 `.svg`（不区分大小写）且内容是文本时归为 `TextImage`，因为它既可以按文本读取，也可以按图片显示。
 文件名对应 `audio/*` 或 `video/*` 时，会用 ffprobe 检查真实流：存在真正的视频轨时是 `Multimedia`，
 音频文件的唯一图像流是内嵌封面时是 `AudioImage`，没有图像流的音频是 `Audio`；无法读取时保持 `File`。
-`hash` 与 `size` 也异步计算，因此刚上传的文件可能暂时只有 `name`、`date` 和默认的 `type`，完成后再推送一次 `files` 事件。
+`hash` 与 `size` 也异步计算，因此刚上传的文件可能暂时只有 `name`、`date` 和默认的 `type`，完成后的下一次轮询会更新列表。
 
 ```json
 {
@@ -178,7 +177,7 @@ curl --fail --output photo.png \
 | `400 Bad Request` | 路径参数无效             |
 | `404 Not Found`   | 指定的上传者下没有该文件 |
 
-删除成功后，服务端会向所有已连接的客户端推送 `files` 事件。
+下一次轮询会反映删除结果。
 
 ### 示例
 
@@ -204,47 +203,10 @@ curl -X DELETE 'http://localhost:53127/api/delete/anonymous/photo.png'
 | ---------------- | ------------------ |
 | `204 No Content` | 全部删除，无响应体 |
 
-至少删除一个文件后，服务端会向所有已连接的客户端推送 `files` 事件。
+下一次轮询会反映删除结果。
 
 ### 示例
 
 ```bash
 curl -X DELETE 'http://localhost:53127/api/delete/all'
-```
-
----
-
-## GET /api/events
-
-### 说明
-
-订阅文件列表变更通知。这是一条 Server-Sent Events（SSE）长连接，服务器在每次上传成功后推送一个 `files` **事件**，**不携带文件数据**，客户端收到后应自行请求 `GET /api/files` 获取最新列表。
-
-### 请求
-
-无需查询参数或请求体。
-
-### 响应
-
-`200 OK`，`Content-Type: text/event-stream`，`Cache-Control: no-cache`。响应体不会结束，由服务器持续写入。
-
-| 事件           | 说明                                                     |
-| -------------- | -------------------------------------------------------- |
-| `retry: 3000`  | 连接建立后发送一次，告诉浏览器断线后等待 3000 毫秒再重连 |
-| `event: files` | 文件列表可能已变更，客户端应重新拉取列表                 |
-| `: ping`       | 空闲时每 25 秒发送一次的保活注释行，不是事件             |
-
-```
-retry: 3000
-
-event: files
-data: {}
-```
-
-浏览器内置的 `EventSource` 会自动重连，并在 `onopen` 触发时重新拉取一次列表，因此断线期间的变更不会丢失。
-
-### 示例
-
-```bash
-curl -N 'http://localhost:53127/api/events'
 ```

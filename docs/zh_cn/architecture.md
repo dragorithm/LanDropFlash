@@ -34,7 +34,7 @@ flowchart TD
 
 ## 调用链
 
-每个 controller 都只调用对应的 logic 模块，logic 再访问 `dao/memory-store.cjs`。`controller/events.cjs` 是例外：它只登记 SSE 连接，不经过 logic 与 dao。
+每个 controller 都只调用对应的 logic 模块，logic 再访问 `dao/memory-store.cjs`。
 
 ```mermaid
 flowchart LR
@@ -48,10 +48,8 @@ flowchart LR
     LX["logic/delete.cjs"]
     CA["controller/delete-all.cjs<br/>删除全部文件，返回 204"]
     LA["logic/delete-all.cjs"]
-    CE["controller/events.cjs<br/>保持 SSE 连接"]
     A["algorithm/hash-async.cjs<br/>工作线程计算摘要"]
     P["algorithm/ffprobe.cjs<br/>读取媒体流"]
-    E["events.cjs<br/>广播枢纽"]
     D["dao/memory-store.cjs<br/>O(1) 键值操作"]
 
     CU --> LU --> D
@@ -61,10 +59,6 @@ flowchart LR
     CD --> LD --> D
     CX --> LX --> D
     CA --> LA --> D
-    CE --> E
-    CU -.-> E
-    CX -.-> E
-    CA -.-> E
 ```
 
 ## 层职责
@@ -87,19 +81,14 @@ Express 路由处理器。校验输入，调用 logic 层，发送 HTTP 响应�
 | `GET /api/download/:u/:name`  | `controller/download.cjs`   | `logic/download.cjs`   | `get`       |
 | `DELETE /api/delete/:u/:name` | `controller/delete.cjs`     | `logic/delete.cjs`     | `remove`    |
 | `DELETE /api/delete/all`      | `controller/delete-all.cjs` | `logic/delete-all.cjs` | `removeAll` |
-| `GET /api/events`             | `controller/events.cjs`     | 无                     | 无          |
 | 未匹配路径                    | `controller/not-found.cjs`  | 无                     | 无          |
 
-删除路由由 `logic/delete.cjs` 调用 DAO 的 `remove`，成功后 controller 广播 `files`。
-批量删除路由由 `logic/delete-all.cjs` 调用 `removeAll`，controller 只在确实删除了文件时广播一次 `files`。
+删除路由由 `logic/delete.cjs` 调用 DAO 的 `remove`；批量删除路由由 `logic/delete-all.cjs` 调用 `removeAll`。
 未匹配的路径由兜底 controller 处理：`/api` 与 `/api/*` 返回 `{ "error": "Not found" }`，
 其余路径返回 `web/404.html`，让错误地址也保持站点外观。
 上传成功后，controller 会在响应发出之后调用 `fillDetails`；
-它通过 [`algorithm/hash-async.cjs`](../../algorithm/hash-async.cjs) 把 BLAKE3 计算交给工作线程（`hash-worker.cjs`），事件循环因此不被占用，算完再把类型、摘要与字节数写入记录，
-并再广播一次 `files` 事件。
-
-`GET /api/events` 不读存储：它保持一条 SSE（Server-Sent Events）长连接，只负责通知。上传成功后 `controller/upload.cjs` 调用 [`events.cjs`](../../events.cjs) 广播，
-客户端收到通知后再自行 `GET /api/files`，因此数据只有一个来源。
+它通过 [`algorithm/hash-async.cjs`](../../algorithm/hash-async.cjs) 把 BLAKE3 计算交给工作线程（`hash-worker.cjs`），事件循环因此不被占用，算完再把类型、摘要与字节数写入记录。
+下一次轮询会把结果带到列表。
 
 ## 约束
 
@@ -112,14 +101,10 @@ Express 路由处理器。校验输入，调用 logic 层，发送 HTTP 响应�
 
 ## 前端
 
-`web/` 是纯静态页面，由 `app.cjs` 通过 `express.static` 挂载在站点根路径，访问 `/` 即返回 `index.html`；页面只通过六个 `/api/*` 端点与服务端交互，不引入任何构建步骤或第三方依赖。
+`web/` 是纯静态页面，由 `app.cjs` 通过 `express.static` 挂载在站点根路径，访问 `/` 即返回 `index.html`；页面只通过五个 `/api/*` 端点与服务端交互，不引入任何构建步骤或第三方依赖。
 
-文件列表不轮询，而是由 `GET /api/events` 推送：页面建立 `EventSource` 连接，服务端在上传成功后推一条 `files` 事件，页面收到后拉取 `GET /api/files` 并整体重绘。
-首次连接与断线重连由 `EventSource` 的 `onopen` 触发一次拉取，因此不需要在页面加载和上传后各拉一次。
-
-每个 `GET /api/files` 响应都带有 `X-Files-Version`，即生成该快照的存储版本。
-页面只绘制版本不低于上次已绘制版本的快照，因此乱序到达的旧响应不会把刚上传的文件藏起来。
-重连时会重置版本号，因为服务端重启后计数从零开始。
+文件列表采用轮询：页面立即请求一次 `GET /api/files`，之后每 3000 毫秒再请求一次并整体重绘。
+同一时间只有一个请求在飞，因此慢响应不会用旧列表覆盖新列表；请求失败时保留当前行，下一轮重试。
 
 Upload 按钮打开的选择器支持一次选择多个文件。每个文件作为独立请求发送，并拥有自己的进度行，
 因此一个文件失败不会中断其余文件；拖拽到页面的文件走同一条路径。
@@ -141,7 +126,7 @@ Audio 与 AudioImage 行会常驻显示播放器：播放/暂停、可编辑的�
 页面结构：常驻的顶部栏（上传者名称、主题切换、Upload、Download all 与 Delete all）和文件列表。
 
 **`web/render.js`**<br>
-读取 DOM、渲染文件列表、绑定交互事件（含昼夜主题切换），并维护 SSE 连接。
+读取 DOM、渲染文件列表、绑定交互事件（含昼夜主题切换），并轮询文件列表。
 
 **`web/network.js`**<br>
 封装页面对 `/api/*` 各端点的请求。
@@ -166,7 +151,6 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 │   ├── delete-all.cjs
 │   ├── delete.cjs
 │   ├── download.cjs
-│   ├── events.cjs
 │   ├── files.cjs
 │   ├── not-found.cjs
 │   └── upload.cjs
@@ -183,7 +167,6 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 │       ├── architecture.md
 │       ├── CONTRIBUTING.md
 │       └── interface.md
-├── events.cjs
 ├── file-type.cjs
 ├── index.cjs
 ├── LICENSE-HEADER
@@ -204,14 +187,12 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 │   │   ├── delete-all.test.cjs
 │   │   ├── delete.test.cjs
 │   │   ├── download.test.cjs
-│   │   ├── events.test.cjs
 │   │   ├── files.test.cjs
 │   │   ├── helpers.cjs
 │   │   ├── not-found.test.cjs
 │   │   └── upload.test.cjs
 │   ├── dao
 │   │   └── memory-store.test.cjs
-│   ├── events.test.cjs
 │   ├── file-type.test.cjs
 │   └── logic
 │       ├── delete-all.test.cjs

@@ -38,8 +38,7 @@ flowchart TD
 ## Call chain
 
 Each controller calls only its matching logic module, which then calls
-`dao/memory-store.cjs`. `controller/events.cjs` is the exception: it only keeps
-SSE streams open and never goes through logic or dao.
+`dao/memory-store.cjs`.
 
 ```mermaid
 flowchart LR
@@ -53,10 +52,8 @@ flowchart LR
     LX["logic/delete.cjs"]
     CA["controller/delete-all.cjs<br/>deletes every file, answers 204"]
     LA["logic/delete-all.cjs"]
-    CE["controller/events.cjs<br/>holds SSE streams open"]
     A["algorithm/hash-async.cjs<br/>hashes on a worker thread"]
     P["algorithm/ffprobe.cjs<br/>reads media streams"]
-    E["events.cjs<br/>broadcast hub"]
     D["dao/memory-store.cjs<br/>O(1) key-value operations"]
 
     CU --> LU --> D
@@ -66,10 +63,6 @@ flowchart LR
     CD --> LD --> D
     CX --> LX --> D
     CA --> LA --> D
-    CE --> E
-    CU -.-> E
-    CX -.-> E
-    CA -.-> E
 ```
 
 ## Layer responsibilities
@@ -95,24 +88,17 @@ returns a boolean.
 | `GET /api/download/:u/:name`  | `controller/download.cjs`   | `logic/download.cjs`   | `get`       |
 | `DELETE /api/delete/:u/:name` | `controller/delete.cjs`     | `logic/delete.cjs`     | `remove`    |
 | `DELETE /api/delete/all`      | `controller/delete-all.cjs` | `logic/delete-all.cjs` | `removeAll` |
-| `GET /api/events`             | `controller/events.cjs`     | none                   | none        |
 | Unmatched paths               | `controller/not-found.cjs`  | none                   | none        |
 
-The delete route calls the DAO's `remove` through `logic/delete.cjs`, and the
-controller broadcasts `files` on success. The bulk route calls `removeAll`
-through `logic/delete-all.cjs`, and its controller broadcasts `files` once, and
-only when a file was actually removed. Unmatched paths end at the catch-all
-controller: `/api` and `/api/*` get `{ "error": "Not found" }`, everything
-else gets `web/404.html`, so a wrong URL keeps the look of the site.
+The delete route calls the DAO's `remove` through `logic/delete.cjs`; the bulk
+route calls `removeAll` through `logic/delete-all.cjs`. Unmatched paths end at
+the catch-all controller: `/api` and `/api/*` get `{ "error": "Not found" }`,
+everything else gets `web/404.html`, so a wrong URL keeps the look of the site.
 
-After a successful upload the
-controller defers a `fillDetails` call with `setImmediate`, once the response is sent, and writes the
-BLAKE3 digest and byte count into the record; that step broadcasts `files` again.
-
-`GET /api/events` reads no storage. It holds a Server-Sent Events stream open
-and carries notifications only: after a successful upload,
-`controller/upload.cjs` calls [`events.cjs`](../../events.cjs) to broadcast, and
-each client then fetches `GET /api/files` itself, so the data has one source.
+After a successful upload the controller defers a `fillDetails` call with
+`setImmediate`, once the response is sent, and writes the BLAKE3 digest, byte
+count and content kind into the record. The next poll brings those details to
+the list.
 
 ## Rules
 
@@ -128,19 +114,13 @@ each client then fetches `GET /api/files` itself, so the data has one source.
 ## Front end
 
 `web/` is a static page served by `app.cjs` through `express.static` at the site
-root, so `/` returns `index.html`. It talks to the server only through the six
+root, so `/` returns `index.html`. It talks to the server only through the five
 `/api/*` endpoints and needs no build step or third-party dependency.
 
-The file list is not polled. The page opens an `EventSource` on
-`GET /api/events`, the server pushes a `files` event after each upload, and the
-page then fetches `GET /api/files` and redraws the whole list. `onopen` covers
-the first connection and every reconnect, so the page needs no separate fetch on
-load or after an upload.
-
-Every `GET /api/files` response carries `X-Files-Version`, the store version
-that produced it. The page draws a snapshot only when its version is not older
-than the last one drawn, so a response that arrives out of order cannot hide a
-file. A reconnect resets the counter, since a restarted server begins at zero.
+The file list is polled: the page fetches `GET /api/files` immediately and then
+again every 3000 ms, and redraws from each response. Only one request runs at a
+time, so a slow response cannot draw an older list over a newer one; a failed
+poll keeps the current rows and the next attempt retries.
 
 The Upload button opens a picker that accepts one or more files. Every selected
 file is sent as its own request and gets its own progress row, so one failure
@@ -176,7 +156,7 @@ Download all and Delete all) and the file list.
 
 **`web/render.js`**<br>
 Reads the DOM, renders the list, binds interactions (including the theme toggle),
-holds the stream.
+and polls the file list.
 
 **`web/network.js`**<br>
 Wraps the requests the page makes to the `/api/*` endpoints.
@@ -202,7 +182,6 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 │   ├── delete-all.cjs
 │   ├── delete.cjs
 │   ├── download.cjs
-│   ├── events.cjs
 │   ├── files.cjs
 │   ├── not-found.cjs
 │   └── upload.cjs
@@ -219,7 +198,6 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 │       ├── architecture.md
 │       ├── CONTRIBUTING.md
 │       └── interface.md
-├── events.cjs
 ├── file-type.cjs
 ├── index.cjs
 ├── LICENSE-HEADER
@@ -240,14 +218,12 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 │   │   ├── delete-all.test.cjs
 │   │   ├── delete.test.cjs
 │   │   ├── download.test.cjs
-│   │   ├── events.test.cjs
 │   │   ├── files.test.cjs
 │   │   ├── helpers.cjs
 │   │   ├── not-found.test.cjs
 │   │   └── upload.test.cjs
 │   ├── dao
 │   │   └── memory-store.test.cjs
-│   ├── events.test.cjs
 │   ├── file-type.test.cjs
 │   └── logic
 │       ├── delete-all.test.cjs

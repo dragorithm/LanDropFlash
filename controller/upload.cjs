@@ -14,7 +14,6 @@
  * limitations under the License.
  */
 const logger = require('../logger.cjs')
-const events = require('../events.cjs')
 const { addFile, fillDetails } = require('../logic/upload.cjs')
 
 /**
@@ -52,7 +51,6 @@ const upload = (req, res) => {
     }
 
     logger.info('file uploaded', { fileName, uploader })
-    events.broadcast()
     res.status(201).json({ message: 'File uploaded successfully' })
 
     // Compute the digest and size after the response, then tell the clients
@@ -60,9 +58,7 @@ const upload = (req, res) => {
     setImmediate(async () => {
         const detailErrors = []
         try {
-            if (await fillDetails(fileName, uploader, content, detailErrors)) {
-                events.broadcast()
-            } else {
+            if (!(await fillDetails(fileName, uploader, content, detailErrors))) {
                 logger.warn('file changed before hashing finished', { fileName, uploader })
             }
         } catch (error) {

@@ -60,8 +60,8 @@ Content-Type: `application/json`
 
 The response object uses uploader names as keys and arrays of file objects as values. Returns `{}` when no uploads exist.
 
-`X-Files-Version` is a monotonically increasing counter for the stored list. A client can compare it with
-the version of the snapshot it last drew and discard a response that arrives out of order.
+`X-Files-Version` is a monotonically increasing counter for the stored list, so a client can tell which of
+two snapshots is newer.
 
 | Field  | Type   | Required | Description                                 |
 | ------ | ------ | -------- | ------------------------------------------- |
@@ -78,8 +78,7 @@ because it can be read as text and displayed as a picture. For names whose media
 image stream is attached cover art gives `AudioImage`, audio with no image gives `Audio`, and a file
 it cannot read keeps `File`.
 `hash` and `size` are computed asynchronously too, so a freshly uploaded file may list only `name`,
-`date` and the default `type` at first; once the
-details are ready the server pushes another `files` event.
+`date` and the default `type` at first; the next poll brings the details in.
 
 ```json
 {
@@ -181,8 +180,7 @@ Encode each path parameter separately when building the URL.
 | `400 Bad Request` | A path parameter is invalid                  |
 | `404 Not Found`   | The uploader has no file with the given name |
 
-After a successful delete the server pushes a `files` event to every connected
-client.
+The next poll reflects the deletion.
 
 ### curl
 
@@ -209,54 +207,10 @@ No path parameters, query parameters or request body are required.
 | ---------------- | --------------------------- |
 | `204 No Content` | Everything deleted; no body |
 
-When at least one file was removed, the server pushes a `files` event to every
-connected client.
+The next poll reflects the removal.
 
 ### curl
 
 ```bash
 curl -X DELETE 'http://localhost:53127/api/delete/all'
-```
-
----
-
-## GET /api/events
-
-### description
-
-Subscribe to notifications that the file list has changed. This is a
-Server-Sent Events (SSE) stream. After each successful upload the server pushes
-a `files` event that carries **no file data**; the client then requests
-`GET /api/files` to read the current list.
-
-### request
-
-No query parameters or request body are required.
-
-### response
-
-`200 OK` with `Content-Type: text/event-stream` and `Cache-Control: no-cache`.
-The body never ends; the server keeps writing to it.
-
-| Event          | Description                                                                   |
-| -------------- | ----------------------------------------------------------------------------- |
-| `retry: 3000`  | Sent once when the stream opens; tells the browser to reconnect after 3000 ms |
-| `event: files` | The file list may have changed; the client should fetch the list again        |
-| `: ping`       | A keep-alive comment sent every 25 seconds while idle; it is not an event     |
-
-```text
-retry: 3000
-
-event: files
-data: {}
-```
-
-The browser's built-in `EventSource` reconnects on its own and fires `onopen`
-on every reconnect, so the client refetches then and misses no change made while
-the stream was down.
-
-### curl
-
-```bash
-curl -N 'http://localhost:53127/api/events'
 ```

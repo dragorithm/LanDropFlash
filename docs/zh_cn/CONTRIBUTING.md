@@ -96,48 +96,14 @@ module.exports = getFile
 module.exports = Object.freeze({ add, remove, listFiles, get })
 ```
 
-## 变更广播
+## 文件列表刷新
 
-网页不做轮询。它保持一条 `GET /api/events` 的 `EventSource` 连接，只在服务端说"变了"时才重绘列表：
+页面每 3000 毫秒轮询一次 `GET /api/files`。写入存储的路由只需要完成写入，
+所有已打开页面的下一次轮询会自动得到变更。
 
-> **任何写入存储的路由，都必须在写入成功后调用 `events.broadcast()`。**
-> 写入却不广播，所有已打开的页面都会一直显示旧数据，直到有人手动刷新。
-
-```js
-const events = require('../events.cjs')
-
-const remove = (req, res) => {
-    const ok = removeFile(name, uploader, errors)
-    if (!ok) {
-        res.status(404).json({ error: errors.join('; ') })
-        return
-    }
-    events.broadcast()          // 存储已变更，响应之前广播
-    res.status(204).end()
-}
-```
-
-调用位置应在**写入成功之后、发送响应之前**，这样写入失败时不会误报变更。`broadcast()` 发完即忘：不携带数据，不读取存储，也不会失败。
-
-### 为什么需要广播
-
-服务端是唯一知道文件列表发生变化的地方，而 HTTP 没有办法让浏览器自己察觉这一点。若不推送，只有两种选择，且都更差：
-
-| 替代方案                      | 问题                                               |
-| ----------------------------- | -------------------------------------------------- |
-| 页面定时轮询 `GET /api/files` | 没有变化时也在浪费请求，并且新文件要等下一轮才出现 |
-| 页面只在自己上传后重新拉取    | 只对上传者有效，其他人看到的仍是旧列表             |
-
-服务端推送同时解决这两点：没变化时无人发问，每个打开的页面在一个往返内就能得知变更。`events.cjs` 只是"打开的连接"的登记表，并不监视存储，它自己无法发现变更；写入存储的那段代码才是唯一知道"刚刚写过"的地方，所以调用要放在那里。
-并且应放在 **controller**：
-controller 既知道写入成功，也知道涉及 HTTP，
-而 `logic/` 不该知道 socket，`dao/` 不该知道传输层。
-
-由此还有两条小规则：
-
-- **禁止跨层广播**：不要在 `dao/` 或 `logic/` 里调用 `events.broadcast()`，应把成功结果返回给 controller，由它广播。
-- **为通知写测试**：新增写路由时需要一条连接 `GET /api/events` 并断言收到 `event: files` 的测试，
-  写法参照 [`test/controller/events.test.cjs`](../../test/controller/events.test.cjs)。
+- **传输层留在 controller**：`dao/` 与 `logic/` 不应知道页面的存在。
+- **测试结果而不是通知**：写入之后断言 `GET /api/files` 包含或不再包含目标文件，
+  参照现有 controller 测试的写法。
 
 ## 开发环境
 

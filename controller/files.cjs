@@ -29,7 +29,7 @@ const { listFiles, version } = require('../logic/files.cjs')
 const files = (req, res) => {
     const grouped = listFiles()
     const count = Object.values(grouped).reduce((sum, arr) => sum + arr.length, 0)
-    logger.info('file list retrieved', { count })
+    logger.debug('file list retrieved', { count })
     res.set('X-Files-Version', String(version()))
     res.status(200).json(grouped)
 }
