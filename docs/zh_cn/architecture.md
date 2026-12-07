@@ -131,9 +131,11 @@ Audio 与 AudioImage 行会常驻显示播放器：播放/暂停、可编辑的�
 **`web/network.js`**<br>
 封装页面对 `/api/*` 各端点的请求。
 
-**`web/style.css`**<br>
-极简单色样式；夜间配色参考 VS Code Dark Modern（`#1f1f1f` 背景、`#cccccc` 文字、
-`#3c3c3c` 描边），按钮悬停时填充绿色。
+**`web/styles/`**<br>
+按职责拆分的样式表，必须按以下顺序加载：`common.css`（主题变量、页面基线与表单控件基础）、
+`files.css`（顶栏、文件列表与状态行）、`audio.css`（内联音频播放器）、`uploads.css`
+（上传进度）和 `preview.css`（预览对话框）。404 页只加载 `common.css`。夜间配色参考
+VS Code Dark Modern（`#1f1f1f` 背景、`#cccccc` 文字、`#3c3c3c` 描边），按钮悬停时填充绿色。
 
 ## 目录树
 
@@ -205,7 +207,12 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
     ├── index.html
     ├── network.js
     ├── render.js
-    └── style.css
+    └── styles
+        ├── audio.css
+        ├── common.css
+        ├── files.css
+        ├── preview.css
+        └── uploads.css
 ```
 
 ## 依赖

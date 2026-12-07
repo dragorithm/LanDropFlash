@@ -1,0 +1,140 @@
+/*
+Copyright (C) 2026  dragorithm <205645484+dragorithm@users.noreply.github.com>
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+*/
+
+/*
+ * Shared layer: the theme palette, the page shell and the base look of form
+ * controls. Every other stylesheet builds on these rules, so this file must
+ * load first. The 404 page loads only this file.
+ */
+
+/*
+ * Root element (<html>). Holds the night palette, modelled on the VS Code
+ * "Dark Modern" theme: --paper is the editor background (#1f1f1f), --ink the
+ * editor foreground (#cccccc), and --line the border colour (#3c3c3c), kept
+ * deliberately dimmer than the text so the outline boxes stay quiet.
+ * --accent is the fill used when a button is hovered. color-scheme tells the
+ * browser to render built-in widgets (scroll bars, text selection) to match.
+ *
+ * The page is dark unless the browser asks for light, so the day palette is
+ * applied below, both through the media query (no choice made yet) and via
+ * the data-theme attribute that the theme button sets.
+ */
+:root {
+    color-scheme: dark;
+    --ink: #cccccc;
+    --paper: #1f1f1f;
+    --line: #3c3c3c;
+    --accent: green;
+}
+
+/*
+ * Day palette for a browser that asks for light and no explicit choice.
+ */
+@media (prefers-color-scheme: light) {
+    :root:not([data-theme]) {
+        color-scheme: light;
+        --ink: black;
+        --paper: white;
+        --line: black;
+    }
+}
+
+/*
+ * Day palette after the theme button switched the page to day.
+ */
+:root[data-theme='day'] {
+    color-scheme: light;
+    --ink: black;
+    --paper: white;
+    --line: black;
+}
+
+/*
+ * Page body. Uses the full width of the viewport instead of a fixed
+ * readable column, and sets the base font used by every element.
+ */
+body {
+    margin: 0;
+    min-height: 100vh;
+    box-sizing: border-box;
+    padding: 1rem;
+    font: 1rem/1.5 system-ui, sans-serif;
+    color: var(--ink);
+    background: var(--paper);
+}
+
+/*
+ * Whole-window drop target. A dashed outline is drawn inside the viewport
+ * while files are dragged over the page, showing that they can be dropped
+ * anywhere rather than only on a small zone.
+ */
+body.dragging {
+    outline: 2px dashed var(--ink);
+    outline-offset: -8px;
+}
+
+/*
+ * Text field and buttons in general: the uploader name <input> in the top
+ * bar and every <button> (Upload, and one Download per row). Strips the
+ * platform default look down to a plain outline box so both elements share
+ * the same minimal appearance.
+ */
+input,
+button {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 1px solid var(--line);
+    padding: 0.25rem 0.5rem;
+}
+
+/*
+ * Text inputs (the uploader name field). Takes the remaining width of the
+ * top bar, leaving room for the Upload button. min-width: 0 lets the field
+ * shrink below its default size instead of overflowing narrow screens. The
+ * hidden file picker is also an <input>, but `hidden` removes it from
+ * layout, so these rules do not affect it.
+ */
+input {
+    flex: 1;
+    min-width: 0;
+}
+
+/*
+ * Buttons: the theme toggle, Upload, Download all and Delete all in the top
+ * bar, and the Delete button on each list row. Adds a pointer cursor and
+ * fills an enabled button with green while the pointer is over it, so the
+ * target is obvious against the black-and-white page. The text goes black on
+ * green to keep it readable in both themes.
+ */
+button {
+    cursor: pointer;
+}
+
+/*
+ * Disabled buttons (Download all with no files, Delete while its request is
+ * in flight) keep their place but cannot be activated, so they get a dimmed
+ * look and must not turn green on hover.
+ */
+button:disabled {
+    cursor: default;
+    opacity: 0.5;
+}
+
+button:not(:disabled):hover {
+    color: black;
+    background: var(--accent);
+}

@@ -1,0 +1,151 @@
+/*
+Copyright (C) 2026  dragorithm <205645484+dragorithm@users.noreply.github.com>
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+*/
+
+/*
+ * Page chrome and file list: the top bar, one row per file, the status line
+ * and the off-screen digest used to measure the hash column.
+ */
+
+/*
+ * Top bar (<header>): the always-visible strip holding the uploader name
+ * field, the theme toggle, Upload, Download all and Delete all. Laid out as
+ * one row that wraps on narrow screens, with a rule below to separate it from
+ * the file list.
+ */
+header {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--line);
+    background: var(--paper);
+}
+
+/*
+ * Theme toggle button in the top bar. Its glyph is a sun or a moon, so it
+ * needs a fixed width and centred text; otherwise the two symbols would have
+ * different widths and push the Upload button around when the theme changes.
+ */
+#theme {
+    min-width: 2.5rem;
+    text-align: center;
+}
+
+/*
+ * File list container (<ul id="files">). Dropped its default bullets,
+ * indentation and spacing so the rows line up flush with the top bar.
+ */
+ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/*
+ * One file row (<li>): a column holding the `ls -l` style first line and the
+ * digest line, with a rule between rows.
+ */
+li {
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--line);
+}
+
+/*
+ * First line of a row: type, size, uploader, local time, file name and the
+ * Download button. Wraps instead of overflowing on narrow screens and keeps
+ * the items on their baseline so mixed font sizes still line up.
+ */
+.row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 1rem;
+}
+
+/*
+ * Size column. Right-aligned in a fixed width so the uploader and the time
+ * start at the same place on every row, as in `ls -lh`.
+ */
+.row .size {
+    min-width: 5ch;
+    text-align: right;
+}
+
+/*
+ * Upload time. Never wrapped: a broken date is harder to read than a wrapped
+ * file name, which is the item allowed to shrink.
+ */
+.row .date {
+    white-space: nowrap;
+}
+
+/*
+ * File name, rendered as the download link. Inherits the text colour and is
+ * underlined, so the page keeps its black-and-white palette without the
+ * browser's default blue. It takes the remaining width and may wrap at any
+ * character.
+ */
+.row .name {
+    flex: 1 1 12rem;
+    color: inherit;
+    text-decoration: underline;
+    overflow-wrap: anywhere;
+}
+
+/*
+ * Second line of a row: the first ten characters of the BLAKE3 digest. The
+ * full value sits in the title attribute for a hover tooltip. Monospace
+ * makes the hex easier to compare by eye, and an em dash stands in until
+ * hashing finishes.
+ */
+.hash {
+    margin: 0.25rem 0 0;
+    font-family: monospace;
+}
+
+/*
+ * Text files show their kind as a button, so clicking it opens the preview.
+ * Strip the button back to the surrounding text and underline it to show it
+ * can be activated.
+ */
+.type.preview {
+    border: 0;
+    padding: 0;
+    text-decoration: underline;
+}
+
+/*
+ * Status line (<p id="status">) below the list, used for "uploading…" and
+ * error messages. Spaced away from the last row. The element itself stays
+ * hidden until it has a message to show.
+ */
+#status {
+    margin: 1rem 0 0;
+}
+
+/*
+ * Off-screen copy of a digest, used to measure whether the full value fits
+ * in the list row before deciding to show it instead of the short form.
+ */
+.hash-measure {
+    position: absolute;
+    visibility: hidden;
+    white-space: nowrap;
+    pointer-events: none;
+}

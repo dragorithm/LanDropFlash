@@ -161,10 +161,13 @@ and polls the file list.
 **`web/network.js`**<br>
 Wraps the requests the page makes to the `/api/*` endpoints.
 
-**`web/style.css`**<br>
-Minimal monochrome styling; the night palette follows VS Code Dark Modern
-(`#1f1f1f` background, `#cccccc` text, `#3c3c3c` borders), buttons fill green on
-hover.
+**`web/styles/`**<br>
+Stylesheets split by responsibility, loaded in this order: `common.css` (theme
+variables, page shell and form-control base), `files.css` (top bar, file list and
+status line), `audio.css` (inline audio player), `uploads.css` (upload progress)
+and `preview.css` (preview dialog). The 404 page loads only `common.css`. The
+night palette follows VS Code Dark Modern (`#1f1f1f` background, `#cccccc` text,
+`#3c3c3c` borders), buttons fill green on hover.
 
 ## Directory tree
 
@@ -236,7 +239,12 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
     ├── index.html
     ├── network.js
     ├── render.js
-    └── style.css
+    └── styles
+        ├── audio.css
+        ├── common.css
+        ├── files.css
+        ├── preview.css
+        └── uploads.css
 ```
 
 ## Dependencies
