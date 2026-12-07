@@ -106,7 +106,7 @@ module.exports = Object.freeze({ add, remove, listFiles, get })
 
 ## File List Refresh
 
-The page polls `GET /api/files` every 3000 ms. A route that writes to the store
+The page polls `GET /api/files` every 1000 ms. A route that writes to the store
 only has to make the change; the next poll of every open page picks it up.
 
 - **Keep the transport in the controller.** `dao/` and `logic/` must not know

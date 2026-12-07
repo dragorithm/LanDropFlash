@@ -20,7 +20,7 @@ Content-Type：`multipart/form-data`
 
 ```json
 {
-  "fileName": "photo.png",
+  "file_name": "photo.png",
   "uploader": "anonymous"
 }
 ```
@@ -63,8 +63,6 @@ Content-Type：`application/json`
 | `200 OK` | 成功返回文件列表 |
 
 响应对象以上传者名称为键，值为该上传者的文件对象数组。没有上传记录时返回 `{}`。
-
-`X-Files-Version` 是存储列表的单调递增版本号，可用于判断两次快照的新旧。
 
 | 字段   | 类型   | 必有 | 说明                           |
 | ------ | ------ | ---- | ------------------------------ |

@@ -11,6 +11,9 @@ generates the file, so the diagram cannot drift from the source:
 
 `test/` and `web/` are absent: the first is never loaded at run time, and the
 second is a static page that takes no part in the server's module resolution.
+`algorithm/hash-worker.cjs` and `algorithm/blake3.cjs` are absent as well:
+`hash-async.cjs` starts the worker through a `path.join` path, which madge
+cannot follow statically.
 
 Regenerate it after changing any `require()` relation:
 
@@ -18,8 +21,8 @@ Regenerate it after changing any `require()` relation:
 pnpm arch
 ```
 
-The command draws every module reachable from `index.cjs` into `docs/arch.svg`.
-Commit the regenerated file with the change.
+The command draws every module that static `require()` calls reach from
+`index.cjs` into `docs/arch.svg`. Commit the regenerated file with the change.
 
 ## Layer overview
 
@@ -75,9 +78,8 @@ Business logic. Calls the data-access layer; never touches HTTP or storage direc
 
 **Data-access** — `dao/`<br>
 In-memory key-value store holding `File` objects (`buffer`, `date` as epoch
-milliseconds, `type` (default `File`), `hash`, `size`) and a monotonic list
-version. Pushes human-readable error messages into an `errors` array and
-returns a boolean.
+milliseconds, `type` (default `File`), `hash`, `size`). Pushes human-readable
+error messages into an `errors` array and returns a boolean.
 
 ### Modules per layer
 
@@ -118,7 +120,7 @@ root, so `/` returns `index.html`. It talks to the server only through the five
 `/api/*` endpoints and needs no build step or third-party dependency.
 
 The file list is polled: the page fetches `GET /api/files` immediately and then
-again every 3000 ms, and redraws from each response. Only one request runs at a
+again every 1000 ms, and redraws from each response. Only one request runs at a
 time, so a slow response cannot draw an older list over a newer one; a failed
 poll keeps the current rows and the next attempt retries.
 

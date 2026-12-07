@@ -9,6 +9,8 @@ LanDropFlash 采用严格的三层架构。
 ![模块依赖图](../arch.svg)
 
 图中不包含 `test/` 与 `web/`：前者不被运行时引入，后者是静态页面，不参与服务端的模块解析。
+图中也不包含 `algorithm/hash-worker.cjs` 与 `algorithm/blake3.cjs`：`hash-async.cjs` 通过 `path.join`
+拼出工作线程的路径，madge 无法静态跟踪。
 
 修改 `require()` 关系后请重新生成：
 
@@ -16,7 +18,7 @@ LanDropFlash 采用严格的三层架构。
 pnpm arch
 ```
 
-该命令会把 `index.cjs` 可达的全部模块及其依赖画到 `docs/arch.svg`，请把生成结果与改动一同提交。
+该命令会把 `index.cjs` 通过静态 `require()` 可达的全部模块画到 `docs/arch.svg`，请把生成结果与改动一同提交。
 
 ## 层概览
 
@@ -70,7 +72,7 @@ Express 路由处理器。校验输入，调用 logic 层，发送 HTTP 响应�
 业务逻辑。调用 dao 层；不直接接触 HTTP 或存储。
 
 **Data-access** — `dao/`<br>
-内存键值存储，保存 `File` 对象（`buffer`、`date` 毫秒时间戳、`type`（默认 `File`）、`hash`、`size`）以及单调递增的列表版本。将可读的错误消息推入 `errors` 数组并返回布尔值。
+内存键值存储，保存 `File` 对象（`buffer`、`date` 毫秒时间戳、`type`（默认 `File`）、`hash`、`size`）。将可读的错误消息推入 `errors` 数组并返回布尔值。
 
 ### 各层模块
 
@@ -103,7 +105,7 @@ Express 路由处理器。校验输入，调用 logic 层，发送 HTTP 响应�
 
 `web/` 是纯静态页面，由 `app.cjs` 通过 `express.static` 挂载在站点根路径，访问 `/` 即返回 `index.html`；页面只通过五个 `/api/*` 端点与服务端交互，不引入任何构建步骤或第三方依赖。
 
-文件列表采用轮询：页面立即请求一次 `GET /api/files`，之后每 3000 毫秒再请求一次并整体重绘。
+文件列表采用轮询：页面立即请求一次 `GET /api/files`，之后每 1000 毫秒再请求一次并整体重绘。
 同一时间只有一个请求在飞，因此慢响应不会用旧列表覆盖新列表；请求失败时保留当前行，下一轮重试。
 
 Upload 按钮打开的选择器支持一次选择多个文件。每个文件作为独立请求发送，并拥有自己的进度行，

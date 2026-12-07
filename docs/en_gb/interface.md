@@ -18,7 +18,7 @@ Content-Type: `multipart/form-data`
 
 ```json
 {
-  "fileName": "photo.png",
+  "file_name": "photo.png",
   "uploader": "anonymous"
 }
 ```
@@ -59,9 +59,6 @@ Content-Type: `application/json`
 | `200 OK`    | File list returned |
 
 The response object uses uploader names as keys and arrays of file objects as values. Returns `{}` when no uploads exist.
-
-`X-Files-Version` is a monotonically increasing counter for the stored list, so a client can tell which of
-two snapshots is newer.
 
 | Field  | Type   | Required | Description                                 |
 | ------ | ------ | -------- | ------------------------------------------- |

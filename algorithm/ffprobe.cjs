@@ -70,7 +70,7 @@ const classifyStreams = (streams) => {
  * `null`, leaving the caller free to keep its previous guess.
  *
  * @param {Buffer} content - Raw file content
- * @returns {Promise<'Audio'|'Multimedia'|null>} Classified kind, or `null`
+ * @returns {Promise<'Audio'|'AudioImage'|'Multimedia'|null>} Classified kind, or `null`
  */
 const probeMedia = (content) => {
     return new Promise((resolve) => {

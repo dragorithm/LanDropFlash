@@ -98,7 +98,7 @@ module.exports = Object.freeze({ add, remove, listFiles, get })
 
 ## 文件列表刷新
 
-页面每 3000 毫秒轮询一次 `GET /api/files`。写入存储的路由只需要完成写入，
+页面每 1000 毫秒轮询一次 `GET /api/files`。写入存储的路由只需要完成写入，
 所有已打开页面的下一次轮询会自动得到变更。
 
 - **传输层留在 controller**：`dao/` 与 `logic/` 不应知道页面的存在。
