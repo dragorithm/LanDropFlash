@@ -15,7 +15,7 @@
  */
 
 const { spawn } = require('node:child_process')
-const FileType = require('../file-type.cjs')
+const FileType = require('../structure/file-type.cjs')
 
 /**
  * Deepest amount of ffprobe JSON kept in memory.

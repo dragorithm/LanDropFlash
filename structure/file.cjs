@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-const FileType = require('../file-type.cjs')
+const FileType = require('./file-type.cjs')
 
 /**
  * One stored file.

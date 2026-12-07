@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-const File = require('./file.cjs')
+const File = require('../structure/file.cjs')
 
 /**
  * Uploader name to a map of file name to {@link File}.

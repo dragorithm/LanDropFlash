@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-const FileType = require('../file-type.cjs')
+const FileType = require('../../structure/file-type.cjs')
 
 describe('file-type', () => {
     it('exposes the stored strings', () => {

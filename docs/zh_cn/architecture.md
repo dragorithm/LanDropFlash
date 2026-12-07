@@ -71,8 +71,13 @@ Express 路由处理器。校验输入，调用 logic 层，发送 HTTP 响应�
 **Logic** — `logic/`<br>
 业务逻辑。调用 dao 层；不直接接触 HTTP 或存储。
 
+**Structure** — `structure/`<br>
+不属于任何层的共享数据类型：`File` 记录与 `FileType` 常量。任何层都可以引用。
+
 **Data-access** — `dao/`<br>
-内存键值存储，保存 `File` 对象（`buffer`、`date` 毫秒时间戳、`type`（默认 `File`）、`hash`、`size`）。将可读的错误消息推入 `errors` 数组并返回布尔值。
+内存键值存储，保存来自 [`structure/file.cjs`](../../structure/file.cjs) 的 `File` 记录
+（`buffer`、`date` 毫秒时间戳、`type`（默认 `File`）、`hash`、`size`）。
+将可读的错误消息推入 `errors` 数组并返回布尔值。
 
 ### 各层模块
 
@@ -98,7 +103,9 @@ Express 路由处理器。校验输入，调用 logic 层，发送 HTTP 响应�
 
 - **禁止跨层调用**：controller 不得直接 import `dao/` 下的模块；logic 不得直接 import `controller/` 下的模块。
 - **错误传递**：dao 层将错误写入传入的 `errors` 数组并返回布尔值，由调用方决定如何处理。
-- **共享工具**：[`logger.cjs`](../../logger.cjs)（日志级别由 `LOG_LEVEL` 控制）与 [`algorithm/`](../../algorithm/)（无状态算法函数）不属于任何一层，任何层均可使用。
+- **共享模块**：[`structure/`](../../structure/)（`File` 记录与 `FileType` 常量）、
+  [`logger.cjs`](../../logger.cjs)（日志级别由 `LOG_LEVEL` 控制）与 [`algorithm/`](../../algorithm/)
+  （无状态算法函数）不属于任何一层，任何层均可使用。
 - **入口**：[`index.cjs`](../../index.cjs) 启动 Express 服务，读取 `PORT` 和 `HOST`；[`app.cjs`](../../app.cjs) 负责创建 app、
   注册路由并读取 `MAX_UPLOAD_MIB`（默认 3096 MiB）。
   配置来自 `.env` 文件（通过 `node --env-file` 加载）。
@@ -163,7 +170,6 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 │   └── upload.cjs
 ├── COPYING
 ├── dao
-│   ├── file.cjs
 │   └── memory-store.cjs
 ├── docs
 │   ├── arch.svg
@@ -174,7 +180,6 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 │       ├── architecture.md
 │       ├── CONTRIBUTING.md
 │       └── interface.md
-├── file-type.cjs
 ├── index.cjs
 ├── LICENSE-HEADER
 ├── logger.cjs
@@ -186,6 +191,9 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 │   └── upload.cjs
 ├── package.json
 ├── pnpm-workspace.yaml
+├── structure
+│   ├── file-type.cjs
+│   └── file.cjs
 ├── test
 │   ├── algorithm
 │   │   ├── blake3.test.cjs
@@ -200,13 +208,14 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 │   │   └── upload.test.cjs
 │   ├── dao
 │   │   └── memory-store.test.cjs
-│   ├── file-type.test.cjs
-│   └── logic
-│       ├── delete-all.test.cjs
-│       ├── delete.test.cjs
-│       ├── download.test.cjs
-│       ├── files.test.cjs
-│       └── upload.test.cjs
+│   ├── logic
+│   │   ├── delete-all.test.cjs
+│   │   ├── delete.test.cjs
+│   │   ├── download.test.cjs
+│   │   ├── files.test.cjs
+│   │   └── upload.test.cjs
+│   └── structure
+│       └── file-type.test.cjs
 └── web
     ├── 404.html
     ├── index.html

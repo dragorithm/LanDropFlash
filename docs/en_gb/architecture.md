@@ -76,8 +76,13 @@ Express route handlers. Validates input, calls the logic layer, and sends HTTP r
 **Logic** — `logic/`<br>
 Business logic. Calls the data-access layer; never touches HTTP or storage directly.
 
+**Structure** — `structure/`<br>
+Shared data types that no layer owns: the `File` record and the `FileType`
+constants. Any layer may import them.
+
 **Data-access** — `dao/`<br>
-In-memory key-value store holding `File` objects (`buffer`, `date` as epoch
+In-memory key-value store holding `File` records from
+[`structure/file.cjs`](../../structure/file.cjs) (`buffer`, `date` as epoch
 milliseconds, `type` (default `File`), `hash`, `size`). Pushes human-readable
 error messages into an `errors` array and returns a boolean.
 
@@ -112,8 +117,10 @@ the list.
 - **No cross-layer calls**: a controller must never import from `dao/`; a logic module must never import from `controller/`.
 - **Error passing**: the `dao` layer writes errors into the supplied `errors` array and returns a boolean. The caller
   decides how to handle them.
-- **Shared utilities**: [`logger.cjs`](../../logger.cjs) (log level controlled by `LOG_LEVEL`) and
-  [`algorithm/`](../../algorithm/) (stateless algorithm functions) belong to no layer; any layer may import them.
+- **Shared modules**: [`structure/`](../../structure/) (the `File` record and
+  `FileType` constants), [`logger.cjs`](../../logger.cjs) (log level controlled
+  by `LOG_LEVEL`) and [`algorithm/`](../../algorithm/) (stateless algorithm
+  functions) belong to no layer; any layer may import them.
 - **Entry point**: [`index.cjs`](../../index.cjs) boots the Express server and reads `PORT` and `HOST`.
   [`app.cjs`](../../app.cjs) creates the app, registers the routes and reads `MAX_UPLOAD_MIB` (default 3096 MiB).
   Configuration comes from the `.env` file (loaded via `node --env-file`).
@@ -199,7 +206,6 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 │   └── upload.cjs
 ├── COPYING
 ├── dao
-│   ├── file.cjs
 │   └── memory-store.cjs
 ├── docs
 │   ├── arch.svg
@@ -210,7 +216,6 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 │       ├── architecture.md
 │       ├── CONTRIBUTING.md
 │       └── interface.md
-├── file-type.cjs
 ├── index.cjs
 ├── LICENSE-HEADER
 ├── logger.cjs
@@ -222,6 +227,9 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 │   └── upload.cjs
 ├── package.json
 ├── pnpm-workspace.yaml
+├── structure
+│   ├── file-type.cjs
+│   └── file.cjs
 ├── test
 │   ├── algorithm
 │   │   ├── blake3.test.cjs
@@ -236,13 +244,14 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 │   │   └── upload.test.cjs
 │   ├── dao
 │   │   └── memory-store.test.cjs
-│   ├── file-type.test.cjs
-│   └── logic
-│       ├── delete-all.test.cjs
-│       ├── delete.test.cjs
-│       ├── download.test.cjs
-│       ├── files.test.cjs
-│       └── upload.test.cjs
+│   ├── logic
+│   │   ├── delete-all.test.cjs
+│   │   ├── delete.test.cjs
+│   │   ├── download.test.cjs
+│   │   ├── files.test.cjs
+│   │   └── upload.test.cjs
+│   └── structure
+│       └── file-type.test.cjs
 └── web
     ├── 404.html
     ├── index.html
