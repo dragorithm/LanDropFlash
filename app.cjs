@@ -22,9 +22,34 @@ const downloadController = require('./controller/download.cjs')
 const deleteController = require('./controller/delete.cjs')
 const deleteAllController = require('./controller/delete-all.cjs')
 const notFoundController = require('./controller/not-found.cjs')
+const errorController = require('./controller/error.cjs')
 
-const maxBytes = (parseInt(process.env.MAX_UPLOAD_MIB, 10) || 3096) * 1024 * 1024
+/*
+ * A negative or non-integer setting is invalid and falls back to the default:
+ * multer would otherwise throw while the middleware is being built.
+ */
+const configuredMaxUploadMiB = Number(process.env.MAX_UPLOAD_MIB)
+const maxUploadMiB = Number.isSafeInteger(configuredMaxUploadMiB) && configuredMaxUploadMiB > 0
+    ? configuredMaxUploadMiB
+    : 3096
+const maxBytes = maxUploadMiB * 1024 * 1024
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: maxBytes } })
+
+/**
+ * Run the multipart parser and mark its errors for the error controller.
+ *
+ * @param {import('express').Request} req - Express request object
+ * @param {import('express').Response} res - Express response object
+ * @param {import('express').NextFunction} next - Express continuation
+ */
+const parseUpload = (req, res, next) => {
+    upload.single('file')(req, res, (error) => {
+        if (error) {
+            error.isUploadError = true
+        }
+        next(error)
+    })
+}
 
 /** @type {import('express').Express} */
 const app = express()
@@ -33,11 +58,12 @@ app.use(express.urlencoded({ extended: false }))
 app.use(express.json())
 app.use(express.static(path.join(__dirname, 'web')))
 
-app.post('/api/upload', upload.single('file'), uploadController)
+app.post('/api/upload', parseUpload, uploadController)
 app.get('/api/files', filesController)
 app.get('/api/download/:uploader/:name', downloadController)
 app.delete('/api/delete/all', deleteAllController)
 app.delete('/api/delete/:uploader/:name', deleteController)
 app.use(notFoundController)
+app.use(errorController)
 
 module.exports = app

@@ -88,6 +88,8 @@ Express 路由处理器。校验输入，调用 logic 层，发送 HTTP 响应�
 删除路由由 `logic/delete.cjs` 调用 DAO 的 `remove`；批量删除路由由 `logic/delete-all.cjs` 调用 `removeAll`。
 未匹配的路径由兜底 controller 处理：`/api` 与 `/api/*` 返回 `{ "error": "Not found" }`，
 其余路径返回 `web/404.html`，让错误地址也保持站点外观。
+到达应用后处理失败的请求由 `controller/error.cjs` 应答：API 路径返回 JSON `{ "error": "..." }`，
+其他路径返回纯文本。multer 与 body-parser 的失败会变成 400、413 或 415，而不是 Express 默认的 HTML 错误页。
 上传成功后，controller 会在响应发出之后调用 `fillDetails`；
 它通过 [`algorithm/hash-async.cjs`](../../algorithm/hash-async.cjs) 把 BLAKE3 计算交给工作线程（`hash-worker.cjs`），事件循环因此不被占用，算完再把类型、摘要与字节数写入记录。
 下一次轮询会把结果带到列表。
@@ -155,6 +157,7 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 │   ├── delete-all.cjs
 │   ├── delete.cjs
 │   ├── download.cjs
+│   ├── error.cjs
 │   ├── files.cjs
 │   ├── not-found.cjs
 │   └── upload.cjs

@@ -33,6 +33,9 @@ Content-Type：`multipart/form-data`
 | `400 Bad Request`       | 缺少必填字段或字段格式无效                 |
 | `413 Content Too Large` | 文件超过允许的最大大小（`MAX_UPLOAD_MIB`） |
 
+所有失败响应都是带 `error` 字段的 `application/json`。multipart 或 JSON 请求体格式错误时返回
+`400 Bad Request`；文件超过上限时返回 `413 Content Too Large`。
+
 ### 示例
 
 ```bash

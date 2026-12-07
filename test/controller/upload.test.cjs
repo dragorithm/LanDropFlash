@@ -66,19 +66,4 @@ describe('controller/upload', () => {
             expect(body.error).toMatch(/must be attached/i)
         })
     })
-
-    describe('POST /api/upload — file size limit', () => {
-        it('returns 413 when the file exceeds MAX_UPLOAD_MIB', async () => {
-            // Create a buffer larger than default 3096 MiB limit — skip for now
-            // since multer handles it and the 413 test needs a huge payload.
-            // Just verify the normal flow still works with a small file:
-            const { status, body } = await postUpload(
-                { file_name: 'small.txt', uploader: 'alice' },
-                Buffer.from('small'),
-                'small.txt',
-            )
-            expect(status).toBe(201)
-            expect(body).toEqual({ message: 'File uploaded successfully' })
-        })
-    })
 })

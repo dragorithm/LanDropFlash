@@ -31,6 +31,10 @@ Content-Type: `multipart/form-data`
 | `400 Bad Request`       | Missing required fields or invalid data                  |
 | `413 Content Too Large` | File exceeds the maximum allowed size (`MAX_UPLOAD_MIB`) |
 
+Every failure uses `application/json` with an `error` field. A malformed
+multipart or JSON body returns `400 Bad Request`; a file above the limit
+returns `413 Content Too Large`.
+
 ### curl
 
 ```bash

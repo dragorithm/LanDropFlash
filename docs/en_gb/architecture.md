@@ -97,6 +97,11 @@ route calls `removeAll` through `logic/delete-all.cjs`. Unmatched paths end at
 the catch-all controller: `/api` and `/api/*` get `{ "error": "Not found" }`,
 everything else gets `web/404.html`, so a wrong URL keeps the look of the site.
 
+Requests that reach the app but fail are answered by `controller/error.cjs`:
+API paths get a JSON `{ "error": "..." }` body, other paths get plain text.
+Multer and body-parser failures become 400, 413 or 415 instead of Express's
+default HTML error page.
+
 After a successful upload the controller defers a `fillDetails` call with
 `setImmediate`, once the response is sent, and writes the BLAKE3 digest, byte
 count and content kind into the record. The next poll brings those details to
@@ -188,6 +193,7 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 │   ├── delete-all.cjs
 │   ├── delete.cjs
 │   ├── download.cjs
+│   ├── error.cjs
 │   ├── files.cjs
 │   ├── not-found.cjs
 │   └── upload.cjs
