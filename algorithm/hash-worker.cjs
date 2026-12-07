@@ -15,19 +15,70 @@
  */
 
 const { parentPort } = require('node:worker_threads')
-const hash = require('./blake3.cjs')
+const { Hasher } = require('blake3-wasm-rs')
 
 /**
- * Hash one file for the main thread.
- *
- * BLAKE3 in pure JavaScript is CPU bound, so it runs here instead of on the
- * event loop; otherwise a large upload would stall every other request.
+ * Number of bytes in the digest sent back to the main thread.
  */
-parentPort.on('message', ({ id, bytes }) => {
+const DIGEST_LENGTH = 32
+
+/**
+ * Streaming hashers for the jobs in progress, keyed by request id.
+ *
+ * @type {Map<number, {hasher: Hasher, size: number}>}
+ */
+const jobs = new Map()
+
+/**
+ * Remove a job from the map and return it.
+ *
+ * @param {number} id - Request id
+ * @returns {{hasher: Hasher, size: number}|undefined} The removed job, if any
+ */
+const take = (id) => {
+    const job = jobs.get(id)
+    if (job) {
+        jobs.delete(id)
+    }
+    return job
+}
+
+/**
+ * Hash one chunk for the main thread, or finish a stream.
+ *
+ * BLAKE3 in WebAssembly is CPU bound, so it runs here instead of on the
+ * event loop; otherwise a large upload would stall every other request. One
+ * chunk is acknowledged at a time so the sender can wait before sending the
+ * next, which keeps the memory bounded.
+ */
+parentPort.on('message', ({ id, chunk, end }) => {
+    if (end) {
+        const job = take(id) || { hasher: new Hasher(), size: 0 }
+        try {
+            const hash = Buffer.from(job.hasher.finalizeXof(DIGEST_LENGTH)).toString('hex')
+            parentPort.postMessage({ id, hash, size: job.size })
+        } catch (error) {
+            parentPort.postMessage({ id, error: error.message })
+        } finally {
+            job.hasher.free()
+        }
+        return
+    }
+
+    let job = jobs.get(id)
     try {
-        const content = Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength)
-        parentPort.postMessage({ id, hash: hash(content), size: content.byteLength })
+        if (!job) {
+            job = { hasher: new Hasher(), size: 0 }
+            jobs.set(id, job)
+        }
+        job.hasher.update(chunk)
+        job.size += chunk.byteLength
+        parentPort.postMessage({ id, ack: true })
     } catch (error) {
+        take(id)
+        if (job) {
+            job.hasher.free()
+        }
         parentPort.postMessage({ id, error: error.message })
     }
 })

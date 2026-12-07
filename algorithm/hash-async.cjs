@@ -18,6 +18,14 @@ const { Worker } = require('node:worker_threads')
 const path = require('node:path')
 
 /**
+ * Bytes handed to the worker in one message.
+ *
+ * Each chunk is copied before it is transferred, so this also bounds the
+ * memory a hash needs on top of the stored file.
+ */
+const CHUNK_SIZE = 8 * 1024 * 1024
+
+/**
  * Idle worker thread, created on first use and reused afterwards.
  *
  * @type {Worker|null}
@@ -27,7 +35,9 @@ let worker = null
 /**
  * Jobs waiting for an answer, keyed by request id.
  *
- * @type {Map<number, {resolve: Function, reject: Function}>}
+ * Each job keeps the content it is hashing and how much has been sent.
+ *
+ * @type {Map<number, {resolve: Function, reject: Function, content: Buffer|Uint8Array, offset: number}>}
  */
 const pending = new Map()
 
@@ -45,17 +55,25 @@ const start = () => {
     worker = new Worker(path.join(__dirname, 'hash-worker.cjs'))
     worker.unref()
 
-    worker.on('message', ({ id, hash, size, error }) => {
+    worker.on('message', ({ id, ack, hash, size, error }) => {
         const job = pending.get(id)
         if (!job) {
             return
         }
-        pending.delete(id)
         if (error) {
+            pending.delete(id)
             job.reject(new Error(error))
-        } else {
-            job.resolve({ hash, size })
+            if (pending.size === 0) {
+                stop()
+            }
+            return
         }
+        if (ack) {
+            sendNext(id)
+            return
+        }
+        pending.delete(id)
+        job.resolve({ hash, size })
         if (pending.size === 0) {
             stop()
         }
@@ -88,10 +106,52 @@ const stop = () => {
 }
 
 /**
+ * Send the next chunk of a pending job, or ask the worker to finalize.
+ *
+ * Only one chunk is in flight per job: the worker acknowledges it before the
+ * next one is sent, which keeps the queue and the memory bounded. The bytes
+ * are copied into a fresh buffer because the transfer would otherwise detach
+ * the stored file.
+ *
+ * @param {number} id - Request id
+ */
+const sendNext = (id) => {
+    const job = pending.get(id)
+    if (!job) {
+        return
+    }
+    const target = worker
+    if (!target) {
+        pending.delete(id)
+        job.reject(new Error('hashing worker stopped before the job finished'))
+        return
+    }
+
+    try {
+        const { content } = job
+        if (job.offset >= content.byteLength) {
+            target.postMessage({ id, end: true })
+            return
+        }
+        const end = Math.min(job.offset + CHUNK_SIZE, content.byteLength)
+        const chunk = new Uint8Array(content.subarray(job.offset, end))
+        job.offset = end
+        target.postMessage({ id, chunk }, [chunk.buffer])
+    } catch (error) {
+        pending.delete(id)
+        job.reject(error)
+        if (pending.size === 0) {
+            stop()
+        }
+    }
+}
+
+/**
  * Compute the BLAKE3 digest and size of a buffer off the main thread.
  *
- * The bytes are copied before being sent, because the store keeps the
- * original buffer for downloads and it must not be transferred away.
+ * The content is streamed to the worker in {@link CHUNK_SIZE} pieces, so the
+ * worker only ever holds one chunk and the WASM hasher copies one chunk at a
+ * time instead of the whole file.
  *
  * @param {Buffer|Uint8Array} content - File content to hash
  * @returns {Promise<{hash: string, size: number}>} Digest and byte length
@@ -100,11 +160,12 @@ const hashAsync = (content) => {
     return new Promise((resolve, reject) => {
         const id = nextId
         nextId += 1
-        pending.set(id, { resolve, reject })
+        pending.set(id, { resolve, reject, content, offset: 0 })
 
-        const target = worker || start()
-        const bytes = new Uint8Array(content)
-        target.postMessage({ id, bytes }, [bytes.buffer])
+        if (worker === null) {
+            start()
+        }
+        sendNext(id)
     })
 }
 
