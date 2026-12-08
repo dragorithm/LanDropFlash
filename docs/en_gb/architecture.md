@@ -191,10 +191,11 @@ zooms with the buttons, the wheel or `+`/`-`, and pans by dragging. It can
 be enlarged up to 256x the fitted view, and once magnified the browser shows
 hard pixel blocks instead of smoothing them.
 
-A Text file whose uploader matches the name currently in the top bar gets an
-**Editor** button in the preview bar. It opens the full-window editor with the
-file name and content already filled in; submitting overwrites that file,
-because the upload endpoint uses the same uploader and name.
+A Text preview always has an editor button. For the uploader's own file it is
+labelled **Edit**, and submitting overwrites that file because the upload
+endpoint uses the same uploader and name. For someone else's file it is
+labelled **Fork**: the editor is still prefilled with the original name and
+content, but submitting uses the current uploader, creating a copy of the file.
 
 Audio, AudioImage and Multimedia rows carry an always-visible player with
 play/pause, an editable current-time field, total time and a seek bar. A
