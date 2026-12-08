@@ -148,13 +148,18 @@ Image、AudioImage 与 Multimedia 预览还提供 **Fullscreen** 按钮。它做
 不再留下页面底色的边框；顶部栏移出布局。光标移到顶部 72 像素内时，顶部栏以 75% 半透明背景重新出现。
 Escape 先退出全屏，再按一次才关闭预览。Text 与 TextImage 预览不显示该按钮。
 
+AudioImage 与 Multimedia 预览还支持键盘操作：Space 播放/暂停，Up / Down 调整 5% 音量，Left 立即后退 3 秒；
+Right 短按在松开时前进 3 秒，按住超过 350ms 则改为 3 倍速播放、不跳转，松开后恢复原速。
+媒体处于暂停状态时，两种快进都会自动开始播放。
+焦点在表单控件内时这些快捷键让位给控件。页面其他位置只有 Enter 会触发选中的按钮，Space 不触发。
+
 **`web/index.html`**<br>
 页面结构：常驻的顶部栏（上传者名称、主题切换、Upload、Download all 与 Delete all）和文件列表。
 
 **`web/script/`**<br>
 前端 ES modules。`main.js` 负责模块装配、列表事件委托、批量操作与轮询；`api.js` 封装
 `/api/*` 请求；`list.js` 渲染文件列表并探测图片；`player.js` 构建共享播放控件并管理内联播放器；`preview.js`
-是预览外壳（顶部栏、标签页、快捷键与焦点），`preview/` 存放文本、图片和媒体视图及其共享区域；
+是预览外壳（顶部栏、标签页、快捷键与焦点），`preview/` 存放文本、图片和媒体视图、共享区域以及媒体按键处理；
 `zoom.js` 负责图片缩放；`uploads.js` 处理选择文件、拖放与上传进度；`theme.js`
 负责昼夜主题，`helpers.js` 提供转义、格式化与状态行。
 
@@ -249,6 +254,7 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
     │   ├── player.js
     │   ├── preview
     │   │   ├── image.js
+    │   │   ├── keys.js
     │   │   ├── media.js
     │   │   ├── regions.js
     │   │   └── text.js

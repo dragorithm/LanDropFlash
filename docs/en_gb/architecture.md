@@ -190,6 +190,15 @@ semi-transparent background (75% opacity). Escape leaves fullscreen first and
 closes the dialog on the next press. Text and TextImage previews do not show
 the button.
 
+AudioImage and Multimedia previews also take keyboard shortcuts: Space toggles
+play/pause, Up and Down change the volume by 5%, and Left seeks back 3 seconds
+immediately. A short tap on Right seeks forward 3 seconds when it is released,
+while holding Right past 350 ms switches to 3x playback without seeking and
+releasing restores the old rate. Either forward action resumes playback when
+the media was paused. The shortcuts yield to a focused form control. Elsewhere
+in the page, Enter activates a focused button while Space is reserved and does
+not press it.
+
 **`web/index.html`**<br>
 Page structure: the always-visible top bar (uploader name, theme toggle, Upload,
 Download all and Delete all) and the file list.
@@ -199,7 +208,8 @@ Front-end ES modules. `main.js` wires the modules, delegates list clicks, runs
 the bulk actions and polls; `api.js` wraps the `/api/*` requests; `list.js`
 renders the file list and probes images; `player.js` builds the shared transport
 controls and owns the inline players; `preview.js` is the dialog shell (bar, tabs, shortcuts and focus) and
-`preview/` holds the text, image and media views plus their shared regions;
+`preview/` holds the text, image and media views, their shared regions and
+the media key handler;
 `zoom.js` implements image zoom; `uploads.js` handles the picker, drag and drop
 and upload progress; `theme.js` owns the day/night theme and `helpers.js` holds
 escaping, formatting and the status line.
@@ -297,6 +307,7 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
     │   ├── player.js
     │   ├── preview
     │   │   ├── image.js
+    │   │   ├── keys.js
     │   │   ├── media.js
     │   │   ├── regions.js
     │   │   └── text.js
