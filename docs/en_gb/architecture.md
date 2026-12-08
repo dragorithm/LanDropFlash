@@ -137,6 +137,11 @@ again every 1000 ms, and redraws from each response. Only one request runs at a
 time, so a slow response cannot draw an older list over a newer one; a failed
 poll keeps the current rows and the next attempt retries.
 
+Above the list, a sort row offers Type, Size, Uploader, Date and Name. Only one
+key can be active; clicking the active button again returns to the server's
+grouped order. Sorting happens in the browser, survives polling redraws, uses
+ascending order and keeps the original position as the tie-breaker.
+
 The Upload button opens a picker that accepts one or more files. Every selected
 file is sent as its own request and gets its own progress row, so one failure
 does not stop the rest; files dropped on the page take the same path.
@@ -201,7 +206,7 @@ not press it.
 
 **`web/index.html`**<br>
 Page structure: the always-visible top bar (uploader name, theme toggle, Upload,
-Download all and Delete all) and the file list.
+Download all and Delete all), the sort row and the file list.
 
 **`web/script/`**<br>
 Front-end ES modules. `main.js` wires the modules, delegates list clicks, runs
