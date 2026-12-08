@@ -55,19 +55,13 @@ export const openTextPreview = async (uploader, name) => {
  * Draw text one numbered row per line.
  *
  * Text is set with `textContent`, so markup inside the file is shown
- * literally instead of being rendered. A trailing newline does not add an
- * extra numbered line.
+ * literally instead of being rendered. A trailing newline leaves an empty
+ * final line, which gets its own number like any other editor would show.
  *
  * @param {string} text - File contents
  */
 const renderPreview = (text) => {
     const lines = text.split('\n')
-    if (lines.length > 1 && lines[lines.length - 1] === '') {
-        lines.pop()
-    }
-    if (lines.length === 1 && lines[0] === '') {
-        lines[0] = ''
-    }
 
     previewBody.style.setProperty('--line-width', `${String(lines.length).length}ch`)
     const fragment = document.createDocumentFragment()
