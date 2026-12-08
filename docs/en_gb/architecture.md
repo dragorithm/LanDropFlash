@@ -139,8 +139,15 @@ poll keeps the current rows and the next attempt retries.
 
 Above the list, a sort row offers Type, Size, Uploader, Date and Name. Only one
 key can be active; clicking the active button again returns to the server's
-grouped order. Sorting happens in the browser, survives polling redraws, uses
-ascending order and keeps the original position as the tie-breaker.
+grouped order. A direction button toggles ascending and descending; it is
+hidden until a key is active because a direction has no meaning without a
+comparison, and a permanently disabled button would only add noise.
+
+The design is deliberately client-side and single-key: the server keeps its
+grouped response, the browser only changes presentation order, and one active
+key keeps the state unambiguous. Clicking it again is the only route back to
+the original order. Sorting survives polling redraws and keeps the original
+position as the tie-breaker.
 
 The Upload button opens a picker that accepts one or more files. Every selected
 file is sent as its own request and gets its own progress row, so one failure
@@ -200,9 +207,10 @@ play/pause, Up and Down change the volume by 5%, and Left seeks back 3 seconds
 immediately. A short tap on Right seeks forward 3 seconds when it is released,
 while holding Right past 350 ms switches to 3x playback without seeking and
 releasing restores the old rate. Either forward action resumes playback when
-the media was paused. The shortcuts yield to a focused form control. Elsewhere
-in the page, Enter activates a focused button while Space is reserved and does
-not press it.
+the media was paused. The shortcuts yield to a focused form control. Outside
+these previews Space keeps its native button activation; inside them it toggles
+playback instead of pressing the focused button, so the override is scoped to
+the place where the shortcut would actually conflict.
 
 **`web/index.html`**<br>
 Page structure: the always-visible top bar (uploader name, theme toggle, Upload,
