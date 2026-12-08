@@ -3,5 +3,4 @@ pnpm-lock.yaml
 COPYING
 LICENSE-HEADER
 .env
-docs/
-*.md
+docs/arch.svg
