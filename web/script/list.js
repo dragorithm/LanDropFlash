@@ -27,12 +27,20 @@ const list = document.getElementById('files')
 const downloadAllButton = document.getElementById('download-all')
 const deleteAllButton = document.getElementById('delete-all')
 const sortButtons = document.querySelectorAll('#sort .sort')
+const sortDirectionButton = document.getElementById('sort-direction')
 
 /*
  * Sort state. null keeps the server's grouped order; clicking the active
- * button clears the key instead of reversing it.
+ * button clears the key instead of reversing it. Direction only applies
+ * while a key is active.
+ *
+ * The row is deliberately client-side: the server keeps returning its
+ * grouped response, and sorting only changes the presentation order. One
+ * active key at a time keeps the state unambiguous, and the second click is
+ * the only route back to the original order.
  */
 let sortKey = null
+let sortAscending = true
 let latestFiles = {}
 
 const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' })
@@ -181,9 +189,10 @@ const orderedFiles = (grouped) => {
     if (!sortKey) {
         return rows
     }
+    const direction = sortAscending ? 1 : -1
     return rows
         .map((row, index) => ({ ...row, index }))
-        .sort((a, b) => comparators[sortKey](a, b) || a.index - b.index)
+        .sort((a, b) => comparators[sortKey](a, b) * direction || a.index - b.index)
         .map(({ uploader, file }) => ({ uploader, file }))
 }
 
@@ -262,10 +271,32 @@ export const initList = () => {
             for (const other of sortButtons) {
                 other.setAttribute('aria-pressed', String(other === button && sortKey !== null))
             }
+            updateSortDirection()
             renderFiles(latestFiles)
         })
     }
+    sortDirectionButton.addEventListener('click', () => {
+        sortAscending = !sortAscending
+        updateSortDirection()
+        if (sortKey) {
+            renderFiles(latestFiles)
+        }
+    })
+    updateSortDirection()
     window.addEventListener('resize', fitHashes)
+}
+
+/**
+ * Reflect the current direction on its button.
+ *
+ * The button is hidden while no key is active: a direction has no meaning
+ * without a comparison, and a permanently disabled control would only add
+ * noise to the row.
+ */
+const updateSortDirection = () => {
+    sortDirectionButton.hidden = sortKey === null
+    sortDirectionButton.textContent = sortAscending ? 'Asc' : 'Desc'
+    sortDirectionButton.setAttribute('aria-label', `Sort direction: ${sortAscending ? 'ascending' : 'descending'}`)
 }
 
 export { renderFiles, refreshFiles, syncActions }
