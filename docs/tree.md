@@ -32,12 +32,15 @@ Hidden dotfiles, `node_modules/` and `pnpm-lock.yaml` are omitted.
 │   ├── arch.svg
 │   ├── en_gb
 │   │   ├── architecture.md
+│   │   ├── feature.md
 │   │   └── interface.md
 │   ├── tree.md
 │   └── zh_cn
 │       ├── architecture.md
 │       ├── CONTRIBUTING.md
-│       └── interface.md
+│       ├── feature.md
+│       ├── interface.md
+│       └── README.md
 ├── index.cjs
 ├── LICENSE-HEADER
 ├── logger.cjs
@@ -50,6 +53,7 @@ Hidden dotfiles, `node_modules/` and `pnpm-lock.yaml` are omitted.
 │   └── upload.cjs
 ├── package.json
 ├── pnpm-workspace.yaml
+├── README.md
 ├── script
 │   └── tree.cjs
 ├── structure

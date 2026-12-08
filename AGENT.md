@@ -23,6 +23,7 @@ download, and share files through a simple web interface.
 
 | Path          | Purpose                                                |
 | ------------- | ------------------------------------------------------ |
+| `README.md`   | Project overview and setup (with Chinese translation)  |
 | `index.cjs`   | Entry point: starts the server                         |
 | `app.cjs`     | Express application setup                              |
 | `config.cjs`  | Validated environment settings                         |
