@@ -82,6 +82,7 @@ limitations under the License.
  */
 #preview-body[hidden],
 #preview-stage[hidden],
+#preview-video[hidden],
 #preview-player[hidden],
 #zoom-controls[hidden],
 #preview-tabs[hidden] {
@@ -157,10 +158,28 @@ limitations under the License.
     min-width: 0;
 }
 
-#preview-player .audio-player {
+#preview-player .media-player {
     flex: 1;
     min-width: 0;
     margin-top: 0;
+}
+
+/*
+ * Multimedia previews put a video in the stage and the shared transport
+ * controls in the bar. The video has no native controls, so the bar's seek
+ * bar is the only progress display. The grab cursor and disabled touch
+ * gestures belong to the image view only.
+ */
+#preview-video,
+#preview-stage .preview-video {
+    max-width: 100%;
+    max-height: 100%;
+    background: #000;
+}
+
+#preview-stage.video {
+    cursor: default;
+    touch-action: auto;
 }
 
 /*

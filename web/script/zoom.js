@@ -133,6 +133,9 @@ export const initZoom = () => {
     previewStage.addEventListener(
         'wheel',
         (event) => {
+            if (previewImage.hidden) {
+                return
+            }
             event.preventDefault()
             const rect = previewStage.getBoundingClientRect()
             const pointX = event.clientX - rect.left - rect.width / 2
@@ -144,7 +147,7 @@ export const initZoom = () => {
     )
 
     previewStage.addEventListener('pointerdown', (event) => {
-        if (zoomScale <= ZOOM_MIN || event.button !== 0) {
+        if (previewImage.hidden || zoomScale <= ZOOM_MIN || event.button !== 0) {
             return
         }
         panOrigin = { x: event.clientX - zoomX, y: event.clientY - zoomY }
@@ -165,6 +168,9 @@ export const initZoom = () => {
     previewStage.addEventListener('pointercancel', endPan)
 
     previewStage.addEventListener('dblclick', () => {
+        if (previewImage.hidden) {
+            return
+        }
         if (zoomScale > ZOOM_MIN) {
             resetZoom()
         } else {

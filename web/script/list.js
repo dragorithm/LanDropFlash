@@ -15,7 +15,7 @@
  */
 
 import { fetchFiles, downloadUrl } from './api.js'
-import { audioKey, audioSlot, attachAudioPlayers } from './audio.js'
+import { mediaKey, mediaSlot, attachMediaPlayers } from './player.js'
 import { escapeHtml, formatDate, formatSize, setStatus, shortHash } from './helpers.js'
 
 /*
@@ -63,6 +63,9 @@ const typeCell = (file, uploader) => {
     }
     if (file.type === 'AudioImage') {
         return `<button type="button" class="type preview" data-type="AudioImage" data-uploader="${escapeHtml(uploader)}" data-name="${escapeHtml(file.name)}" data-date="${file.date}">AudioImage</button>`
+    }
+    if (file.type === 'Multimedia') {
+        return `<button type="button" class="type preview" data-type="Multimedia" data-uploader="${escapeHtml(uploader)}" data-name="${escapeHtml(file.name)}" data-date="${file.date}">Multimedia</button>`
     }
     return `<span class="type">${escapeHtml(file.type || '\u2014')}</span>`
 }
@@ -162,19 +165,19 @@ const renderFiles = (grouped) => {
                         <a class="name" href="${escapeHtml(downloadUrl(uploader, file.name))}">${escapeHtml(file.name)}</a>
                         <button type="button" class="delete" data-uploader="${escapeHtml(uploader)}" data-name="${escapeHtml(file.name)}">Delete</button>
                     </div>
-                    ${audioSlot(file, uploader)}
+                    ${mediaSlot(file, uploader)}
                     <p class="hash"${file.hash === undefined ? '' : ` data-full="${escapeHtml(file.hash)}" data-short="${escapeHtml(shortHash(file.hash))}" title="${escapeHtml(file.hash)}"`}>${escapeHtml(shortHash(file.hash))}</p>
                 </li>`)
         }
     }
     const existingPlayers = new Map()
-    for (const player of list.querySelectorAll('.audio-player')) {
-        const key = audioKey(player.dataset.uploader, player.dataset.name, player.dataset.date)
+    for (const player of list.querySelectorAll('.media-player')) {
+        const key = mediaKey(player.dataset.uploader, player.dataset.name, player.dataset.date)
         existingPlayers.set(key, player)
     }
 
     list.innerHTML = rows.join('')
-    attachAudioPlayers(list, existingPlayers)
+    attachMediaPlayers(list, existingPlayers)
     fitHashes()
     probeImages()
     syncActions()

@@ -18,17 +18,17 @@ import { downloadUrl } from './api.js'
 import { escapeHtml, formatClock, parseClock } from './helpers.js'
 
 /*
- * Audio player used inline for Audio and AudioImage rows and inside the
- * preview dialog. Inline players are reused between list redraws, so playback
- * continues while the list is refreshed.
+ * Transport controls shared by the inline audio and video players, the
+ * AudioImage preview and the Multimedia preview. Inline players are reused
+ * between list redraws, so playback continues while the list is refreshed.
  */
 
 /*
- * Audio elements can be shared by an inline player and the preview player.
+ * Media elements can be shared by an inline player and the preview player.
  * This keeps the listeners owned by each control surface so the preview can
  * hand the element back without leaving callbacks on detached controls.
  */
-const audioListeners = new WeakMap()
+const playerListeners = new WeakMap()
 
 /**
  * Stable key for a stored file's player across redraws.
@@ -38,34 +38,36 @@ const audioListeners = new WeakMap()
  * @param {string} date - Upload date from the file summary
  * @returns {string}
  */
-const audioKey = (uploader, name, date) => `${uploader}\u0000${name}\u0000${date}`
+const mediaKey = (uploader, name, date) => `${uploader}\u0000${name}\u0000${date}`
 
 /**
- * Render the placeholder that attachAudioPlayers turns into a player.
+ * Render the placeholder that attachMediaPlayers turns into a player.
  *
  * @param {object} file - File summary
  * @param {string} uploader - Uploader name
  * @returns {string} Slot HTML, or an empty string for other kinds
  */
-const audioSlot = (file, uploader) => {
-    if (file.type !== 'Audio' && file.type !== 'AudioImage') {
+const mediaSlot = (file, uploader) => {
+    if (file.type !== 'Audio' && file.type !== 'AudioImage' && file.type !== 'Multimedia') {
         return ''
     }
-    return `<div class="audio-slot" data-uploader="${escapeHtml(uploader)}" data-name="${escapeHtml(file.name)}" data-date="${file.date}"></div>`
+    const kind = file.type === 'Multimedia' ? ' data-kind="video"' : ''
+    return `<div class="media-slot" data-uploader="${escapeHtml(uploader)}" data-name="${escapeHtml(file.name)}" data-date="${file.date}"${kind}></div>`
 }
 
 /**
- * Create a player for one audio file.
+ * Create transport controls for one media element.
  *
  * @param {string} uploader - Uploader name
  * @param {string} name - File name
  * @param {string} date - Upload date
- * @param {HTMLAudioElement} [audio] - Existing audio element to share
+ * @param {HTMLMediaElement} media - Audio or video element to control
+ * @param {boolean} ownsMedia - Whether the player element should contain the media
  * @returns {HTMLDivElement} Player element
  */
-const createAudioPlayer = (uploader, name, date, audio = document.createElement('audio')) => {
+const createMediaPlayer = (uploader, name, date, media, ownsMedia) => {
     const player = document.createElement('div')
-    player.className = 'audio-player'
+    player.className = 'media-player'
     player.dataset.uploader = uploader
     player.dataset.name = name
     player.dataset.date = date
@@ -77,7 +79,7 @@ const createAudioPlayer = (uploader, name, date, audio = document.createElement(
 
     const current = document.createElement('input')
     current.type = 'text'
-    current.className = 'audio-current'
+    current.className = 'media-current'
     current.value = '0:00'
     current.spellcheck = false
     current.autocomplete = 'off'
@@ -93,24 +95,24 @@ const createAudioPlayer = (uploader, name, date, audio = document.createElement(
     seek.setAttribute('aria-label', `Seek ${name}`)
 
     const durationLabel = document.createElement('span')
-    durationLabel.className = 'audio-duration'
+    durationLabel.className = 'media-duration'
     durationLabel.textContent = '0:00'
 
-    if (!audio.getAttribute('src')) {
-        audio.preload = 'metadata'
-        audio.src = downloadUrl(uploader, name)
+    if (!media.getAttribute('src')) {
+        media.preload = 'metadata'
+        media.src = downloadUrl(uploader, name)
     }
 
     let duration = 0
 
     const paintTime = () => {
-        const percent = duration > 0 ? (audio.currentTime / duration) * 100 : 0
+        const percent = duration > 0 ? (media.currentTime / duration) * 100 : 0
         seek.style.setProperty('--seek', `${percent}%`)
         if (duration > 0) {
             seek.value = String(Math.round(percent * 10))
         }
         if (document.activeElement !== current) {
-            current.value = formatClock(audio.currentTime)
+            current.value = formatClock(media.currentTime)
         }
         durationLabel.textContent = formatClock(duration)
     }
@@ -118,23 +120,23 @@ const createAudioPlayer = (uploader, name, date, audio = document.createElement(
     const listeners = new AbortController()
     const { signal } = listeners
 
-    audio.addEventListener(
+    media.addEventListener(
         'loadedmetadata',
         () => {
-            duration = Number.isFinite(audio.duration) ? audio.duration : 0
+            duration = Number.isFinite(media.duration) ? media.duration : 0
             seek.disabled = duration <= 0
             paintTime()
         },
         { signal },
     )
-    audio.addEventListener(
+    media.addEventListener(
         'timeupdate',
         () => {
             paintTime()
         },
         { signal },
     )
-    audio.addEventListener(
+    media.addEventListener(
         'play',
         () => {
             toggle.textContent = 'Pause'
@@ -142,7 +144,7 @@ const createAudioPlayer = (uploader, name, date, audio = document.createElement(
         },
         { signal },
     )
-    audio.addEventListener(
+    media.addEventListener(
         'pause',
         () => {
             toggle.textContent = 'Play'
@@ -150,7 +152,7 @@ const createAudioPlayer = (uploader, name, date, audio = document.createElement(
         },
         { signal },
     )
-    audio.addEventListener(
+    media.addEventListener(
         'ended',
         () => {
             toggle.textContent = 'Play'
@@ -159,7 +161,7 @@ const createAudioPlayer = (uploader, name, date, audio = document.createElement(
         },
         { signal },
     )
-    audio.addEventListener(
+    media.addEventListener(
         'error',
         () => {
             toggle.disabled = true
@@ -171,20 +173,20 @@ const createAudioPlayer = (uploader, name, date, audio = document.createElement(
     )
 
     toggle.addEventListener('click', () => {
-        if (audio.paused) {
-            if (audio.ended) {
-                audio.currentTime = 0
+        if (media.paused) {
+            if (media.ended) {
+                media.currentTime = 0
             }
-            audio.play().catch(() => {
+            media.play().catch(() => {
                 durationLabel.textContent = 'Cannot play'
             })
         } else {
-            audio.pause()
+            media.pause()
         }
     })
     seek.addEventListener('input', () => {
         if (duration > 0) {
-            audio.currentTime = (Number(seek.value) / 1000) * duration
+            media.currentTime = (Number(seek.value) / 1000) * duration
             paintTime()
         }
     })
@@ -195,10 +197,10 @@ const createAudioPlayer = (uploader, name, date, audio = document.createElement(
     const commitCurrent = () => {
         const seconds = parseClock(current.value)
         if (seconds === null || duration <= 0) {
-            current.value = formatClock(audio.currentTime)
+            current.value = formatClock(media.currentTime)
             return
         }
-        audio.currentTime = Math.min(seconds, duration)
+        media.currentTime = Math.min(seconds, duration)
         paintTime()
     }
 
@@ -206,7 +208,7 @@ const createAudioPlayer = (uploader, name, date, audio = document.createElement(
     current.addEventListener('change', commitCurrent)
     current.addEventListener('blur', () => {
         if (!current.disabled) {
-            current.value = formatClock(audio.currentTime)
+            current.value = formatClock(media.currentTime)
         }
     })
     current.addEventListener('keydown', (event) => {
@@ -215,41 +217,91 @@ const createAudioPlayer = (uploader, name, date, audio = document.createElement(
             commitCurrent()
             current.blur()
         } else if (event.key === 'Escape') {
-            current.value = formatClock(audio.currentTime)
+            current.value = formatClock(media.currentTime)
             current.blur()
         }
     })
 
-    audioListeners.set(player, listeners)
+    playerListeners.set(player, listeners)
 
-    if (audio.readyState >= 1) {
-        duration = Number.isFinite(audio.duration) ? audio.duration : 0
+    if (media.readyState >= 1) {
+        duration = Number.isFinite(media.duration) ? media.duration : 0
         seek.disabled = duration <= 0
-        toggle.textContent = audio.paused ? 'Play' : 'Pause'
-        toggle.setAttribute('aria-label', `${audio.paused ? 'Play' : 'Pause'} ${name}`)
+        toggle.textContent = media.paused ? 'Play' : 'Pause'
+        toggle.setAttribute('aria-label', `${media.paused ? 'Play' : 'Pause'} ${name}`)
         paintTime()
     }
 
-    player.append(toggle, current, seek, durationLabel, audio)
+    const controls = document.createElement('div')
+    controls.className = 'media-controls'
+    controls.append(toggle, current, seek, durationLabel)
+
+    player.append(controls)
+    if (ownsMedia) {
+        player.append(media)
+    }
     return player
 }
 
 /**
- * Remove the listeners a player added to its audio element.
+ * Create the inline player for an audio or AudioImage row.
  *
- * A preview player shares the inline player's audio element; releasing the
- * preview's listeners lets the inline controls keep the element without the
- * detached preview controls listening in.
+ * @param {string} uploader - Uploader name
+ * @param {string} name - File name
+ * @param {string} date - Upload date
+ * @param {HTMLAudioElement} [audio] - Existing audio element to share
+ * @returns {HTMLDivElement} Player element
+ */
+const createAudioPlayer = (uploader, name, date, audio = document.createElement('audio')) =>
+    createMediaPlayer(uploader, name, date, audio, true)
+
+/**
+ * Create the home-page player for a Multimedia row.
+ *
+ * The video element is kept hidden by CSS. It still plays the file in place
+ * and is the element the preview borrows when it opens.
+ *
+ * @param {string} uploader - Uploader name
+ * @param {string} name - File name
+ * @param {string} date - Upload date
+ * @returns {HTMLDivElement} Player element
+ */
+const createInlineVideoPlayer = (uploader, name, date) => {
+    const video = document.createElement('video')
+    video.setAttribute('playsinline', '')
+    return createMediaPlayer(uploader, name, date, video, true)
+}
+
+/**
+ * Create the preview bar controls for a video element.
+ *
+ * The video itself stays in the stage; only the transport controls are
+ * appended to the returned player.
+ *
+ * @param {string} uploader - Uploader name
+ * @param {string} name - File name
+ * @param {string} date - Upload date
+ * @param {HTMLVideoElement} video - Video element to control
+ * @returns {HTMLDivElement} Player element
+ */
+const createVideoPlayer = (uploader, name, date, video) => createMediaPlayer(uploader, name, date, video, false)
+
+/**
+ * Remove the listeners a player added to its media element.
+ *
+ * A preview player may share another player's media element; releasing the
+ * detached controls' listeners lets the remaining controls keep the element
+ * without ghost callbacks.
  *
  * @param {HTMLDivElement} player - Player whose listeners should be removed
  */
-const releaseAudioPlayer = (player) => {
-    const listeners = audioListeners.get(player)
+const releaseMediaPlayer = (player) => {
+    const listeners = playerListeners.get(player)
     if (!listeners) {
         return
     }
     listeners.abort()
-    audioListeners.delete(player)
+    playerListeners.delete(player)
 }
 
 /**
@@ -257,15 +309,15 @@ const releaseAudioPlayer = (player) => {
  *
  * @param {HTMLDivElement} player - Removed player
  */
-const disposeAudioPlayer = (player) => {
-    releaseAudioPlayer(player)
-    const audio = player.querySelector('audio')
-    if (!audio) {
+const disposeMediaPlayer = (player) => {
+    releaseMediaPlayer(player)
+    const media = player.querySelector('audio, video')
+    if (!media) {
         return
     }
-    audio.pause()
-    audio.removeAttribute('src')
-    audio.load()
+    media.pause()
+    media.removeAttribute('src')
+    media.load()
 }
 
 /**
@@ -274,13 +326,15 @@ const disposeAudioPlayer = (player) => {
  * @param {HTMLElement} list - File list that owns the slots
  * @param {Map<string, HTMLDivElement>} existing - Players from the previous draw
  */
-const attachAudioPlayers = (list, existing) => {
+const attachMediaPlayers = (list, existing) => {
     const used = new Set()
-    for (const slot of list.querySelectorAll('.audio-slot')) {
-        const key = audioKey(slot.dataset.uploader, slot.dataset.name, slot.dataset.date)
+    for (const slot of list.querySelectorAll('.media-slot')) {
+        const key = mediaKey(slot.dataset.uploader, slot.dataset.name, slot.dataset.date)
         let player = existing.get(key)
         if (player) {
             used.add(key)
+        } else if (slot.dataset.kind === 'video') {
+            player = createInlineVideoPlayer(slot.dataset.uploader, slot.dataset.name, slot.dataset.date)
         } else {
             player = createAudioPlayer(slot.dataset.uploader, slot.dataset.name, slot.dataset.date)
         }
@@ -288,9 +342,9 @@ const attachAudioPlayers = (list, existing) => {
     }
     for (const [key, player] of existing) {
         if (!used.has(key)) {
-            disposeAudioPlayer(player)
+            disposeMediaPlayer(player)
         }
     }
 }
 
-export { audioSlot, audioKey, attachAudioPlayers, createAudioPlayer, disposeAudioPlayer, releaseAudioPlayer }
+export { mediaSlot, mediaKey, attachMediaPlayers, createAudioPlayer, createVideoPlayer, disposeMediaPlayer, releaseMediaPlayer }

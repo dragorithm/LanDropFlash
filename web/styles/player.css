@@ -15,27 +15,34 @@ limitations under the License.
 */
 
 /*
- * Inline audio player shown under audio, audio-image and video rows. These
- * rules build on the form controls in common.css.
+ * Transport controls for the inline audio and video players and the preview
+ * bar. These rules build on the form controls in common.css.
  */
 
 /*
- * Inline audio player between the row and its digest: play/pause, elapsed and
- * total time, then a seek bar. The native <audio> element only supplies
- * playback; the controls around it are the visible ones.
+ * Player inside a file row or the preview bar. The media element itself is
+ * hidden here; only the transport controls are visible.
  */
-.audio-player {
+.media-player {
     display: flex;
-    align-items: center;
-    gap: 0.75rem;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.5rem;
     margin-top: 0.5rem;
 }
 
-.audio-player button {
+.media-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+}
+
+.media-player button {
     min-width: 4.5rem;
 }
 
-.audio-player input[type='text'] {
+.media-player input[type='text'] {
     flex: 0 0 auto;
     width: 8ch;
     min-width: 8ch;
@@ -45,13 +52,13 @@ limitations under the License.
     font-variant-numeric: tabular-nums;
 }
 
-.audio-duration {
+.media-duration {
     min-width: 5ch;
     font-size: 0.9rem;
     font-variant-numeric: tabular-nums;
 }
 
-.audio-player input[type='range'] {
+.media-player input[type='range'] {
     --seek: 0%;
     --track: color-mix(in srgb, var(--ink) 25%, var(--paper));
     flex: 1;
@@ -66,7 +73,7 @@ limitations under the License.
     cursor: pointer;
 }
 
-.audio-player input[type='range']::-webkit-slider-runnable-track {
+.media-player input[type='range']::-webkit-slider-runnable-track {
     height: 0.25rem;
     background: linear-gradient(to right, var(--ink) 0 var(--seek), var(--track) var(--seek) 100%);
 }
@@ -75,7 +82,7 @@ limitations under the License.
  * The native range thumb is round. Use a square block to match the rest of
  * the monochrome controls; WebKit and Firefox need separate pseudo-elements.
  */
-.audio-player input[type='range']::-webkit-slider-thumb {
+.media-player input[type='range']::-webkit-slider-thumb {
     -webkit-appearance: none;
     width: 0.75rem;
     height: 0.75rem;
@@ -86,12 +93,12 @@ limitations under the License.
     cursor: pointer;
 }
 
-.audio-player input[type='range']::-moz-range-track {
+.media-player input[type='range']::-moz-range-track {
     height: 0.25rem;
     background: linear-gradient(to right, var(--ink) 0 var(--seek), var(--track) var(--seek) 100%);
 }
 
-.audio-player input[type='range']::-moz-range-thumb {
+.media-player input[type='range']::-moz-range-thumb {
     width: 0.75rem;
     height: 0.75rem;
     border: 0;
@@ -100,10 +107,11 @@ limitations under the License.
     cursor: pointer;
 }
 
-.audio-player audio {
+.media-player audio,
+.media-player video {
     display: none;
 }
 
-.audio-slot {
+.media-slot {
     display: none;
 }
