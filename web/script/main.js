@@ -83,8 +83,8 @@ const onDeleteAll = async () => {
 list.addEventListener('click', async (event) => {
     const previewButton = event.target.closest('button.preview')
     if (previewButton) {
-        const { uploader, name, type } = previewButton.dataset
-        await openPreview(uploader, name, type)
+        const { uploader, name, type, date } = previewButton.dataset
+        await openPreview(uploader, name, type, date)
         return
     }
 

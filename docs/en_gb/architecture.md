@@ -93,6 +93,7 @@ error messages into an `errors` array and returns a boolean.
 | `POST /api/upload`            | `controller/upload.cjs`     | `logic/upload.cjs`     | `add`       |
 | `GET /api/files`              | `controller/files.cjs`      | `logic/files.cjs`      | `listFiles` |
 | `GET /api/download/:u/:name`  | `controller/download.cjs`   | `logic/download.cjs`   | `get`       |
+| `GET /api/cover/:u/:name`     | `controller/cover.cjs`      | `logic/cover.cjs`      | `get`       |
 | `DELETE /api/delete/:u/:name` | `controller/delete.cjs`     | `logic/delete.cjs`     | `remove`    |
 | `DELETE /api/delete/all`      | `controller/delete-all.cjs` | `logic/delete-all.cjs` | `removeAll` |
 | Unmatched paths               | `controller/not-found.cjs`  | none                   | none        |
@@ -128,7 +129,7 @@ the list.
 ## Front end
 
 `web/` is a static page served by `app.cjs` through `express.static` at the site
-root, so `/` returns `index.html`. It talks to the server only through the five
+root, so `/` returns `index.html`. It talks to the server only through the six
 `/api/*` endpoints and needs no build step or third-party dependency.
 
 The file list is polled: the page fetches `GET /api/files` immediately and then
@@ -162,7 +163,11 @@ hard pixel blocks instead of smoothing them.
 Audio and AudioImage rows carry an always-visible player with play/pause, an
 editable current-time field, total time and a seek bar. The player is reused
 across list redraws, and the
-download route serves byte ranges so the bar can seek.
+download route serves byte ranges so the bar can seek. Clicking an
+**AudioImage** label opens a single preview: the cover fills the stage and the
+audio player, including its seek bar, sits in the bar. There is no Image/Audio
+view switch. The preview borrows the row's audio element, so playback position
+and pause state carry over when it opens and after it closes.
 
 **`web/index.html`**<br>
 Page structure: the always-visible top bar (uploader name, theme toggle, Upload,
@@ -171,10 +176,10 @@ Download all and Delete all) and the file list.
 **`web/script/`**<br>
 Front-end ES modules. `main.js` wires the modules, delegates list clicks, runs
 the bulk actions and polls; `api.js` wraps the `/api/*` requests; `list.js`
-renders the file list and probes images; `audio.js` owns the inline players;
-`preview.js` and `zoom.js` implement the preview and zoom; `uploads.js` handles
-the picker, drag and drop and upload progress; `theme.js` owns the day/night
-theme and `helpers.js` holds escaping, formatting and the status line.
+renders the file list and probes images; `audio.js` owns the inline and preview
+players; `preview.js` and `zoom.js` implement the preview and zoom; `uploads.js`
+handles the picker, drag and drop and upload progress; `theme.js` owns the
+day/night theme and `helpers.js` holds escaping, formatting and the status line.
 
 **`web/styles/`**<br>
 Stylesheets split by responsibility, loaded in this order: `common.css` (theme
@@ -191,12 +196,14 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 .
 ├── algorithm
 │   ├── blake3.cjs
+│   ├── cover.cjs
 │   ├── ffprobe.cjs
 │   ├── hash-async.cjs
 │   └── hash-worker.cjs
 ├── app.cjs
 ├── CONTRIBUTING.md
 ├── controller
+│   ├── cover.cjs
 │   ├── delete-all.cjs
 │   ├── delete.cjs
 │   ├── download.cjs
@@ -220,6 +227,7 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 ├── LICENSE-HEADER
 ├── logger.cjs
 ├── logic
+│   ├── cover.cjs
 │   ├── delete-all.cjs
 │   ├── delete.cjs
 │   ├── download.cjs
@@ -235,6 +243,7 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 │   │   ├── blake3.test.cjs
 │   │   └── ffprobe.test.cjs
 │   ├── controller
+│   │   ├── cover.test.cjs
 │   │   ├── delete-all.test.cjs
 │   │   ├── delete.test.cjs
 │   │   ├── download.test.cjs
@@ -296,6 +305,10 @@ through Express's own dependency with `createRequire`, so it needs no entry in
 `ffprobe` is an external runtime tool, not an npm dependency. It must be on
 `PATH`, or `FFPROBE_PATH` must point at it; without it media detection falls
 back to `File`.
+
+`ffmpeg` is another external runtime tool, used only to extract cover art for
+AudioImage previews. It must be on `PATH`, or `FFMPEG_PATH` must point at it;
+without it the cover endpoint returns 404 while audio playback still works.
 
 The table lists the direct dependencies from `package.json`. `FOSS` says whether
 the package's whole dependency tree uses only free/open-source licences, that is,

@@ -132,6 +132,7 @@ describe('dao/memory-store', () => {
             expect(record.fileName).toBe('dl.txt')
             expect(record.uploader).toBe('get-basic')
             expect(record.content).toEqual(content)
+            expect(record.type).toBe('File')
         })
 
         it('returns null when the record does not exist', () => {

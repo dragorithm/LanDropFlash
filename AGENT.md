@@ -25,7 +25,7 @@ download, and share files through a simple web interface.
 | `index.cjs`   | Entry point — starts the server             |
 | `app.cjs`     | Express application setup                    |
 | `logger.cjs`  | Logging utility                              |
-| `algorithm/`  | Stateless algorithm helpers (BLAKE3 hashing) |
+| `algorithm/`  | Stateless helpers (hashing, probing, cover extraction) |
 | `structure/`  | Shared file record and type constants        |
 | `dao/`        | Data access layer                            |
 | `controller/` | Route handlers                               |

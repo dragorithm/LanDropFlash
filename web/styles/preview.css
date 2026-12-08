@@ -53,9 +53,13 @@ limitations under the License.
 }
 
 .preview-bar p {
-    flex: 1;
+    flex: 0 1 auto;
+    max-width: min(20rem, 40vw);
+    min-width: 0;
     margin: 0;
-    overflow-wrap: anywhere;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 /*
@@ -78,6 +82,7 @@ limitations under the License.
  */
 #preview-body[hidden],
 #preview-stage[hidden],
+#preview-player[hidden],
 #zoom-controls[hidden],
 #preview-tabs[hidden] {
     display: none;
@@ -89,6 +94,7 @@ limitations under the License.
  */
 #preview-tabs {
     display: flex;
+    flex: 0 0 auto;
     gap: 0.25rem;
 }
 
@@ -103,6 +109,7 @@ limitations under the License.
  */
 #zoom-controls {
     display: flex;
+    flex: 0 0 auto;
     align-items: center;
     gap: 0.5rem;
 }
@@ -111,6 +118,10 @@ limitations under the License.
     min-width: 4ch;
     text-align: center;
     font-variant-numeric: tabular-nums;
+}
+
+#preview-close {
+    flex: 0 0 auto;
 }
 
 /*
@@ -133,6 +144,23 @@ limitations under the License.
 
 #preview-stage.dragging {
     cursor: grabbing;
+}
+
+/*
+ * AudioImage previews keep the cover in the stage and put the player in the
+ * bar between the file name and the zoom controls, so no view has to be
+ * switched.
+ */
+#preview-player {
+    display: flex;
+    flex: 1 1 20rem;
+    min-width: 0;
+}
+
+#preview-player .audio-player {
+    flex: 1;
+    min-width: 0;
+    margin-top: 0;
 }
 
 /*

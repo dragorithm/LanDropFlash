@@ -59,13 +59,16 @@ const syncActions = () => {
  */
 const typeCell = (file, uploader) => {
     if (file.type === 'Text') {
-        return `<button type="button" class="type preview" data-type="Text" data-uploader="${escapeHtml(uploader)}" data-name="${escapeHtml(file.name)}">Text</button>`
+        return `<button type="button" class="type preview" data-type="Text" data-uploader="${escapeHtml(uploader)}" data-name="${escapeHtml(file.name)}" data-date="${file.date}">Text</button>`
     }
     if (file.type === 'TextImage') {
-        return `<button type="button" class="type preview" data-type="TextImage" data-uploader="${escapeHtml(uploader)}" data-name="${escapeHtml(file.name)}">TextImage</button>`
+        return `<button type="button" class="type preview" data-type="TextImage" data-uploader="${escapeHtml(uploader)}" data-name="${escapeHtml(file.name)}" data-date="${file.date}">TextImage</button>`
     }
     if (file.type === 'Image') {
         return `<span class="type image-check" data-uploader="${escapeHtml(uploader)}" data-name="${escapeHtml(file.name)}" data-date="${file.date}">Image</span>`
+    }
+    if (file.type === 'AudioImage') {
+        return `<button type="button" class="type preview" data-type="AudioImage" data-uploader="${escapeHtml(uploader)}" data-name="${escapeHtml(file.name)}" data-date="${file.date}">AudioImage</button>`
     }
     return `<span class="type">${escapeHtml(file.type || '\u2014')}</span>`
 }
@@ -90,6 +93,7 @@ const enableImagePreview = (span) => {
     button.dataset.type = 'Image'
     button.dataset.uploader = span.dataset.uploader
     button.dataset.name = span.dataset.name
+    button.dataset.date = span.dataset.date
     button.textContent = 'Image'
     span.replaceWith(button)
 }

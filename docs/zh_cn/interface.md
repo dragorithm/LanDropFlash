@@ -153,6 +153,41 @@ curl --fail --output photo.png \
 
 ---
 
+## GET /api/cover/{uploader}/{name}
+
+### 说明
+
+以 JPEG 返回 AudioImage 文件的内嵌封面。
+
+### 请求
+
+无需查询参数或请求体。
+
+| 字段     | 位置 | 类型   | 必填 | 说明       |
+| -------- | ---- | ------ | ---- | ---------- |
+| uploader | 路径 | string | 是   | 上传者名称 |
+| name     | 路径 | string | 是   | 文件名     |
+
+`uploader` 与 `name` 指向 `GET /api/files` 中列出的文件。构造 URL 时需分别对每个路径参数进行 URL 编码。
+
+### 响应
+
+| 状态码          | 说明                                       |
+| --------------- | ------------------------------------------ |
+| `200 OK`        | 返回封面图片                               |
+| `404 Not Found` | 文件不存在、不是 AudioImage，或提取失败    |
+
+`Content-Type` 为 `image/jpeg`。封面在请求时通过 ffmpeg 提取；没有内嵌封面的文件返回 `404 Not Found`。
+
+### 示例
+
+```bash
+curl --fail --output cover.jpg \
+  'http://localhost:53127/api/cover/anonymous/song.mp3'
+```
+
+---
+
 ## DELETE /api/delete/{uploader}/{name}
 
 ### 说明

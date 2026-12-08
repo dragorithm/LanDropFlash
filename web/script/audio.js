@@ -18,9 +18,17 @@ import { downloadUrl } from './api.js'
 import { escapeHtml, formatClock, parseClock } from './helpers.js'
 
 /*
- * Inline audio player for Audio and AudioImage rows. Players are reused
- * between list redraws, so playback continues while the list is refreshed.
+ * Audio player used inline for Audio and AudioImage rows and inside the
+ * preview dialog. Inline players are reused between list redraws, so playback
+ * continues while the list is refreshed.
  */
+
+/*
+ * Audio elements can be shared by an inline player and the preview player.
+ * This keeps the listeners owned by each control surface so the preview can
+ * hand the element back without leaving callbacks on detached controls.
+ */
+const audioListeners = new WeakMap()
 
 /**
  * Stable key for a stored file's player across redraws.
@@ -47,14 +55,15 @@ const audioSlot = (file, uploader) => {
 }
 
 /**
- * Create the inline player for one audio file.
+ * Create a player for one audio file.
  *
  * @param {string} uploader - Uploader name
  * @param {string} name - File name
  * @param {string} date - Upload date
+ * @param {HTMLAudioElement} [audio] - Existing audio element to share
  * @returns {HTMLDivElement} Player element
  */
-const createAudioPlayer = (uploader, name, date) => {
+const createAudioPlayer = (uploader, name, date, audio = document.createElement('audio')) => {
     const player = document.createElement('div')
     player.className = 'audio-player'
     player.dataset.uploader = uploader
@@ -87,9 +96,10 @@ const createAudioPlayer = (uploader, name, date) => {
     durationLabel.className = 'audio-duration'
     durationLabel.textContent = '0:00'
 
-    const audio = document.createElement('audio')
-    audio.preload = 'metadata'
-    audio.src = downloadUrl(uploader, name)
+    if (!audio.getAttribute('src')) {
+        audio.preload = 'metadata'
+        audio.src = downloadUrl(uploader, name)
+    }
 
     let duration = 0
 
@@ -105,33 +115,36 @@ const createAudioPlayer = (uploader, name, date) => {
         durationLabel.textContent = formatClock(duration)
     }
 
+    const listeners = new AbortController()
+    const { signal } = listeners
+
     audio.addEventListener('loadedmetadata', () => {
         duration = Number.isFinite(audio.duration) ? audio.duration : 0
         seek.disabled = duration <= 0
         paintTime()
-    })
+    }, { signal })
     audio.addEventListener('timeupdate', () => {
         paintTime()
-    })
+    }, { signal })
     audio.addEventListener('play', () => {
         toggle.textContent = 'Pause'
         toggle.setAttribute('aria-label', `Pause ${name}`)
-    })
+    }, { signal })
     audio.addEventListener('pause', () => {
         toggle.textContent = 'Play'
         toggle.setAttribute('aria-label', `Play ${name}`)
-    })
+    }, { signal })
     audio.addEventListener('ended', () => {
         toggle.textContent = 'Play'
         toggle.setAttribute('aria-label', `Play ${name}`)
         paintTime()
-    })
+    }, { signal })
     audio.addEventListener('error', () => {
         toggle.disabled = true
         seek.disabled = true
         current.disabled = true
         durationLabel.textContent = 'Cannot play'
-    })
+    }, { signal })
 
     toggle.addEventListener('click', () => {
         if (audio.paused) {
@@ -183,16 +196,45 @@ const createAudioPlayer = (uploader, name, date) => {
         }
     })
 
+    audioListeners.set(player, listeners)
+
+    if (audio.readyState >= 1) {
+        duration = Number.isFinite(audio.duration) ? audio.duration : 0
+        seek.disabled = duration <= 0
+        toggle.textContent = audio.paused ? 'Play' : 'Pause'
+        toggle.setAttribute('aria-label', `${audio.paused ? 'Play' : 'Pause'} ${name}`)
+        paintTime()
+    }
+
     player.append(toggle, current, seek, durationLabel, audio)
     return player
 }
 
 /**
- * Stop a player that is no longer in the list.
+ * Remove the listeners a player added to its audio element.
+ *
+ * A preview player shares the inline player's audio element; releasing the
+ * preview's listeners lets the inline controls keep the element without the
+ * detached preview controls listening in.
+ *
+ * @param {HTMLDivElement} player - Player whose listeners should be removed
+ */
+const releaseAudioPlayer = (player) => {
+    const listeners = audioListeners.get(player)
+    if (!listeners) {
+        return
+    }
+    listeners.abort()
+    audioListeners.delete(player)
+}
+
+/**
+ * Stop a player that is no longer needed.
  *
  * @param {HTMLDivElement} player - Removed player
  */
 const disposeAudioPlayer = (player) => {
+    releaseAudioPlayer(player)
     const audio = player.querySelector('audio')
     if (!audio) {
         return
@@ -227,4 +269,11 @@ const attachAudioPlayers = (list, existing) => {
     }
 }
 
-export { audioSlot, audioKey, attachAudioPlayers }
+export {
+    audioSlot,
+    audioKey,
+    attachAudioPlayers,
+    createAudioPlayer,
+    disposeAudioPlayer,
+    releaseAudioPlayer,
+}

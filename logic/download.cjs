@@ -24,7 +24,7 @@ const store = require('../dao/memory-store.cjs')
  * @param {string} fileName - Name of the file
  * @param {string} uploader - Identifier of the uploader
  * @param {Array<string>} errors - Collects error messages on failure
- * @returns {{fileName: string, uploader: string, content: Buffer}|null} The record, or `null` if not found
+ * @returns {{fileName: string, uploader: string, content: Buffer, type: string}|null} The record, or `null` if not found
  */
 const getFile = (fileName, uploader, errors) => {
     return store.get(fileName, uploader, errors)

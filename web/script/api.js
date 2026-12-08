@@ -126,6 +126,20 @@ const downloadUrl = (uploader, name) => {
 }
 
 /**
+ * Build the cover-art URL for an AudioImage file.
+ *
+ * Both path parameters are encoded separately, for the same reason as in
+ * {@link downloadUrl}.
+ *
+ * @param {string} uploader - Uploader name
+ * @param {string} name - File name
+ * @returns {string} Encoded cover-art URL
+ */
+const coverUrl = (uploader, name) => {
+    return `/api/cover/${encodeURIComponent(uploader)}/${encodeURIComponent(name)}`
+}
+
+/**
  * Read a stored file as text, for the preview dialog.
  *
  * @param {string} uploader - Uploader name
@@ -163,6 +177,7 @@ export {
     uploadFile,
     deleteAllFiles,
     downloadUrl,
+    coverUrl,
     fetchText,
     deleteFile,
 }

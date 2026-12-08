@@ -86,6 +86,7 @@ Express 路由处理器。校验输入，调用 logic 层，发送 HTTP 响应�
 | `POST /api/upload`            | `controller/upload.cjs`     | `logic/upload.cjs`     | `add`       |
 | `GET /api/files`              | `controller/files.cjs`      | `logic/files.cjs`      | `listFiles` |
 | `GET /api/download/:u/:name`  | `controller/download.cjs`   | `logic/download.cjs`   | `get`       |
+| `GET /api/cover/:u/:name`     | `controller/cover.cjs`      | `logic/cover.cjs`      | `get`       |
 | `DELETE /api/delete/:u/:name` | `controller/delete.cjs`     | `logic/delete.cjs`     | `remove`    |
 | `DELETE /api/delete/all`      | `controller/delete-all.cjs` | `logic/delete-all.cjs` | `removeAll` |
 | 未匹配路径                    | `controller/not-found.cjs`  | 无                     | 无          |
@@ -112,7 +113,7 @@ Express 路由处理器。校验输入，调用 logic 层，发送 HTTP 响应�
 
 ## 前端
 
-`web/` 是纯静态页面，由 `app.cjs` 通过 `express.static` 挂载在站点根路径，访问 `/` 即返回 `index.html`；页面只通过五个 `/api/*` 端点与服务端交互，不引入任何构建步骤或第三方依赖。
+`web/` 是纯静态页面，由 `app.cjs` 通过 `express.static` 挂载在站点根路径，访问 `/` 即返回 `index.html`；页面只通过六个 `/api/*` 端点与服务端交互，不引入任何构建步骤或第三方依赖。
 
 文件列表采用轮询：页面立即请求一次 `GET /api/files`，之后每 1000 毫秒再请求一次并整体重绘。
 同一时间只有一个请求在飞，因此慢响应不会用旧列表覆盖新列表；请求失败时保留当前行，下一轮重试。
@@ -132,13 +133,15 @@ Image 单元格才会变成可点击按钮，否则保持普通的 `Image` 文�
 
 Audio 与 AudioImage 行会常驻显示播放器：播放/暂停、可编辑的当前时间、总时长和可拖动的进度条。
 当前时间可以直接输入并跳转；列表重绘时播放器会被复用，下载路由支持字节区间，因此进度条可以真正 seek。
+点击 **AudioImage** 会打开单一预览：封面铺满主区域，音频播放器（含进度条）位于顶部栏。
+没有 Image/Audio 视图切换。预览复用列表行的 audio 元素，因此打开和关闭前后的播放位置与暂停状态保持一致。
 
 **`web/index.html`**<br>
 页面结构：常驻的顶部栏（上传者名称、主题切换、Upload、Download all 与 Delete all）和文件列表。
 
 **`web/script/`**<br>
 前端 ES modules。`main.js` 负责模块装配、列表事件委托、批量操作与轮询；`api.js` 封装
-`/api/*` 请求；`list.js` 渲染文件列表并探测图片；`audio.js` 管理内联播放器；`preview.js`
+`/api/*` 请求；`list.js` 渲染文件列表并探测图片；`audio.js` 管理内联与预览播放器；`preview.js`
 与 `zoom.js` 负责预览和缩放；`uploads.js` 处理选择文件、拖放与上传进度；`theme.js`
 负责昼夜主题，`helpers.js` 提供转义、格式化与状态行。
 
@@ -155,12 +158,14 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 .
 ├── algorithm
 │   ├── blake3.cjs
+│   ├── cover.cjs
 │   ├── ffprobe.cjs
 │   ├── hash-async.cjs
 │   └── hash-worker.cjs
 ├── app.cjs
 ├── CONTRIBUTING.md
 ├── controller
+│   ├── cover.cjs
 │   ├── delete-all.cjs
 │   ├── delete.cjs
 │   ├── download.cjs
@@ -184,6 +189,7 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 ├── LICENSE-HEADER
 ├── logger.cjs
 ├── logic
+│   ├── cover.cjs
 │   ├── delete-all.cjs
 │   ├── delete.cjs
 │   ├── download.cjs
@@ -199,6 +205,7 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 │   │   ├── blake3.test.cjs
 │   │   └── ffprobe.test.cjs
 │   ├── controller
+│   │   ├── cover.test.cjs
 │   │   ├── delete-all.test.cjs
 │   │   ├── delete.test.cjs
 │   │   ├── download.test.cjs
@@ -256,6 +263,9 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 
 `ffprobe` 是外部运行时工具，不是 npm 依赖：它需要在 `PATH` 中，或用 `FFPROBE_PATH`
 指定路径；缺失时媒体检测回退为 `File`。
+
+`ffmpeg` 也是外部运行时工具，仅用于提取 AudioImage 预览的封面。它需要在 `PATH` 中，
+或用 `FFMPEG_PATH` 指定路径；缺失时封面接口返回 404，音频播放仍然可用。
 
 上表是 `package.json` 中的直接依赖。`FOSS` 列表示该包的**整棵依赖树**是否只使用自由/开源许可，即不含专有许可证的包。
 七项均为「是」：`istextorbinary` 的树全部是 Artistic-2.0，`jest` 的树里包含 `caniuse-lite` 的 CC-BY-4.0 数据许可，

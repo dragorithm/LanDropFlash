@@ -155,6 +155,43 @@ curl --fail --output photo.png \
 
 ---
 
+## GET /api/cover/{uploader}/{name}
+
+### description
+
+Return the embedded cover art of an AudioImage file as a JPEG.
+
+### request
+
+No query parameters or request body are required.
+
+| Field    | Location | Type   | Required | Description       |
+| -------- | -------- | ------ | -------- | ----------------- |
+| uploader | path     | string | yes      | The uploader name |
+| name     | path     | string | yes      | The file name     |
+
+`uploader` and `name` identify a file listed by `GET /api/files`. URL-encode
+each path parameter separately.
+
+### response
+
+| Status code     | Description                                                       |
+| --------------- | ----------------------------------------------------------------- |
+| `200 OK`        | Returns the cover art                                             |
+| `404 Not Found` | Missing file, a file that is not AudioImage, or extraction failure |
+
+`Content-Type` is `image/jpeg`. The cover is extracted on demand with ffmpeg;
+a file with no attached picture returns `404 Not Found`.
+
+### curl
+
+```bash
+curl --fail --output cover.jpg \
+  'http://localhost:53127/api/cover/anonymous/song.mp3'
+```
+
+---
+
 ## DELETE /api/delete/{uploader}/{name}
 
 ### description

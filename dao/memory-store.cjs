@@ -145,7 +145,7 @@ const listFiles = () => {
  * @param {string} fileName  - Name of the file
  * @param {string} uploader  - Identifier of the uploader
  * @param {Array<string>} errors - Collects error messages on failure
- * @returns {{fileName: string, uploader: string, content: Buffer}|null} The record, or `null` if not found
+ * @returns {{fileName: string, uploader: string, content: Buffer, type: string}|null} The record, or `null` if not found
  */
 const get = (fileName, uploader, errors) => {
     const file = find(fileName, uploader)
@@ -153,7 +153,7 @@ const get = (fileName, uploader, errors) => {
         errors.push('file not found for the given name and uploader')
         return null
     }
-    return { fileName, uploader, content: file.buffer }
+    return { fileName, uploader, content: file.buffer, type: file.type }
 }
 
 /**

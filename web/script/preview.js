@@ -14,12 +14,13 @@
  * limitations under the License.
  */
 
-import { fetchText, downloadUrl } from './api.js'
+import { fetchText, downloadUrl, coverUrl } from './api.js'
+import { createAudioPlayer, disposeAudioPlayer, releaseAudioPlayer } from './audio.js'
 import { handleZoomKey, paintZoom, resetZoom } from './zoom.js'
 
 /*
- * Preview dialog: the text/code view, the image view, the Text/Image tabs,
- * the keyboard shortcuts and restoring focus on close.
+ * Preview dialog: the text/code view, the image/cover view, the audio player
+ * in the bar, the Text/Image tabs, the keyboard shortcuts and focus return.
  */
 
 const preview = document.getElementById('preview')
@@ -27,6 +28,7 @@ const previewName = document.getElementById('preview-name')
 const previewBody = document.getElementById('preview-body')
 const previewStage = document.getElementById('preview-stage')
 const previewImage = document.getElementById('preview-image')
+const previewPlayerSlot = document.getElementById('preview-player')
 const previewTabs = document.getElementById('preview-tabs')
 const previewTabText = document.getElementById('preview-tab-text')
 const previewTabImage = document.getElementById('preview-tab-image')
@@ -35,14 +37,42 @@ const previewClose = document.getElementById('preview-close')
 
 let previewFocus = null
 let previewFile = null
+let previewPlayer = null
+let previewInlinePlayer = null
+
+/**
+ * Find the inline player for a stored audio file.
+ *
+ * The AudioImage preview borrows that player's audio element so playback,
+ * position and pause state stay the same before, during and after the preview.
+ *
+ * @param {string} uploader - Uploader name
+ * @param {string} name - File name
+ * @param {string} date - Upload date
+ * @returns {HTMLDivElement|null}
+ */
+const findInlinePlayer = (uploader, name, date) => {
+    for (const player of document.querySelectorAll('.audio-player')) {
+        if (player.closest('#preview-player')) {
+            continue
+        }
+        if (player.dataset.uploader === uploader
+            && player.dataset.name === name
+            && player.dataset.date === String(date)) {
+            return player
+        }
+    }
+    return null
+}
 
 /**
  * Show a stored image in the preview dialog.
  *
  * @param {string} uploader - Uploader name
  * @param {string} name - File name
+ * @param {string} [source] - Image URL; defaults to the download URL
  */
-const openImagePreview = (uploader, name) => {
+const openImagePreview = (uploader, name, source = downloadUrl(uploader, name)) => {
     previewBody.hidden = true
     previewBody.replaceChildren()
     previewStage.hidden = false
@@ -55,7 +85,7 @@ const openImagePreview = (uploader, name) => {
         previewBody.hidden = false
         previewBody.textContent = 'The image could not be opened.'
     }
-    previewImage.src = downloadUrl(uploader, name)
+    previewImage.src = source
 }
 
 /**
@@ -80,6 +110,66 @@ const openTextPreview = async (uploader, name) => {
 }
 
 /**
+ * Show an AudioImage: the cover fills the stage and the player sits in the bar.
+ *
+ * @param {string} uploader - Uploader name
+ * @param {string} name - File name
+ */
+const openAudioImagePreview = (uploader, name) => {
+    if (!previewFile) {
+        return
+    }
+    const inlinePlayer = findInlinePlayer(uploader, name, previewFile.date)
+    const sharedAudio = inlinePlayer ? inlinePlayer.querySelector('audio') : null
+    const wasPlaying = sharedAudio ? !sharedAudio.paused : false
+    previewInlinePlayer = sharedAudio ? inlinePlayer : null
+    if (!previewPlayer) {
+        previewPlayer = createAudioPlayer(
+            uploader,
+            name,
+            previewFile.date,
+            sharedAudio || undefined,
+        )
+        previewPlayerSlot.replaceChildren(previewPlayer)
+    }
+    previewPlayerSlot.hidden = false
+    if (sharedAudio && wasPlaying) {
+        // Moving a media element between parents can pause it in some browsers.
+        sharedAudio.play().catch(() => {})
+    }
+    openImagePreview(uploader, name, coverUrl(uploader, name))
+}
+
+/**
+ * Stop and remove the audio player owned by the preview.
+ *
+ * When the preview borrowed the inline player's audio element, that element
+ * is handed back and keeps playing; otherwise it is stopped and discarded.
+ */
+const disposePreviewPlayer = () => {
+    if (previewPlayer) {
+        const audio = previewPlayer.querySelector('audio')
+        if (audio && previewInlinePlayer && previewInlinePlayer.isConnected) {
+            const wasPlaying = !audio.paused
+            releaseAudioPlayer(previewPlayer)
+            previewInlinePlayer.append(audio)
+            if (wasPlaying) {
+                audio.play().catch(() => {})
+            }
+        } else if (audio) {
+            disposeAudioPlayer(previewPlayer)
+        } else {
+            releaseAudioPlayer(previewPlayer)
+        }
+        previewPlayer = null
+        previewInlinePlayer = null
+        previewPlayerSlot.replaceChildren()
+    }
+    previewPlayerSlot.hidden = true
+    previewInlinePlayer = null
+}
+
+/**
  * Switch a TextImage between its text and image views.
  *
  * @param {'text'|'image'} tab - View to show
@@ -88,41 +178,53 @@ const showPreviewTab = (tab) => {
     if (!previewFile) {
         return
     }
-    const image = tab === 'image'
-    previewTabText.setAttribute('aria-pressed', String(!image))
-    previewTabImage.setAttribute('aria-pressed', String(image))
-    if (image) {
+    previewTabText.setAttribute('aria-pressed', String(tab === 'text'))
+    previewTabImage.setAttribute('aria-pressed', String(tab === 'image'))
+
+    if (tab === 'image') {
         openImagePreview(previewFile.uploader, previewFile.name)
-    } else {
-        openTextPreview(previewFile.uploader, previewFile.name)
+        return
     }
+    openTextPreview(previewFile.uploader, previewFile.name)
 }
 
 /**
  * Open one file in the preview dialog.
  *
- * A TextImage starts on the text view and keeps the Text/Image tabs visible;
- * every other kind has a single view.
+ * A TextImage starts on the text view; an AudioImage shows its cover with the
+ * audio player in the bar. Every other kind has a single view.
  *
  * @param {string} uploader - Uploader name
  * @param {string} name - File name
  * @param {string} type - Content kind
+ * @param {string} [date] - Upload date, used by the audio player
  * @returns {Promise<void>}
  */
-export const openPreview = async (uploader, name, type) => {
+export const openPreview = async (uploader, name, type, date) => {
     previewFocus = document.activeElement
-    previewFile = { uploader, name, type }
+    disposePreviewPlayer()
+    previewFile = { uploader, name, type, date }
 
     // A newly opened file starts at 100%; switching tabs keeps the zoom.
     resetZoom()
     previewName.textContent = name
+    previewName.title = name
     document.documentElement.classList.add('preview-open')
     preview.hidden = false
     previewClose.focus()
 
     previewTabs.hidden = type !== 'TextImage'
+    previewTabText.hidden = type !== 'TextImage'
+    previewTabImage.hidden = type !== 'TextImage'
+    previewTabText.setAttribute('aria-pressed', 'false')
+    previewTabImage.setAttribute('aria-pressed', 'false')
+
     if (type === 'TextImage') {
         showPreviewTab('text')
+        return
+    }
+    if (type === 'AudioImage') {
+        openAudioImagePreview(uploader, name)
         return
     }
     if (type === 'Image') {
@@ -138,6 +240,7 @@ export const openPreview = async (uploader, name, type) => {
 export const closePreview = () => {
     preview.hidden = true
     previewFile = null
+    disposePreviewPlayer()
     document.documentElement.classList.remove('preview-open')
     if (previewFocus && typeof previewFocus.focus === 'function') {
         previewFocus.focus()
