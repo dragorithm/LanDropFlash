@@ -60,7 +60,8 @@ See the pull request rules in [`CONTRIBUTING.md`](./CONTRIBUTING.md).
 ## Architecture
 
 See [docs/en_gb/architecture.md](./docs/en_gb/architecture.md) for the full
-architecture overview.
+architecture overview and [docs/en_gb/feature.md](./docs/en_gb/feature.md) for
+the user-facing feature list.
 
 ---
 

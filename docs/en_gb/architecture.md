@@ -1,5 +1,7 @@
 # Architecture
 
+See [`feature.md`](./feature.md) for the user-facing feature reference.
+
 LanDropFlash follows a strict three-layer architecture.
 
 ## Module graph

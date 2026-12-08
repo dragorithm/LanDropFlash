@@ -1,5 +1,7 @@
 # 架构
 
+用户可见的功能说明见 [`feature.md`](./feature.md)。
+
 LanDropFlash 采用严格的三层架构。
 
 ## 模块依赖图
