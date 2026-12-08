@@ -33,6 +33,10 @@ const HOLD_RATE = 3
  * `handleKeyUp`; holding it waits for the hold delay and then switches to 3x
  * playback. Keys typed into a form control are left alone.
  *
+ * Space is intercepted here instead of globally: it only needs to replace a
+ * focused button's native activation where it would otherwise fight the
+ * play/pause shortcut.
+ *
  * @param {() => HTMLMediaElement|null} getMedia - Current media element
  * @returns {{handleKeyDown: (event: KeyboardEvent) => boolean, handleKeyUp: (event: KeyboardEvent) => boolean, cancel: () => void}}
  */

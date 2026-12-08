@@ -119,16 +119,6 @@ const pollFiles = async () => {
     setTimeout(pollFiles, POLL_INTERVAL_MS)
 }
 
-/*
- * Enter is the only key that activates a focused button; Space must not press
- * whichever control happens to have focus.
- */
-document.addEventListener('keydown', (event) => {
-    if (event.key === ' ' && event.target instanceof Element && event.target.closest('button')) {
-        event.preventDefault()
-    }
-})
-
 initTheme()
 initList()
 initZoom()
