@@ -31,10 +31,33 @@ const previewName = document.getElementById('preview-name')
 const previewTabs = document.getElementById('preview-tabs')
 const previewTabText = document.getElementById('preview-tab-text')
 const previewTabImage = document.getElementById('preview-tab-image')
+const previewFullscreenButton = document.getElementById('preview-fullscreen')
 const previewClose = document.getElementById('preview-close')
+
+/*
+ * Viewport fullscreen: the dialog already covers the page, so this only
+ * removes the stage padding and lets the bar slide away. Browser tabs and the
+ * address bar stay visible; no fullscreen API is involved.
+ */
+const FULLSCREEN_TYPES = new Set(['Image', 'AudioImage', 'Multimedia'])
+const TOP_REVEAL_PX = 72
 
 let previewFocus = null
 let previewFile = null
+let previewFullscreen = false
+
+/**
+ * Enter or leave viewport fullscreen.
+ *
+ * @param {boolean} enabled - Whether the stage should fill the viewport
+ */
+const setFullscreen = (enabled) => {
+    previewFullscreen = enabled
+    preview.classList.toggle('fullscreen', enabled)
+    preview.classList.toggle('bar-visible', enabled)
+    previewFullscreenButton.setAttribute('aria-pressed', String(enabled))
+    previewFullscreenButton.textContent = enabled ? 'Exit fullscreen' : 'Fullscreen'
+}
 
 /**
  * Switch a TextImage between its text and image views.
@@ -87,6 +110,8 @@ export const openPreview = async (uploader, name, type, date) => {
     previewTabImage.hidden = type !== 'TextImage'
     previewTabText.setAttribute('aria-pressed', 'false')
     previewTabImage.setAttribute('aria-pressed', 'false')
+    previewFullscreenButton.hidden = !FULLSCREEN_TYPES.has(type)
+    setFullscreen(false)
 
     if (type === 'TextImage') {
         showPreviewTab('text')
@@ -114,6 +139,7 @@ export const openPreview = async (uploader, name, type, date) => {
 export const closePreview = () => {
     preview.hidden = true
     previewFile = null
+    setFullscreen(false)
     disposeMedia()
     document.documentElement.classList.remove('preview-open')
     if (previewFocus && typeof previewFocus.focus === 'function') {
@@ -128,12 +154,37 @@ export const initPreview = () => {
     previewTabText.addEventListener('click', () => showPreviewTab('text'))
     previewTabImage.addEventListener('click', () => showPreviewTab('image'))
     previewClose.addEventListener('click', closePreview)
+    previewFullscreenButton.addEventListener('click', () => setFullscreen(!previewFullscreen))
 
+    preview.addEventListener('pointermove', (event) => {
+        if (previewFullscreen) {
+            preview.classList.toggle('bar-visible', event.clientY <= TOP_REVEAL_PX)
+        }
+    })
+    preview.addEventListener('pointerdown', (event) => {
+        if (previewFullscreen) {
+            preview.classList.toggle('bar-visible', event.clientY <= TOP_REVEAL_PX)
+        }
+    })
+    preview.addEventListener('pointerleave', () => {
+        if (previewFullscreen) {
+            preview.classList.remove('bar-visible')
+        }
+    })
+    preview.addEventListener('focusin', () => {
+        if (previewFullscreen) {
+            preview.classList.add('bar-visible')
+        }
+    })
     document.addEventListener('keydown', (event) => {
         if (preview.hidden) {
             return
         }
         if (event.key === 'Escape') {
+            if (previewFullscreen) {
+                setFullscreen(false)
+                return
+            }
             closePreview()
             return
         }

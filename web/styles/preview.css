@@ -121,7 +121,8 @@ limitations under the License.
     font-variant-numeric: tabular-nums;
 }
 
-#preview-close {
+#preview-close,
+#preview-fullscreen {
     flex: 0 0 auto;
 }
 
@@ -145,6 +146,51 @@ limitations under the License.
 
 #preview-stage.dragging {
     cursor: grabbing;
+}
+
+/*
+ * Page fullscreen for Image, AudioImage and Multimedia. The stage loses its
+ * padding and the bar leaves the layout, slides out of sight, and reappears
+ * semi-transparent when the pointer reaches the top edge.
+ */
+#preview.fullscreen #preview-stage {
+    padding: 0;
+    background: #000;
+}
+
+/*
+ * Let the picture scale with the viewport instead of stopping at its intrinsic
+ * size, so fullscreen has no page-coloured frame around it. Contain keeps the
+ * whole image visible; the black stage fills any letterbox area.
+ */
+#preview.fullscreen #preview-stage img,
+#preview.fullscreen #preview-stage video {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    object-fit: contain;
+}
+
+#preview.fullscreen .preview-bar {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    z-index: 1;
+    background: color-mix(in srgb, var(--paper) 75%, transparent);
+    transform: translateY(-100%);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+        transform 120ms ease,
+        opacity 120ms ease;
+}
+
+#preview.fullscreen.bar-visible .preview-bar {
+    transform: translateY(0);
+    opacity: 1;
+    pointer-events: auto;
 }
 
 /*
