@@ -44,9 +44,11 @@ BREAKING CHANGE: The upload response field `id` has been renamed to
 
 ## 代码风格
 
-- **缩进**：`.cjs` 和 `.js` 文件使用 4 个空格
+- **缩进**：`.cjs` 和 `.js` 文件使用 4 个空格；JSON、YAML 与 Markdown 使用 2 个空格
 - **分号**：不写分号（遵循 `js/ts.format.semicolons`: `remove`）
-- **格式化**：用 `pnpm format` 写入 Prettier 格式化结果，用 `pnpm format:check` 校验；Markdown 暂不纳入格式化。
+- **格式化**：用 `pnpm format` 写入 Prettier 格式化结果，用 `pnpm format:check` 校验；Markdown 的正文和表格会格式化，但围栏代码块保持原样。
+- **表格**：Prettier 按 Unicode 宽度对齐各列，会把 `—`、`–`、弯引号等“宽度不明确”字符算作 1 列，
+  但很多字体把它们渲染成 2 列。表格单元格内请改用 `:` 或 `-` 等普通标点。
 - **拼写**：用 `pnpm spellcheck` 检查；项目专有词按类别放在 [`.cspell/`](../../.cspell/)，
   由 [`.cspell.json`](../../.cspell.json) 配置。
 - **注释**：必须使用英式英语书写
@@ -58,12 +60,12 @@ BREAKING CHANGE: The upload response field `id` has been renamed to
 `pnpm spellcheck` 读取 [`.cspell.json`](../../.cspell.json)，其中设置 `en-GB` 并注册四个词表。
 按用途把词加到对应文件，每行一个：
 
-| 文件                    | 用途                                                     |
-| ----------------------- | -------------------------------------------------------- |
-| `.cspell/project.txt`   | 项目、产品和内容类型名称，例如 `LanDropFlash`、`AudioImage` |
-| `.cspell/technology.txt`| 第三方工具、库和技术词汇                                 |
-| `.cspell/terms.txt`     | `en-GB` 词典缺失的普通英文词                             |
-| `.cspell/test-data.txt` | 测试必须逐字保留的固定字符串，例如 fixture 标识           |
+| 文件                     | 用途                                                        |
+| ------------------------ | ----------------------------------------------------------- |
+| `.cspell/project.txt`    | 项目、产品和内容类型名称，例如 `LanDropFlash`、`AudioImage` |
+| `.cspell/technology.txt` | 第三方工具、库和技术词汇                                    |
+| `.cspell/terms.txt`      | `en-GB` 词典缺失的普通英文词                                |
+| `.cspell/test-data.txt`  | 测试必须逐字保留的固定字符串，例如 fixture 标识             |
 
 优先修正真正的拼写错误或改写措辞，不要把常见英文词加进词表。`terms.txt` 只用于补词典缺口，
 `test-data.txt` 只用于测试固定数据。生成文件、lockfile 和协议文本已通过 `ignorePaths` 排除。

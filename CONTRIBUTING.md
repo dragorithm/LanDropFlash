@@ -47,11 +47,15 @@ BREAKING CHANGE: The upload response field `id` has been renamed to
 
 ## Code Style
 
-- **Indentation**: 4 spaces for `.cjs` and `.js` files.
+- **Indentation**: 4 spaces for `.cjs` and `.js` files; JSON, YAML and Markdown
+  use 2 spaces.
 - **Semicolons**: removed (following `js/ts.format.semicolons`: `remove`).
 - **Formatting**: run `pnpm format` to write Prettier formatting and
-  `pnpm format:check` to verify it. Markdown is excluded from the formatter for
-  now.
+  `pnpm format:check` to verify it. Markdown prose and tables are formatted, but
+  fenced code blocks are left as written.
+- **Tables**: Prettier aligns columns by Unicode width, counting ambiguous-width
+  characters such as `—`, `–` and curly quotes as one column even though many
+  fonts render them two. Use plain punctuation such as `:` or `-` in cells.
 - **Spelling**: run `pnpm spellcheck`; project words live in the dictionaries
   under [`.cspell/`](./.cspell/), configured by [`.cspell.json`](./.cspell.json).
 - **Comments**: must be written in **British English (en-GB)**.
@@ -63,12 +67,12 @@ BREAKING CHANGE: The upload response field `id` has been renamed to
 `pnpm spellcheck` reads [`.cspell.json`](./.cspell.json), which sets `en-GB` and registers four word
 lists. Add a word to the list that matches its purpose, one word per line:
 
-| File                        | Use                                                                 |
-| --------------------------- | ------------------------------------------------------------------- |
-| `.cspell/project.txt`       | Project, product and content-type names, e.g. `LanDropFlash`, `AudioImage` |
-| `.cspell/technology.txt`    | Third-party tools, libraries and technical vocabulary                |
-| `.cspell/terms.txt`         | Ordinary words missing from the `en-GB` dictionary                  |
-| `.cspell/test-data.txt`     | Fixed strings used by tests, such as fixture identifiers            |
+| File                     | Use                                                                        |
+| ------------------------ | -------------------------------------------------------------------------- |
+| `.cspell/project.txt`    | Project, product and content-type names, e.g. `LanDropFlash`, `AudioImage` |
+| `.cspell/technology.txt` | Third-party tools, libraries and technical vocabulary                      |
+| `.cspell/terms.txt`      | Ordinary words missing from the `en-GB` dictionary                         |
+| `.cspell/test-data.txt`  | Fixed strings used by tests, such as fixture identifiers                   |
 
 Prefer fixing a real typo or rewording to adding a common English word. `terms.txt` is for dictionary
 gaps only, and `test-data.txt` is only for values that tests need verbatim. Generated files, the
