@@ -15,6 +15,7 @@
  */
 
 import { createAudioPlayer, createVideoPlayer, disposeMediaPlayer, releaseMediaPlayer } from '../player.js'
+import { createMediaKeys } from './keys.js'
 import { previewPlayerSlot, previewStage, previewVideoTemplate, showError, zoomControls } from './regions.js'
 
 /*
@@ -28,6 +29,24 @@ let previewInlinePlayer = null
 let previewVideo = previewVideoTemplate
 let previewVideoPlayer = null
 let previewVideoOwner = null
+
+/**
+ * The media element the preview currently controls, if any.
+ *
+ * @returns {HTMLMediaElement|null}
+ */
+const currentMedia = () => {
+    if (previewVideoPlayer) {
+        return previewVideo
+    }
+    return previewPlayer ? previewPlayer.querySelector('audio') : null
+}
+
+const mediaKeys = createMediaKeys(currentMedia)
+
+export const handleMediaKey = mediaKeys.handleKeyDown
+export const handleMediaKeyUp = mediaKeys.handleKeyUp
+export const cancelMediaHold = mediaKeys.cancel
 
 /**
  * Find the inline player for a stored media file.
@@ -179,6 +198,7 @@ const disposePreviewVideo = () => {
  * Release every media element held by the preview.
  */
 export const disposeMedia = () => {
+    cancelMediaHold()
     disposePreviewAudio()
     disposePreviewVideo()
 }

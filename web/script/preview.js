@@ -18,7 +18,7 @@ import { coverUrl } from './api.js'
 import { handleZoomKey, resetZoom } from './zoom.js'
 import { previewBody, previewStage, resetView, zoomControls } from './preview/regions.js'
 import { openImagePreview } from './preview/image.js'
-import { disposeMedia, openAudioPreview, openVideoPreview } from './preview/media.js'
+import { cancelMediaHold, disposeMedia, handleMediaKey, handleMediaKeyUp, openAudioPreview, openVideoPreview } from './preview/media.js'
 import { openTextPreview } from './preview/text.js'
 
 /*
@@ -176,6 +176,13 @@ export const initPreview = () => {
             preview.classList.add('bar-visible')
         }
     })
+    document.addEventListener('keyup', (event) => {
+        if (previewFile && (previewFile.type === 'AudioImage' || previewFile.type === 'Multimedia')) {
+            handleMediaKeyUp(event)
+        }
+    })
+    window.addEventListener('blur', () => cancelMediaHold())
+
     document.addEventListener('keydown', (event) => {
         if (preview.hidden) {
             return
@@ -186,6 +193,9 @@ export const initPreview = () => {
                 return
             }
             closePreview()
+            return
+        }
+        if (previewFile && (previewFile.type === 'AudioImage' || previewFile.type === 'Multimedia') && handleMediaKey(event)) {
             return
         }
         if (!previewStage.hidden && !zoomControls.hidden && handleZoomKey(event)) {
