@@ -21,6 +21,15 @@ import { previewBody } from './regions.js'
  * Text view: the numbered code listing.
  */
 
+let currentText = null
+
+/**
+ * Return the text currently shown, if it loaded successfully.
+ *
+ * @returns {string|null}
+ */
+export const getPreviewText = () => currentText
+
 /**
  * Show a stored text file in the preview dialog.
  *
@@ -31,10 +40,12 @@ import { previewBody } from './regions.js'
  * @returns {Promise<void>}
  */
 export const openTextPreview = async (uploader, name) => {
+    currentText = null
     previewBody.hidden = false
     previewBody.textContent = '\u2026'
     try {
-        renderPreview(await fetchText(uploader, name))
+        currentText = await fetchText(uploader, name)
+        renderPreview(currentText)
     } catch (error) {
         previewBody.textContent = error.message
     }

@@ -19,6 +19,7 @@ import { setStatus } from './helpers.js'
 import { initList, refreshFiles, syncActions } from './list.js'
 import { initTheme } from './theme.js'
 import { initUploads } from './uploads.js'
+import { initEditor } from './editor.js'
 import { initPreview, openPreview } from './preview.js'
 import { initZoom } from './zoom.js'
 
@@ -124,6 +125,7 @@ initList()
 initZoom()
 initPreview()
 initUploads()
+initEditor()
 
 downloadAllButton.addEventListener('click', onDownloadAll)
 deleteAllButton.addEventListener('click', onDeleteAll)

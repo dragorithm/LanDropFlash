@@ -20,6 +20,14 @@
  */
 
 const status = document.getElementById('status')
+const uploaderInput = document.querySelector('header input[type="text"]')
+
+/**
+ * Uploader name currently entered in the top bar.
+ *
+ * @returns {string} Trimmed name, or `anonymous` when the field is blank
+ */
+const currentUploader = () => uploaderInput.value.trim() || 'anonymous'
 
 /**
  * Escape a string for safe interpolation into HTML.
@@ -128,4 +136,4 @@ const parseClock = (text) => {
     return values.reduce((total, value) => total * 60 + value, 0)
 }
 
-export { escapeHtml, setStatus, formatSize, shortHash, formatDate, formatClock, parseClock }
+export { currentUploader, escapeHtml, setStatus, formatSize, shortHash, formatDate, formatClock, parseClock }

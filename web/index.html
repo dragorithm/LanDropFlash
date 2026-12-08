@@ -24,12 +24,14 @@ limitations under the License.
         <link rel="stylesheet" href="./styles/player.css" />
         <link rel="stylesheet" href="./styles/uploads.css" />
         <link rel="stylesheet" href="./styles/preview.css" />
+        <link rel="stylesheet" href="./styles/editor.css" />
     </head>
     <body>
         <header>
             <input type="text" placeholder="anonymous" aria-label="Uploader name" />
             <button type="button" id="theme" aria-label="Switch theme"></button>
             <button type="button" id="upload">Upload</button>
+            <button type="button" id="editor-open">Editor</button>
             <button type="button" id="download-all" disabled>Download all</button>
             <button type="button" id="delete-all" disabled>Delete all</button>
             <input type="file" id="picker" multiple hidden />
@@ -50,6 +52,19 @@ limitations under the License.
             <p id="status" role="status" hidden></p>
         </main>
 
+        <section id="editor" hidden aria-label="Text editor">
+            <div class="preview-bar">
+                <input type="text" id="editor-name" placeholder="Name (defaults to timestamp)" aria-label="File name" />
+                <span id="editor-status" role="status"></span>
+                <button type="button" id="editor-close">Back</button>
+                <button type="button" id="editor-submit">Submit</button>
+            </div>
+            <div class="editor-body">
+                <div id="editor-lines" class="editor-lines" aria-hidden="true">1</div>
+                <textarea id="editor-text" aria-label="Text content" spellcheck="false" wrap="off"></textarea>
+            </div>
+        </section>
+
         <section id="preview" hidden aria-labelledby="preview-name">
             <div class="preview-bar">
                 <p id="preview-name"></p>
@@ -65,6 +80,7 @@ limitations under the License.
                     <button type="button" id="preview-tab-image" aria-pressed="false">Image</button>
                 </div>
                 <button type="button" id="preview-fullscreen" aria-pressed="false" hidden>Fullscreen</button>
+                <button type="button" id="preview-editor" hidden>Editor</button>
                 <button type="button" id="preview-close">Back</button>
             </div>
             <div id="preview-body"></div>

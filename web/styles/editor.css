@@ -1,0 +1,86 @@
+/*
+Copyright (C) 2026  dragorithm <205645484+dragorithm@users.noreply.github.com>
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+*/
+
+/*
+ * Full-window text editor, laid out like the preview: a bar at the top and a
+ * single filling textarea below. The bar reuses the preview bar styling.
+ */
+
+#editor {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    background: var(--paper);
+    color: var(--ink);
+}
+
+#editor[hidden] {
+    display: none;
+}
+
+#editor-name {
+    flex: 1 1 20rem;
+    min-width: 0;
+}
+
+#editor-status {
+    flex: 0 0 auto;
+    font-size: 0.9rem;
+    opacity: 0.75;
+}
+
+.editor-body {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+}
+
+/*
+ * Line-number gutter. It scrolls in step with the textarea, and because the
+ * textarea does not wrap, each logical line stays one visual row.
+ */
+#editor-lines {
+    flex: 0 0 auto;
+    min-width: 2.5ch;
+    padding: 1rem 0.5rem 1rem 0.75rem;
+    border-right: 1px solid var(--line);
+    overflow: hidden;
+    text-align: right;
+    white-space: pre;
+    user-select: none;
+    font: 0.9rem/1.4 monospace;
+}
+
+#editor-text {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+    padding: 1rem;
+    border: 0;
+    outline: none;
+    resize: none;
+    white-space: pre;
+    background: transparent;
+    color: inherit;
+    font: 0.9rem/1.4 monospace;
+}
+
+html.editor-open {
+    overflow: hidden;
+}

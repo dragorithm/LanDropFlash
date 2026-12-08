@@ -122,6 +122,7 @@ limitations under the License.
 }
 
 #preview-close,
+#preview-editor,
 #preview-fullscreen {
     flex: 0 0 auto;
 }

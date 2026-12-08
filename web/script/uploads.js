@@ -15,14 +15,13 @@
  */
 
 import { uploadFile } from './api.js'
-import { escapeHtml, setStatus } from './helpers.js'
+import { currentUploader, escapeHtml, setStatus } from './helpers.js'
 
 /*
  * Uploads: the file picker, one progress row per file in flight, and the
  * whole-window drop target.
  */
 
-const nameInput = document.querySelector('header input[type="text"]')
 const uploadButton = document.getElementById('upload')
 const picker = document.getElementById('picker')
 const uploads = document.getElementById('uploads')
@@ -66,7 +65,7 @@ const uploadFiles = async (files) => {
     if (files.length === 0) {
         return
     }
-    const uploader = nameInput.value.trim() || 'anonymous'
+    const uploader = currentUploader()
     setStatus('')
     await Promise.all(files.map((file) => uploadOne(file, uploader)))
 }

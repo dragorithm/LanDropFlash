@@ -15,11 +15,13 @@
  */
 
 import { coverUrl } from './api.js'
+import { currentUploader } from './helpers.js'
 import { handleZoomKey, resetZoom } from './zoom.js'
 import { previewBody, previewStage, resetView, zoomControls } from './preview/regions.js'
 import { openImagePreview } from './preview/image.js'
 import { cancelMediaHold, disposeMedia, handleMediaKey, handleMediaKeyUp, openAudioPreview, openVideoPreview } from './preview/media.js'
-import { openTextPreview } from './preview/text.js'
+import { getPreviewText, openTextPreview } from './preview/text.js'
+import { openEditor } from './editor.js'
 
 /*
  * Preview dialog shell: the bar, the Text/Image tabs, the keyboard shortcuts,
@@ -32,6 +34,7 @@ const previewTabs = document.getElementById('preview-tabs')
 const previewTabText = document.getElementById('preview-tab-text')
 const previewTabImage = document.getElementById('preview-tab-image')
 const previewFullscreenButton = document.getElementById('preview-fullscreen')
+const previewEditorButton = document.getElementById('preview-editor')
 const previewClose = document.getElementById('preview-close')
 
 /*
@@ -111,6 +114,8 @@ export const openPreview = async (uploader, name, type, date) => {
     previewTabText.setAttribute('aria-pressed', 'false')
     previewTabImage.setAttribute('aria-pressed', 'false')
     previewFullscreenButton.hidden = !FULLSCREEN_TYPES.has(type)
+    previewEditorButton.hidden = !(type === 'Text' && uploader === currentUploader())
+    previewEditorButton.disabled = true
     setFullscreen(false)
 
     if (type === 'TextImage') {
@@ -131,6 +136,7 @@ export const openPreview = async (uploader, name, type, date) => {
         return
     }
     await openTextPreview(uploader, name)
+    previewEditorButton.disabled = getPreviewText() === null
 }
 
 /**
@@ -155,6 +161,15 @@ export const initPreview = () => {
     previewTabImage.addEventListener('click', () => showPreviewTab('image'))
     previewClose.addEventListener('click', closePreview)
     previewFullscreenButton.addEventListener('click', () => setFullscreen(!previewFullscreen))
+    previewEditorButton.addEventListener('click', () => {
+        const content = getPreviewText()
+        if (!previewFile || previewFile.type !== 'Text' || content === null) {
+            return
+        }
+        const name = previewFile.name
+        closePreview()
+        openEditor({ name, content })
+    })
 
     preview.addEventListener('pointermove', (event) => {
         if (previewFullscreen) {
