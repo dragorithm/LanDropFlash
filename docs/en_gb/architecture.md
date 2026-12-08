@@ -180,6 +180,16 @@ video. Opening another file or closing the dialog hands a borrowed video back
 to its row, so playback carries on there; a preview-owned fallback video is
 stopped and discarded.
 
+Image, AudioImage and Multimedia previews also have a **Fullscreen** button.
+It is viewport fullscreen, not the browser's Fullscreen API: browser tabs and
+the address bar stay visible while the dialog fills the page area. The stage
+drops its padding and turns black, and the picture scales to the viewport with
+`object-fit: contain`, so no page-coloured frame is left. The bar slides out of
+the layout; moving the pointer into the top 72 pixels brings it back with a
+semi-transparent background (75% opacity). Escape leaves fullscreen first and
+closes the dialog on the next press. Text and TextImage previews do not show
+the button.
+
 **`web/index.html`**<br>
 Page structure: the always-visible top bar (uploader name, theme toggle, Upload,
 Download all and Delete all) and the file list.
