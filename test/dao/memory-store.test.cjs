@@ -60,8 +60,11 @@ describe('dao/memory-store', () => {
             store.add('details.txt', 'update-basic', errors, content)
 
             const updated = store.updateDetails(
-                'details.txt', 'update-basic',
-                { type: 'Text', hash: 'abc123', size: content.length }, content, errors
+                'details.txt',
+                'update-basic',
+                { type: 'Text', hash: 'abc123', size: content.length },
+                content,
+                errors,
             )
 
             expect(updated).toBe(true)
@@ -77,18 +80,14 @@ describe('dao/memory-store', () => {
             store.add('race.txt', 'update-race', errors, first)
             store.add('race.txt', 'update-race', errors, second)
 
-            const updated = store.updateDetails(
-                'race.txt', 'update-race', { hash: 'stale', size: first.length }, first, errors
-            )
+            const updated = store.updateDetails('race.txt', 'update-race', { hash: 'stale', size: first.length }, first, errors)
 
             expect(updated).toBe(false)
             expect(store.listFiles()['update-race'][0].hash).toBeUndefined()
         })
 
         it('reports a missing file', () => {
-            const updated = store.updateDetails(
-                'ghost.txt', 'update-missing', { hash: 'x', size: 1 }, Buffer.from('x'), errors
-            )
+            const updated = store.updateDetails('ghost.txt', 'update-missing', { hash: 'x', size: 1 }, Buffer.from('x'), errors)
             expect(updated).toBe(false)
             expect(errors).toHaveLength(1)
             expect(errors[0]).toBe('file not found for the given name and uploader')
@@ -111,9 +110,7 @@ describe('dao/memory-store', () => {
                 { name: 'a.txt', date: expect.any(Number), type: 'File' },
                 { name: 'b.txt', date: expect.any(Number), type: 'File' },
             ])
-            expect(result['list-bob']).toEqual([
-                { name: 'c.txt', date: expect.any(Number), type: 'File' },
-            ])
+            expect(result['list-bob']).toEqual([{ name: 'c.txt', date: expect.any(Number), type: 'File' }])
         })
 
         it('removes an uploader entry when all their files are removed', () => {

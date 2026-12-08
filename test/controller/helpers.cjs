@@ -30,15 +30,15 @@ function buildMultipart(fields, fileContent, fileName) {
     const parts = []
 
     for (const [key, value] of Object.entries(fields)) {
-        parts.push(Buffer.from(
-            `--${boundary}\r\nContent-Disposition: form-data; name="${key}"\r\n\r\n${value}\r\n`
-        ))
+        parts.push(Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="${key}"\r\n\r\n${value}\r\n`))
     }
 
     if (fileContent) {
-        parts.push(Buffer.from(
-            `--${boundary}\r\nContent-Disposition: form-data; name="file"; filename="${fileName || 'file'}"\r\nContent-Type: application/octet-stream\r\n\r\n`
-        ))
+        parts.push(
+            Buffer.from(
+                `--${boundary}\r\nContent-Disposition: form-data; name="file"; filename="${fileName || 'file'}"\r\nContent-Type: application/octet-stream\r\n\r\n`,
+            ),
+        )
         parts.push(fileContent)
         parts.push(Buffer.from('\r\n'))
     }
@@ -79,9 +79,7 @@ function postUpload(fields, fileContent, fileName) {
                     res.on('data', (c) => chunks.push(c))
                     res.on('end', () => {
                         server.close()
-                        const json = chunks.length
-                            ? JSON.parse(Buffer.concat(chunks).toString())
-                            : null
+                        const json = chunks.length ? JSON.parse(Buffer.concat(chunks).toString()) : null
                         resolve({ status: res.statusCode, body: json })
                     })
                 },

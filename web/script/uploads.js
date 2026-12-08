@@ -40,7 +40,7 @@ const uploadOne = async (file, uploader) => {
         `<div class="upload">
             <span class="upload-name">${escapeHtml(file.name)}</span>
             <progress max="100" value="0"></progress>
-        </div>`
+        </div>`,
     )
     const row = uploads.lastElementChild
     const bar = row.querySelector('progress')

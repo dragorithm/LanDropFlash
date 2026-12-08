@@ -13,56 +13,56 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
 -->
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>LanDropFlash</title>
-    <link rel="stylesheet" href="./styles/common.css">
-    <link rel="stylesheet" href="./styles/files.css">
-    <link rel="stylesheet" href="./styles/audio.css">
-    <link rel="stylesheet" href="./styles/uploads.css">
-    <link rel="stylesheet" href="./styles/preview.css">
-</head>
-<body>
-    <header>
-        <input type="text" placeholder="anonymous" aria-label="Uploader name">
-        <button type="button" id="theme" aria-label="Switch theme"></button>
-        <button type="button" id="upload">Upload</button>
-        <button type="button" id="download-all" disabled>Download all</button>
-        <button type="button" id="delete-all" disabled>Delete all</button>
-        <input type="file" id="picker" multiple hidden>
-    </header>
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>LanDropFlash</title>
+        <link rel="stylesheet" href="./styles/common.css" />
+        <link rel="stylesheet" href="./styles/files.css" />
+        <link rel="stylesheet" href="./styles/audio.css" />
+        <link rel="stylesheet" href="./styles/uploads.css" />
+        <link rel="stylesheet" href="./styles/preview.css" />
+    </head>
+    <body>
+        <header>
+            <input type="text" placeholder="anonymous" aria-label="Uploader name" />
+            <button type="button" id="theme" aria-label="Switch theme"></button>
+            <button type="button" id="upload">Upload</button>
+            <button type="button" id="download-all" disabled>Download all</button>
+            <button type="button" id="delete-all" disabled>Delete all</button>
+            <input type="file" id="picker" multiple hidden />
+        </header>
 
-    <main>
-        <div id="uploads"></div>
-        <ul id="files"></ul>
-        <p id="status" role="status" hidden></p>
-    </main>
+        <main>
+            <div id="uploads"></div>
+            <ul id="files"></ul>
+            <p id="status" role="status" hidden></p>
+        </main>
 
-    <section id="preview" hidden aria-labelledby="preview-name">
-        <div class="preview-bar">
-            <p id="preview-name"></p>
-            <div id="preview-player" hidden></div>
-            <div id="zoom-controls" hidden>
-                <button type="button" id="zoom-out" aria-label="Zoom out">-</button>
-                <span id="zoom-level" aria-live="polite">100%</span>
-                <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
-                <button type="button" id="zoom-reset">Reset</button>
+        <section id="preview" hidden aria-labelledby="preview-name">
+            <div class="preview-bar">
+                <p id="preview-name"></p>
+                <div id="preview-player" hidden></div>
+                <div id="zoom-controls" hidden>
+                    <button type="button" id="zoom-out" aria-label="Zoom out">-</button>
+                    <span id="zoom-level" aria-live="polite">100%</span>
+                    <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
+                    <button type="button" id="zoom-reset">Reset</button>
+                </div>
+                <div id="preview-tabs" hidden>
+                    <button type="button" id="preview-tab-text" aria-pressed="true">Text</button>
+                    <button type="button" id="preview-tab-image" aria-pressed="false">Image</button>
+                </div>
+                <button type="button" id="preview-close">Back</button>
             </div>
-            <div id="preview-tabs" hidden>
-                <button type="button" id="preview-tab-text" aria-pressed="true">Text</button>
-                <button type="button" id="preview-tab-image" aria-pressed="false">Image</button>
+            <div id="preview-body"></div>
+            <div id="preview-stage" hidden>
+                <img id="preview-image" alt="" draggable="false" />
             </div>
-            <button type="button" id="preview-close">Back</button>
-        </div>
-        <div id="preview-body"></div>
-        <div id="preview-stage" hidden>
-            <img id="preview-image" alt="" draggable="false">
-        </div>
-    </section>
+        </section>
 
-    <script type="module" src="./script/main.js"></script>
-</body>
+        <script type="module" src="./script/main.js"></script>
+    </body>
 </html>

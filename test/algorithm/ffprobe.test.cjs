@@ -27,18 +27,12 @@ describe('algorithm/ffprobe', () => {
         })
 
         it('classifies audio with attached cover art as AudioImage', () => {
-            const streams = [
-                { codec_type: 'audio' },
-                { codec_type: 'video', disposition: { attached_pic: 1 } },
-            ]
+            const streams = [{ codec_type: 'audio' }, { codec_type: 'video', disposition: { attached_pic: 1 } }]
             expect(classifyStreams(streams)).toBe('AudioImage')
         })
 
         it('keeps a real video track as Multimedia', () => {
-            const streams = [
-                { codec_type: 'audio' },
-                { codec_type: 'video', disposition: { attached_pic: 0 } },
-            ]
+            const streams = [{ codec_type: 'audio' }, { codec_type: 'video', disposition: { attached_pic: 0 } }]
             expect(classifyStreams(streams)).toBe('Multimedia')
         })
 

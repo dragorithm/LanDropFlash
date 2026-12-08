@@ -40,19 +40,15 @@ const extractCover = (content) => {
     return new Promise((resolve) => {
         let child
         try {
-            child = spawn(process.env.FFMPEG_PATH || 'ffmpeg', [
-                '-v', 'error',
-                '-i', 'pipe:0',
-                '-map', '0:v:0',
-                '-frames:v', '1',
-                '-c:v', 'mjpeg',
-                '-f', 'image2pipe',
-                'pipe:1',
-            ], {
-                stdio: ['pipe', 'pipe', 'ignore'],
-                timeout: TIMEOUT_MS,
-                killSignal: 'SIGKILL',
-            })
+            child = spawn(
+                process.env.FFMPEG_PATH || 'ffmpeg',
+                ['-v', 'error', '-i', 'pipe:0', '-map', '0:v:0', '-frames:v', '1', '-c:v', 'mjpeg', '-f', 'image2pipe', 'pipe:1'],
+                {
+                    stdio: ['pipe', 'pipe', 'ignore'],
+                    timeout: TIMEOUT_MS,
+                    killSignal: 'SIGKILL',
+                },
+            )
         } catch {
             resolve(null)
             return

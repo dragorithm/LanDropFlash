@@ -76,16 +76,15 @@ const probeMedia = (content) => {
     return new Promise((resolve) => {
         let child
         try {
-            child = spawn(process.env.FFPROBE_PATH || 'ffprobe', [
-                '-v', 'error',
-                '-show_entries', 'stream=codec_type:stream_disposition=attached_pic',
-                '-of', 'json',
-                '-i', 'pipe:0',
-            ], {
-                stdio: ['pipe', 'pipe', 'ignore'],
-                timeout: TIMEOUT_MS,
-                killSignal: 'SIGKILL',
-            })
+            child = spawn(
+                process.env.FFPROBE_PATH || 'ffprobe',
+                ['-v', 'error', '-show_entries', 'stream=codec_type:stream_disposition=attached_pic', '-of', 'json', '-i', 'pipe:0'],
+                {
+                    stdio: ['pipe', 'pipe', 'ignore'],
+                    timeout: TIMEOUT_MS,
+                    killSignal: 'SIGKILL',
+                },
+            )
         } catch {
             resolve(null)
             return

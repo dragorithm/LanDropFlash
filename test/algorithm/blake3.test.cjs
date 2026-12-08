@@ -43,14 +43,12 @@ describe('algorithm/blake3', () => {
         it('extends the digest to the requested length', () => {
             expect(hash('abc', { length: 64 })).toBe(
                 '6437b3ac38465133ffb63b75273a8db548c558465d79db03fd359c6cd5bd9d85' +
-                '1fb250ae7393f5d02813b65d521a0d492d9ba09cf7ce7f4cffd900f23374bf0b'
+                    '1fb250ae7393f5d02813b65d521a0d492d9ba09cf7ce7f4cffd900f23374bf0b',
             )
         })
 
         it('derives a key from a context string', () => {
-            expect(hash('abc', { context: 'LanDropFlash test' })).toBe(
-                '754813328d7d057a19210719cb52bc1b63662f2a9b946b0fba702a3d747f8741'
-            )
+            expect(hash('abc', { context: 'LanDropFlash test' })).toBe('754813328d7d057a19210719cb52bc1b63662f2a9b946b0fba702a3d747f8741')
         })
 
         it('keys the hash as a MAC', () => {

@@ -72,29 +72,25 @@ suite('media format classification', () => {
         directory = fs.mkdtempSync(path.join(os.tmpdir(), 'ldf-media-'))
 
         const audio = ['-f', 'lavfi', '-i', 'sine=frequency=440:duration=1']
-        const video = [
-            '-f', 'lavfi', '-i', 'testsrc=size=64x64:rate=10:duration=1',
-            '-f', 'lavfi', '-i', 'sine=frequency=440:duration=1',
-        ]
+        const video = ['-f', 'lavfi', '-i', 'testsrc=size=64x64:rate=10:duration=1', '-f', 'lavfi', '-i', 'sine=frequency=440:duration=1']
 
         fixtures = {
-            'audio-only.mp4': generate('audio-only.mp4', [
-                ...audio, '-c:a', 'aac', '-vn', '-f', 'mp4',
-            ]),
-            'audio-only.mkv': generate('audio-only.mkv', [
-                ...audio, '-c:a', 'aac', '-vn', '-f', 'matroska',
-            ]),
-            'audio-only.webm': generate('audio-only.webm', [
-                ...audio, '-c:a', 'libopus', '-vn', '-f', 'webm',
-            ]),
-            'video.mp4': generate('video.mp4', [
-                ...video, '-c:v', 'mpeg4', '-q:v', '5', '-c:a', 'aac', '-shortest', '-f', 'mp4',
-            ]),
-            'video.mkv': generate('video.mkv', [
-                ...video, '-c:v', 'mpeg4', '-q:v', '5', '-c:a', 'aac', '-shortest', '-f', 'matroska',
-            ]),
+            'audio-only.mp4': generate('audio-only.mp4', [...audio, '-c:a', 'aac', '-vn', '-f', 'mp4']),
+            'audio-only.mkv': generate('audio-only.mkv', [...audio, '-c:a', 'aac', '-vn', '-f', 'matroska']),
+            'audio-only.webm': generate('audio-only.webm', [...audio, '-c:a', 'libopus', '-vn', '-f', 'webm']),
+            'video.mp4': generate('video.mp4', [...video, '-c:v', 'mpeg4', '-q:v', '5', '-c:a', 'aac', '-shortest', '-f', 'mp4']),
+            'video.mkv': generate('video.mkv', [...video, '-c:v', 'mpeg4', '-q:v', '5', '-c:a', 'aac', '-shortest', '-f', 'matroska']),
             'video.webm': generate('video.webm', [
-                ...video, '-c:v', 'libvpx', '-b:v', '200k', '-c:a', 'libopus', '-shortest', '-f', 'webm',
+                ...video,
+                '-c:v',
+                'libvpx',
+                '-b:v',
+                '200k',
+                '-c:a',
+                'libopus',
+                '-shortest',
+                '-f',
+                'webm',
             ]),
         }
     })
@@ -138,11 +134,7 @@ suite('media format classification', () => {
             const content = fs.readFileSync(fixtures[fileName])
             const uploader = `media-${path.parse(fileName).name}-${path.extname(fileName).slice(1)}`
 
-            const { status, body } = await postUpload(
-                { file_name: fileName, uploader },
-                content,
-                fileName,
-            )
+            const { status, body } = await postUpload({ file_name: fileName, uploader }, content, fileName)
 
             expect(status).toBe(201)
             expect(body).toEqual({ message: 'File uploaded successfully' })

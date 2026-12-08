@@ -30,16 +30,13 @@ function request(method, path) {
         const server = app.listen(0, () => {
             const { port } = server.address()
             const chunks = []
-            const req = http.request(
-                { hostname: '127.0.0.1', port, path, method },
-                (res) => {
-                    res.on('data', (c) => chunks.push(c))
-                    res.on('end', () => {
-                        server.close()
-                        resolve({ status: res.statusCode, body: Buffer.concat(chunks).toString() })
-                    })
-                },
-            )
+            const req = http.request({ hostname: '127.0.0.1', port, path, method }, (res) => {
+                res.on('data', (c) => chunks.push(c))
+                res.on('end', () => {
+                    server.close()
+                    resolve({ status: res.statusCode, body: Buffer.concat(chunks).toString() })
+                })
+            })
             req.on('error', (err) => {
                 server.close()
                 reject(err)
@@ -74,9 +71,7 @@ describe('controller/delete', () => {
         it('decodes path parameters before deleting', async () => {
             await postUpload({ file_name: 'sp ace.txt', uploader: 'zhang san' }, Buffer.from('x'), 'sp ace.txt')
 
-            const encoded = '/api/delete/' +
-                encodeURIComponent('zhang san') + '/' +
-                encodeURIComponent('sp ace.txt')
+            const encoded = '/api/delete/' + encodeURIComponent('zhang san') + '/' + encodeURIComponent('sp ace.txt')
             const deleted = await request('DELETE', encoded)
             expect(deleted.status).toBe(204)
         })

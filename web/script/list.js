@@ -16,13 +16,7 @@
 
 import { fetchFiles, downloadUrl } from './api.js'
 import { audioKey, audioSlot, attachAudioPlayers } from './audio.js'
-import {
-    escapeHtml,
-    formatDate,
-    formatSize,
-    setStatus,
-    shortHash,
-} from './helpers.js'
+import { escapeHtml, formatDate, formatSize, setStatus, shortHash } from './helpers.js'
 
 /*
  * File list: row markup, redraws, image probing, digest width fitting and
@@ -149,7 +143,6 @@ const probeImages = () => {
     }
 }
 
-
 /**
  * Redraw the whole file list from a grouped map.
  *
@@ -212,9 +205,7 @@ const fitHashes = () => {
         hashMeasure.style.font = getComputedStyle(element).font
         hashMeasure.textContent = full
         const room = element.clientWidth
-        element.textContent = hashMeasure.getBoundingClientRect().width <= room
-            ? full
-            : element.dataset.short
+        element.textContent = hashMeasure.getBoundingClientRect().width <= room ? full : element.dataset.short
     }
 }
 

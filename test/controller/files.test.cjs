@@ -27,19 +27,14 @@ function getFiles() {
         const server = app.listen(0, () => {
             const { port } = server.address()
             const chunks = []
-            const req = http.request(
-                { hostname: '127.0.0.1', port, path: '/api/files', method: 'GET' },
-                (res) => {
-                    res.on('data', (c) => chunks.push(c))
-                    res.on('end', () => {
-                        server.close()
-                        const json = chunks.length
-                            ? JSON.parse(Buffer.concat(chunks).toString())
-                            : {}
-                        resolve({ status: res.statusCode, body: json })
-                    })
-                },
-            )
+            const req = http.request({ hostname: '127.0.0.1', port, path: '/api/files', method: 'GET' }, (res) => {
+                res.on('data', (c) => chunks.push(c))
+                res.on('end', () => {
+                    server.close()
+                    const json = chunks.length ? JSON.parse(Buffer.concat(chunks).toString()) : {}
+                    resolve({ status: res.statusCode, body: json })
+                })
+            })
             req.on('error', (err) => {
                 server.close()
                 reject(err)

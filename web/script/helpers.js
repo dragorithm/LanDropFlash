@@ -31,12 +31,7 @@ const status = document.getElementById('status')
  * @returns {string} Escaped text
  */
 const escapeHtml = (value) => {
-    return value
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;')
+    return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
 }
 
 /**
@@ -133,12 +128,4 @@ const parseClock = (text) => {
     return values.reduce((total, value) => total * 60 + value, 0)
 }
 
-export {
-    escapeHtml,
-    setStatus,
-    formatSize,
-    shortHash,
-    formatDate,
-    formatClock,
-    parseClock,
-}
+export { escapeHtml, setStatus, formatSize, shortHash, formatDate, formatClock, parseClock }

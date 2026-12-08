@@ -30,9 +30,7 @@ const errorController = require('./controller/error.cjs')
  * multer would otherwise throw while the middleware is being built.
  */
 const configuredMaxUploadMiB = Number(process.env.MAX_UPLOAD_MIB)
-const maxUploadMiB = Number.isSafeInteger(configuredMaxUploadMiB) && configuredMaxUploadMiB > 0
-    ? configuredMaxUploadMiB
-    : 3096
+const maxUploadMiB = Number.isSafeInteger(configuredMaxUploadMiB) && configuredMaxUploadMiB > 0 ? configuredMaxUploadMiB : 3096
 const maxBytes = maxUploadMiB * 1024 * 1024
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: maxBytes } })
 

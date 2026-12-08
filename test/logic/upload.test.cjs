@@ -113,9 +113,7 @@ describe('logic/upload', () => {
         })
 
         it('classifies an armoured .sig as Text', async () => {
-            const content = Buffer.from(
-                '-----BEGIN PGP SIGNATURE-----\n\niQIzBAABCAAdFiEE\n-----END PGP SIGNATURE-----\n'
-            )
+            const content = Buffer.from('-----BEGIN PGP SIGNATURE-----\n\niQIzBAABCAAdFiEE\n-----END PGP SIGNATURE-----\n')
             addFile('armoured.sig', 'type-armoured-sig', errors, content)
             await fillDetails('armoured.sig', 'type-armoured-sig', content, errors)
 

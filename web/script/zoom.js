@@ -130,14 +130,18 @@ const endPan = (event) => {
  * Wire the zoom buttons, the wheel, dragging and the double click.
  */
 export const initZoom = () => {
-    previewStage.addEventListener('wheel', (event) => {
-        event.preventDefault()
-        const rect = previewStage.getBoundingClientRect()
-        const pointX = event.clientX - rect.left - rect.width / 2
-        const pointY = event.clientY - rect.top - rect.height / 2
-        const factor = event.deltaY < 0 ? 1.15 : 1 / 1.15
-        zoomTo(zoomScale * factor, pointX, pointY)
-    }, { passive: false })
+    previewStage.addEventListener(
+        'wheel',
+        (event) => {
+            event.preventDefault()
+            const rect = previewStage.getBoundingClientRect()
+            const pointX = event.clientX - rect.left - rect.width / 2
+            const pointY = event.clientY - rect.top - rect.height / 2
+            const factor = event.deltaY < 0 ? 1.15 : 1 / 1.15
+            zoomTo(zoomScale * factor, pointX, pointY)
+        },
+        { passive: false },
+    )
 
     previewStage.addEventListener('pointerdown', (event) => {
         if (zoomScale <= ZOOM_MIN || event.button !== 0) {

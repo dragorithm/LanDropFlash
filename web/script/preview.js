@@ -56,9 +56,7 @@ const findInlinePlayer = (uploader, name, date) => {
         if (player.closest('#preview-player')) {
             continue
         }
-        if (player.dataset.uploader === uploader
-            && player.dataset.name === name
-            && player.dataset.date === String(date)) {
+        if (player.dataset.uploader === uploader && player.dataset.name === name && player.dataset.date === String(date)) {
             return player
         }
     }
@@ -124,12 +122,7 @@ const openAudioImagePreview = (uploader, name) => {
     const wasPlaying = sharedAudio ? !sharedAudio.paused : false
     previewInlinePlayer = sharedAudio ? inlinePlayer : null
     if (!previewPlayer) {
-        previewPlayer = createAudioPlayer(
-            uploader,
-            name,
-            previewFile.date,
-            sharedAudio || undefined,
-        )
+        previewPlayer = createAudioPlayer(uploader, name, previewFile.date, sharedAudio || undefined)
         previewPlayerSlot.replaceChildren(previewPlayer)
     }
     previewPlayerSlot.hidden = false

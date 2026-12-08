@@ -33,11 +33,17 @@ const addRecord = (name, type, content) => {
     const errors = []
     store.add(name, 'cover-user', errors, content)
     if (type) {
-        store.updateDetails(name, 'cover-user', {
-            type,
-            hash: 'hash',
-            size: content.length,
-        }, content, errors)
+        store.updateDetails(
+            name,
+            'cover-user',
+            {
+                type,
+                hash: 'hash',
+                size: content.length,
+            },
+            content,
+            errors,
+        )
     }
 }
 

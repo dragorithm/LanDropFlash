@@ -172,12 +172,4 @@ const deleteFile = async (uploader, name) => {
     }
 }
 
-export {
-    fetchFiles,
-    uploadFile,
-    deleteAllFiles,
-    downloadUrl,
-    coverUrl,
-    fetchText,
-    deleteFile,
-}
+export { fetchFiles, uploadFile, deleteAllFiles, downloadUrl, coverUrl, fetchText, deleteFile }

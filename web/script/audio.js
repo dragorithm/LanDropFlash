@@ -118,33 +118,57 @@ const createAudioPlayer = (uploader, name, date, audio = document.createElement(
     const listeners = new AbortController()
     const { signal } = listeners
 
-    audio.addEventListener('loadedmetadata', () => {
-        duration = Number.isFinite(audio.duration) ? audio.duration : 0
-        seek.disabled = duration <= 0
-        paintTime()
-    }, { signal })
-    audio.addEventListener('timeupdate', () => {
-        paintTime()
-    }, { signal })
-    audio.addEventListener('play', () => {
-        toggle.textContent = 'Pause'
-        toggle.setAttribute('aria-label', `Pause ${name}`)
-    }, { signal })
-    audio.addEventListener('pause', () => {
-        toggle.textContent = 'Play'
-        toggle.setAttribute('aria-label', `Play ${name}`)
-    }, { signal })
-    audio.addEventListener('ended', () => {
-        toggle.textContent = 'Play'
-        toggle.setAttribute('aria-label', `Play ${name}`)
-        paintTime()
-    }, { signal })
-    audio.addEventListener('error', () => {
-        toggle.disabled = true
-        seek.disabled = true
-        current.disabled = true
-        durationLabel.textContent = 'Cannot play'
-    }, { signal })
+    audio.addEventListener(
+        'loadedmetadata',
+        () => {
+            duration = Number.isFinite(audio.duration) ? audio.duration : 0
+            seek.disabled = duration <= 0
+            paintTime()
+        },
+        { signal },
+    )
+    audio.addEventListener(
+        'timeupdate',
+        () => {
+            paintTime()
+        },
+        { signal },
+    )
+    audio.addEventListener(
+        'play',
+        () => {
+            toggle.textContent = 'Pause'
+            toggle.setAttribute('aria-label', `Pause ${name}`)
+        },
+        { signal },
+    )
+    audio.addEventListener(
+        'pause',
+        () => {
+            toggle.textContent = 'Play'
+            toggle.setAttribute('aria-label', `Play ${name}`)
+        },
+        { signal },
+    )
+    audio.addEventListener(
+        'ended',
+        () => {
+            toggle.textContent = 'Play'
+            toggle.setAttribute('aria-label', `Play ${name}`)
+            paintTime()
+        },
+        { signal },
+    )
+    audio.addEventListener(
+        'error',
+        () => {
+            toggle.disabled = true
+            seek.disabled = true
+            current.disabled = true
+            durationLabel.textContent = 'Cannot play'
+        },
+        { signal },
+    )
 
     toggle.addEventListener('click', () => {
         if (audio.paused) {
@@ -269,11 +293,4 @@ const attachAudioPlayers = (list, existing) => {
     }
 }
 
-export {
-    audioSlot,
-    audioKey,
-    attachAudioPlayers,
-    createAudioPlayer,
-    disposeAudioPlayer,
-    releaseAudioPlayer,
-}
+export { audioSlot, audioKey, attachAudioPlayers, createAudioPlayer, disposeAudioPlayer, releaseAudioPlayer }

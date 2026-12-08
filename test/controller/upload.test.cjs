@@ -39,29 +39,19 @@ describe('controller/upload', () => {
 
     describe('POST /api/upload — validation errors', () => {
         it('returns 400 when file_name is missing', async () => {
-            const { status, body } = await postUpload(
-                { uploader: 'alice' },
-                Buffer.from('content'),
-                'f.txt',
-            )
+            const { status, body } = await postUpload({ uploader: 'alice' }, Buffer.from('content'), 'f.txt')
             expect(status).toBe(400)
             expect(body.error).toMatch(/missing required fields/i)
         })
 
         it('returns 400 when uploader is missing', async () => {
-            const { status, body } = await postUpload(
-                { file_name: 'photo.png' },
-                Buffer.from('content'),
-                'f.txt',
-            )
+            const { status, body } = await postUpload({ file_name: 'photo.png' }, Buffer.from('content'), 'f.txt')
             expect(status).toBe(400)
             expect(body.error).toMatch(/missing required fields/i)
         })
 
         it('returns 400 when no file is attached', async () => {
-            const { status, body } = await postUpload(
-                { file_name: 'f.txt', uploader: 'alice' },
-            )
+            const { status, body } = await postUpload({ file_name: 'f.txt', uploader: 'alice' })
             expect(status).toBe(400)
             expect(body.error).toMatch(/must be attached/i)
         })

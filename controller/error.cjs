@@ -45,9 +45,7 @@ const describe = (error) => {
         return { status: 400, message: 'Malformed JSON body' }
     }
 
-    const status = Number.isInteger(error.status)
-        ? error.status
-        : Number.isInteger(error.statusCode) ? error.statusCode : 500
+    const status = Number.isInteger(error.status) ? error.status : Number.isInteger(error.statusCode) ? error.statusCode : 500
     if (status >= 400 && status < 500) {
         return { status, message: error.expose ? error.message : 'Request rejected' }
     }

@@ -41,9 +41,7 @@ describe('logic/files', () => {
                 { name: 'x.pdf', date: expect.any(Number), type: 'File' },
                 { name: 'y.pdf', date: expect.any(Number), type: 'File' },
             ])
-            expect(result['logic-list-bob']).toEqual([
-                { name: 'z.txt', date: expect.any(Number), type: 'File' },
-            ])
+            expect(result['logic-list-bob']).toEqual([{ name: 'z.txt', date: expect.any(Number), type: 'File' }])
         })
 
         it('exposes the digest and size once they are filled in', async () => {

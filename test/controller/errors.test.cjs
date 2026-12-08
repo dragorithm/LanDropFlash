@@ -85,11 +85,7 @@ describe('controller/error', () => {
     it('answers an oversized upload with a JSON 413', async () => {
         const content = Buffer.alloc(2 * 1024 * 1024, 0x61)
 
-        const { status, body } = await postUpload(
-            { file_name: 'big.bin', uploader: 'error-eve' },
-            content,
-            'big.bin',
-        )
+        const { status, body } = await postUpload({ file_name: 'big.bin', uploader: 'error-eve' }, content, 'big.bin')
 
         expect(status).toBe(413)
         expect(body).toEqual({ error: 'File exceeds the maximum allowed size' })

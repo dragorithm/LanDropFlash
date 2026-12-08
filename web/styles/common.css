@@ -71,7 +71,9 @@ body {
     min-height: 100vh;
     box-sizing: border-box;
     padding: 1rem;
-    font: 1rem/1.5 system-ui, sans-serif;
+    font:
+        1rem/1.5 system-ui,
+        sans-serif;
     color: var(--ink);
     background: var(--paper);
 }

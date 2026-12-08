@@ -29,15 +29,12 @@ const postUpload = require('./helpers.cjs')
 function request(port, method, path) {
     return new Promise((resolve, reject) => {
         const chunks = []
-        const req = http.request(
-            { hostname: '127.0.0.1', port, path, method },
-            (res) => {
-                res.on('data', (c) => chunks.push(c))
-                res.on('end', () => {
-                    resolve({ status: res.statusCode, body: Buffer.concat(chunks).toString() })
-                })
-            },
-        )
+        const req = http.request({ hostname: '127.0.0.1', port, path, method }, (res) => {
+            res.on('data', (c) => chunks.push(c))
+            res.on('end', () => {
+                resolve({ status: res.statusCode, body: Buffer.concat(chunks).toString() })
+            })
+        })
         req.on('error', reject)
         req.end()
     })
@@ -46,16 +43,8 @@ function request(port, method, path) {
 describe('controller/delete-all', () => {
     describe('DELETE /api/delete/all', () => {
         it('removes every file and returns 204 without a body', async () => {
-            await postUpload(
-                { file_name: 'bulk-one.txt', uploader: 'bulk-carol' },
-                Buffer.from('one'),
-                'bulk-one.txt'
-            )
-            await postUpload(
-                { file_name: 'bulk-two.txt', uploader: 'bulk-dave' },
-                Buffer.from('two'),
-                'bulk-two.txt'
-            )
+            await postUpload({ file_name: 'bulk-one.txt', uploader: 'bulk-carol' }, Buffer.from('one'), 'bulk-one.txt')
+            await postUpload({ file_name: 'bulk-two.txt', uploader: 'bulk-dave' }, Buffer.from('two'), 'bulk-two.txt')
 
             const server = app.listen(0)
             const { port } = server.address()

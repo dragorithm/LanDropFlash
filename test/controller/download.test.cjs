@@ -31,7 +31,13 @@ function getDownload(uploader, name, headers = {}) {
             const { port } = server.address()
             const chunks = []
             const req = http.request(
-                { hostname: '127.0.0.1', port, path: `/api/download/${encodeURIComponent(uploader)}/${encodeURIComponent(name)}`, method: 'GET', headers },
+                {
+                    hostname: '127.0.0.1',
+                    port,
+                    path: `/api/download/${encodeURIComponent(uploader)}/${encodeURIComponent(name)}`,
+                    method: 'GET',
+                    headers,
+                },
                 (res) => {
                     res.on('data', (c) => chunks.push(c))
                     res.on('end', () => {

@@ -28,20 +28,17 @@ function get(path) {
         const server = app.listen(0, () => {
             const { port } = server.address()
             const chunks = []
-            const req = http.request(
-                { hostname: '127.0.0.1', port, path, method: 'GET' },
-                (res) => {
-                    res.on('data', (chunk) => chunks.push(chunk))
-                    res.on('end', () => {
-                        server.close()
-                        resolve({
-                            status: res.statusCode,
-                            headers: res.headers,
-                            body: Buffer.concat(chunks).toString(),
-                        })
+            const req = http.request({ hostname: '127.0.0.1', port, path, method: 'GET' }, (res) => {
+                res.on('data', (chunk) => chunks.push(chunk))
+                res.on('end', () => {
+                    server.close()
+                    resolve({
+                        status: res.statusCode,
+                        headers: res.headers,
+                        body: Buffer.concat(chunks).toString(),
                     })
-                },
-            )
+                })
+            })
             req.on('error', (err) => {
                 server.close()
                 reject(err)
