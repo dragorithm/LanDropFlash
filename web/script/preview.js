@@ -114,7 +114,8 @@ export const openPreview = async (uploader, name, type, date) => {
     previewTabText.setAttribute('aria-pressed', 'false')
     previewTabImage.setAttribute('aria-pressed', 'false')
     previewFullscreenButton.hidden = !FULLSCREEN_TYPES.has(type)
-    previewEditorButton.hidden = !(type === 'Text' && uploader === currentUploader())
+    previewEditorButton.hidden = type !== 'Text'
+    previewEditorButton.textContent = uploader === currentUploader() ? 'Edit' : 'Fork'
     previewEditorButton.disabled = true
     setFullscreen(false)
 
