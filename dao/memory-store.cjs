@@ -145,7 +145,8 @@ const list = () => {
  * @param {string} fileName  - Name of the file
  * @param {string} uploader  - Identifier of the uploader
  * @param {Array<string>} errors - Collects error messages on failure
- * @returns {{fileName: string, uploader: string, content: Buffer, type: string}|null} The record, or `null` if not found
+ * @returns {{fileName: string, uploader: string, content: Buffer, type: string,
+ *   cover: Buffer|null|undefined}|null} The record, or `null` if not found
  */
 const get = (fileName, uploader, errors) => {
     const file = find(fileName, uploader)
@@ -153,7 +154,28 @@ const get = (fileName, uploader, errors) => {
         errors.push('file not found for the given name and uploader')
         return null
     }
-    return { fileName, uploader, content: file.buffer, type: file.type }
+    return { fileName, uploader, content: file.buffer, type: file.type, cover: file.cover }
+}
+
+/**
+ * Cache extracted cover art on a record.
+ *
+ * The content check makes a late extraction harmless if the file was replaced
+ * while ffmpeg was running.
+ *
+ * @param {string} fileName - Name of the file
+ * @param {string} uploader - Identifier of the uploader
+ * @param {Buffer} content - Content the cover belongs to
+ * @param {Buffer|null} cover - Extracted JPEG bytes, or `null` on failure
+ * @returns {boolean} `true` if the cover was stored
+ */
+const updateCover = (fileName, uploader, content, cover) => {
+    const file = find(fileName, uploader)
+    if (!file || file.buffer !== content) {
+        return false
+    }
+    file.cover = cover
+    return true
 }
 
 /**
@@ -170,7 +192,7 @@ const removeAll = () => {
     return count
 }
 
-const memoryStore = { add, updateDetails, remove, removeAll, list, get }
+const memoryStore = { add, updateDetails, updateCover, remove, removeAll, list, get }
 
 Object.freeze(memoryStore)
 

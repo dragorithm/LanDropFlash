@@ -36,7 +36,15 @@ const getCover = async (fileName, uploader, errors) => {
         return null
     }
 
+    if (record.cover !== undefined) {
+        if (record.cover === null) {
+            errors.push('cover art could not be extracted')
+        }
+        return record.cover
+    }
+
     const cover = await extractCover(record.content)
+    store.updateCover(fileName, uploader, record.content, cover || null)
     if (!cover) {
         errors.push('cover art could not be extracted')
         return null

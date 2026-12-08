@@ -127,6 +127,32 @@ describe('controller/cover', () => {
         expect(JSON.parse(response.body.toString())).toEqual({ error: 'cover art could not be extracted' })
     })
 
+    it('reuses cached cover art on later requests', async () => {
+        const content = Buffer.from('audio bytes')
+        const cover = Buffer.from([0xff, 0xd8, 0xff, 0xd9])
+        addRecord('cached.mp3', 'AudioImage', content)
+        extractCover.mockResolvedValue(cover)
+
+        const first = await getCover('cover-user', 'cached.mp3')
+        const second = await getCover('cover-user', 'cached.mp3')
+
+        expect(first.body).toEqual(cover)
+        expect(second.body).toEqual(cover)
+        expect(extractCover).toHaveBeenCalledTimes(1)
+    })
+
+    it('caches a failed extraction', async () => {
+        addRecord('broken.mp3', 'AudioImage', Buffer.from('audio bytes'))
+        extractCover.mockResolvedValue(null)
+
+        const first = await getCover('cover-user', 'broken.mp3')
+        const second = await getCover('cover-user', 'broken.mp3')
+
+        expect(first.status).toBe(404)
+        expect(second.status).toBe(404)
+        expect(extractCover).toHaveBeenCalledTimes(1)
+    })
+
     it('returns 404 when the file does not exist', async () => {
         const response = await getCover('cover-user', 'missing.mp3')
 

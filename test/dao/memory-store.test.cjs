@@ -146,6 +146,36 @@ describe('dao/memory-store', () => {
         })
     })
 
+    describe('updateCover', () => {
+        it('caches cover art for the current content', () => {
+            const content = Buffer.from('audio')
+            const cover = Buffer.from('jpeg')
+            store.add('cover.mp3', 'cover-basic', errors, content)
+
+            const updated = store.updateCover('cover.mp3', 'cover-basic', content, cover)
+
+            expect(updated).toBe(true)
+            expect(store.get('cover.mp3', 'cover-basic', errors).cover).toEqual(cover)
+        })
+
+        it('drops a cover when the stored content has been replaced', () => {
+            const first = Buffer.from('first')
+            const second = Buffer.from('second')
+            store.add('cover-race.mp3', 'cover-race', errors, first)
+            store.add('cover-race.mp3', 'cover-race', errors, second)
+
+            const updated = store.updateCover('cover-race.mp3', 'cover-race', first, Buffer.from('stale'))
+
+            expect(updated).toBe(false)
+            expect(store.get('cover-race.mp3', 'cover-race', errors).cover).toBeUndefined()
+        })
+
+        it('reports a missing file', () => {
+            const updated = store.updateCover('ghost.mp3', 'cover-missing', Buffer.from('x'), Buffer.from('y'))
+            expect(updated).toBe(false)
+        })
+    })
+
     describe('remove', () => {
         it('removes an existing record and returns true', () => {
             store.add('doc.txt', 'remove-basic', errors)

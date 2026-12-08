@@ -64,6 +64,15 @@ function File(buffer) {
      * @type {number|undefined}
      */
     this.size = undefined
+
+    /**
+     * Extracted cover art, cached after the first request. `undefined` means
+     * extraction has not been attempted, `null` means it failed, and a Buffer
+     * holds the JPEG bytes.
+     *
+     * @type {Buffer|null|undefined}
+     */
+    this.cover = undefined
 }
 
 module.exports = File
