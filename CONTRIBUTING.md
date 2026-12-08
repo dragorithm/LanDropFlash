@@ -2,8 +2,10 @@
 
 ## Commit Convention
 
-This project uses [Conventional Commits](https://www.conventionalcommits.org/).  
-Every commit message must start with the following structure:
+This project follows the [Conventional Commits](https://www.conventionalcommits.org/)
+message format, but uses a project-specific type list: `security` and `defect`
+replace the conventional `fix` type. Every commit message must start with the
+following structure:
 
 ```text
 <type>(<scope>): <description>
@@ -15,12 +17,15 @@ Every commit message must start with the following structure:
 | Type       | Usage                                |
 | ---------- | ------------------------------------ |
 | `feat`     | A new feature                        |
-| `fix`      | A bug fix                            |
+| `security` | Security fixes and hardening         |
+| `defect`   | A defect fix                         |
 | `perf`     | A performance improvement            |
 | `docs`     | Documentation changes                |
 | `refactor` | Code refactoring                     |
 | `test`     | Adding or updating tests             |
 | `chore`    | Dependency / configuration / tooling |
+
+`security` and `defect` replace the usual `fix` type: use `security` for security fixes and hardening, and `defect` for ordinary bug fixes.
 
 **Language constraint**: commit messages must be written in **British English (en-GB)**.
 
@@ -28,7 +33,7 @@ Examples:
 
 ```text
 feat(upload): support uploading multiple files
-fix(upload): allow empty files to be uploaded
+defect(upload): allow empty files to be uploaded
 docs(api): add an example response for the upload endpoint
 chore: update the pnpm version
 ```

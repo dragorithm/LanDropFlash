@@ -2,7 +2,8 @@
 
 ## 提交规范
 
-本项目遵循 Conventional Commits 规范，提交信息首行格式如下：
+本项目采用 [Conventional Commits](https://www.conventionalcommits.org/) 的消息结构，
+但使用项目自定义的类型：`security` 与 `defect` 取代常规的 `fix`。提交信息首行格式如下：
 
 ```text
 <type>(<scope>): <description>
@@ -14,12 +15,15 @@
 | 类型       | 用途                           |
 | ---------- | ------------------------------ |
 | `feat`     | 新增功能                       |
-| `fix`      | 修复问题                       |
+| `security` | 安全修复与加固                 |
+| `defect`   | 修复缺陷                       |
 | `perf`     | 性能优化                       |
 | `docs`     | 更新文档                       |
 | `refactor` | 重构代码                       |
 | `test`     | 新增或修改测试                 |
 | `chore`    | 更新依赖、项目配置等维护性工作 |
+
+> `security` 与 `defect` 取代常见的 `fix`：安全修复与加固使用 `security`，普通缺陷修复使用 `defect`。
 
 > **注意**：提交信息应使用英式英语书写。
 
@@ -27,7 +31,7 @@
 
 ```text
 feat(upload): support uploading multiple files
-fix(upload): allow empty files to be uploaded
+defect(upload): allow empty files to be uploaded
 docs(api): add an example response for the upload endpoint
 chore: update the pnpm version
 ```

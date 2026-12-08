@@ -39,7 +39,9 @@ download, and share files through a simple web interface.
 
 ### Commit Convention
 
-Follow [Conventional Commits](https://www.conventionalcommits.org/):
+Follow the [Conventional Commits](https://www.conventionalcommits.org/) format,
+with the project-specific type list below (`security` and `defect` replace the
+conventional `fix` type):
 
 ```
 <type>(<scope>): <description>
@@ -51,12 +53,15 @@ Follow [Conventional Commits](https://www.conventionalcommits.org/):
 | Type       | Usage                                |
 | ---------- | ------------------------------------ |
 | `feat`     | A new feature                        |
-| `fix`      | A bug fix                            |
+| `security` | Security fixes and hardening         |
+| `defect`   | A defect fix                         |
 | `perf`     | A performance improvement            |
 | `docs`     | Documentation changes                |
 | `refactor` | Code refactoring                     |
 | `test`     | Adding or updating tests             |
 | `chore`    | Dependency / configuration / tooling |
+
+`security` and `defect` replace the usual `fix` type: use `security` for security fixes and hardening, and `defect` for ordinary bug fixes.
 
 **Language constraint**: commit messages must be written in **British English (en-GB)**.
 
@@ -64,7 +69,7 @@ Examples:
 
 ```text
 feat(upload): support uploading multiple files
-fix(upload): allow empty files to be uploaded
+defect(upload): allow empty files to be uploaded
 docs(api): add an example response for the upload endpoint
 chore: update the pnpm version
 ```
