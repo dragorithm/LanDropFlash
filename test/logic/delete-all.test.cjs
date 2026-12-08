@@ -14,17 +14,17 @@
  * limitations under the License.
  */
 
-const { addFile } = require('../../logic/upload.cjs')
-const listFiles = require('../../logic/files.cjs')
+const { add } = require('../../logic/upload.cjs')
+const list = require('../../logic/files.cjs')
 const deleteAll = require('../../logic/delete-all.cjs')
 
 describe('logic/delete-all', () => {
     it('removes every stored file and returns the count', () => {
-        addFile('one.txt', 'all-dave', [])
-        addFile('two.txt', 'all-erin', [])
+        add('one.txt', 'all-dave', [])
+        add('two.txt', 'all-erin', [])
 
         expect(deleteAll()).toBe(2)
-        expect(listFiles()).toEqual({})
+        expect(list()).toEqual({})
     })
 
     it('returns 0 when the store is already empty', () => {

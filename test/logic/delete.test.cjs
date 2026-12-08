@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-const { addFile } = require('../../logic/upload.cjs')
+const { add } = require('../../logic/upload.cjs')
 const removeFile = require('../../logic/delete.cjs')
 
 describe('logic/delete', () => {
@@ -26,7 +26,7 @@ describe('logic/delete', () => {
     })
 
     it('removes an existing file and returns true', () => {
-        addFile('delete-me.txt', 'delete-dave', errors)
+        add('delete-me.txt', 'delete-dave', errors)
         const result = removeFile('delete-me.txt', 'delete-dave', errors)
         expect(result).toBe(true)
         expect(errors).toHaveLength(0)
@@ -40,14 +40,14 @@ describe('logic/delete', () => {
     })
 
     it('returns false when only the uploader differs', () => {
-        addFile('only-alice.txt', 'delete-alice', errors)
+        add('only-alice.txt', 'delete-alice', errors)
         const result = removeFile('only-alice.txt', 'delete-bob', errors)
         expect(result).toBe(false)
         expect(errors).toHaveLength(1)
     })
 
     it('returns false when removing a twice-removed record', () => {
-        addFile('twice.txt', 'delete-eve', errors)
+        add('twice.txt', 'delete-eve', errors)
         expect(removeFile('twice.txt', 'delete-eve', errors)).toBe(true)
         expect(removeFile('twice.txt', 'delete-eve', errors)).toBe(false)
     })

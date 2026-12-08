@@ -20,7 +20,7 @@ const store = require('../dao/memory-store.cjs')
 const logger = require('../logger.cjs')
 const FileType = require('../structure/file-type.cjs')
 const hashAsync = require('../algorithm/hash-async.cjs')
-const { probeMedia } = require('../algorithm/ffprobe.cjs')
+const { classify } = require('../algorithm/ffprobe.cjs')
 const { isText } = require('istextorbinary')
 
 /*
@@ -93,7 +93,7 @@ const detectType = (fileName, content) => {
 const fillDetails = async (fileName, uploader, content, errors) => {
     let type = detectType(fileName, content)
     if (type === FileType.file && isMedia(fileName)) {
-        type = (await probeMedia(content)) || type
+        type = (await classify(content)) || type
     }
     const details = { type, ...(await hashAsync(content)) }
     const stored = store.updateDetails(fileName, uploader, details, content, errors)
@@ -121,10 +121,10 @@ const fillDetails = async (fileName, uploader, content, errors) => {
  * @param {Buffer} [content] - Raw file content
  * @returns {boolean} `true` if the record was added, `false` otherwise
  */
-const addFile = (fileName, uploader, errors, content) => {
+const add = (fileName, uploader, errors, content) => {
     return store.add(fileName, uploader, errors, content)
 }
 
-const upload = { addFile, fillDetails, detectType }
+const upload = { add, fillDetails, detectType }
 Object.freeze(upload)
 module.exports = upload

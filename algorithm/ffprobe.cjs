@@ -72,7 +72,7 @@ const classifyStreams = (streams) => {
  * @param {Buffer} content - Raw file content
  * @returns {Promise<'Audio'|'AudioImage'|'Multimedia'|null>} Classified kind, or `null`
  */
-const probeMedia = (content) => {
+const classify = (content) => {
     return new Promise((resolve) => {
         let child
         try {
@@ -137,4 +137,4 @@ const probeMedia = (content) => {
     })
 }
 
-module.exports = Object.freeze({ probeMedia, classifyStreams })
+module.exports = Object.freeze({ classify, classifyStreams })

@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 const logger = require('../logger.cjs')
-const { addFile, fillDetails } = require('../logic/upload.cjs')
+const { add, fillDetails } = require('../logic/upload.cjs')
 
 /**
  * Handle `POST /api/upload`.
@@ -44,7 +44,7 @@ const upload = (req, res) => {
 
     const errors = []
     const content = req.file.buffer
-    const ok = addFile(fileName, uploader, errors, content)
+    const ok = add(fileName, uploader, errors, content)
     if (!ok) {
         res.status(400).json({ error: errors.join('; ') })
         return

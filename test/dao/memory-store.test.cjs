@@ -47,7 +47,7 @@ describe('dao/memory-store', () => {
 
         it('records the upload date but leaves details unknown', () => {
             store.add('dated.txt', 'add-dated', errors)
-            const [entry] = store.listFiles()['add-dated']
+            const [entry] = store.list()['add-dated']
             expect(typeof entry.date).toBe('number')
             expect(entry.hash).toBeUndefined()
             expect(entry.size).toBeUndefined()
@@ -69,7 +69,7 @@ describe('dao/memory-store', () => {
 
             expect(updated).toBe(true)
             expect(errors).toHaveLength(0)
-            expect(store.listFiles()['update-basic']).toEqual([
+            expect(store.list()['update-basic']).toEqual([
                 { name: 'details.txt', date: expect.any(Number), type: 'Text', hash: 'abc123', size: 5 },
             ])
         })
@@ -83,7 +83,7 @@ describe('dao/memory-store', () => {
             const updated = store.updateDetails('race.txt', 'update-race', { hash: 'stale', size: first.length }, first, errors)
 
             expect(updated).toBe(false)
-            expect(store.listFiles()['update-race'][0].hash).toBeUndefined()
+            expect(store.list()['update-race'][0].hash).toBeUndefined()
         })
 
         it('reports a missing file', () => {
@@ -94,9 +94,9 @@ describe('dao/memory-store', () => {
         })
     })
 
-    describe('listFiles', () => {
+    describe('list', () => {
         it('returns an object keyed by uploader', () => {
-            const result = store.listFiles()
+            const result = store.list()
             expect(result).toEqual(expect.any(Object))
         })
 
@@ -105,7 +105,7 @@ describe('dao/memory-store', () => {
             store.add('b.txt', 'list-alice', errors)
             store.add('c.txt', 'list-bob', errors)
 
-            const result = store.listFiles()
+            const result = store.list()
             expect(result['list-alice']).toEqual([
                 { name: 'a.txt', date: expect.any(Number), type: 'File' },
                 { name: 'b.txt', date: expect.any(Number), type: 'File' },
@@ -116,7 +116,7 @@ describe('dao/memory-store', () => {
         it('removes an uploader entry when all their files are removed', () => {
             store.add('tmp.txt', 'list-eve', errors)
             store.remove('tmp.txt', 'list-eve', errors)
-            expect(store.listFiles()['list-eve']).toBeUndefined()
+            expect(store.list()['list-eve']).toBeUndefined()
         })
     })
 
@@ -199,7 +199,7 @@ describe('dao/memory-store', () => {
             store.add('c.txt', 'all-bob', errors)
 
             expect(store.removeAll()).toBe(3)
-            expect(store.listFiles()).toEqual({})
+            expect(store.list()).toEqual({})
         })
 
         it('returns 0 when the store is already empty', () => {

@@ -84,7 +84,7 @@ Express 路由处理器。校验输入，调用 logic 层，发送 HTTP 响应�
 | 端点                          | Controller                  | Logic                  | DAO 调用    |
 | ----------------------------- | --------------------------- | ---------------------- | ----------- |
 | `POST /api/upload`            | `controller/upload.cjs`     | `logic/upload.cjs`     | `add`       |
-| `GET /api/files`              | `controller/files.cjs`      | `logic/files.cjs`      | `listFiles` |
+| `GET /api/files`              | `controller/files.cjs`      | `logic/files.cjs`      | `list`      |
 | `GET /api/download/:u/:name`  | `controller/download.cjs`   | `logic/download.cjs`   | `get`       |
 | `GET /api/cover/:u/:name`     | `controller/cover.cjs`      | `logic/cover.cjs`      | `get`       |
 | `DELETE /api/delete/:u/:name` | `controller/delete.cjs`     | `logic/delete.cjs`     | `remove`    |

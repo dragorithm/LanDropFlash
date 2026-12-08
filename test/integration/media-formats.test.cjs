@@ -110,7 +110,7 @@ suite('media format classification', () => {
      */
     const waitForType = async (uploader, name) => {
         for (let attempt = 0; attempt < 100; attempt++) {
-            const entries = store.listFiles()[uploader] || []
+            const entries = store.list()[uploader] || []
             const entry = entries.find((file) => file.name === name)
             if (entry && entry.type !== 'File') {
                 return entry

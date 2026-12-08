@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-const { addFile } = require('../../logic/upload.cjs')
+const { add } = require('../../logic/upload.cjs')
 const getFile = require('../../logic/download.cjs')
 
 describe('logic/download', () => {
@@ -28,7 +28,7 @@ describe('logic/download', () => {
     describe('getFile', () => {
         it('retrieves a stored file via the logic layer', () => {
             const content = Buffer.from('file data')
-            addFile('notes.txt', 'alice', errors, content)
+            add('notes.txt', 'alice', errors, content)
             const record = getFile('notes.txt', 'alice', errors)
             expect(record).not.toBeNull()
             expect(record.fileName).toBe('notes.txt')
@@ -42,7 +42,7 @@ describe('logic/download', () => {
         })
 
         it('returns null when only the uploader differs', () => {
-            addFile('mine.txt', 'alice', errors)
+            add('mine.txt', 'alice', errors)
             errors = []
             const record = getFile('mine.txt', 'bob', errors)
             expect(record).toBeNull()

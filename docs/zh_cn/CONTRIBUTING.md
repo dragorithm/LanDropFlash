@@ -111,8 +111,11 @@ module.exports = getFile
 当模块导出多个成员时，用冻结对象统一导出，防止调用方意外添加、删除或替换导出的成员：
 
 ```js
-module.exports = Object.freeze({ add, remove, listFiles, get })
+module.exports = Object.freeze({ add, remove, list, get })
 ```
+
+多成员模块内，方法名不要重复模块名已经表达的含义：用 `store.list()` 而不是 `store.listFiles()`，
+用 `upload.add()` 而不是 `upload.addFile()`。
 
 ## 文件列表刷新
 

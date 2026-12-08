@@ -24,7 +24,7 @@ const store = require('../dao/memory-store.cjs')
  * @returns {Object<string, string[]>} A map from uploader name to an array of file names
  */
 const listFiles = () => {
-    return store.listFiles()
+    return store.list()
 }
 
 module.exports = listFiles

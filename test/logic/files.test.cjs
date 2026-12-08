@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-const { addFile, fillDetails } = require('../../logic/upload.cjs')
-const listFiles = require('../../logic/files.cjs')
+const { add, fillDetails } = require('../../logic/upload.cjs')
+const list = require('../../logic/files.cjs')
 
 describe('logic/files', () => {
     /** @type {string[]} */
@@ -25,18 +25,18 @@ describe('logic/files', () => {
         errors = []
     })
 
-    describe('listFiles', () => {
+    describe('list', () => {
         it('returns an object with uploader keys', () => {
-            const result = listFiles()
+            const result = list()
             expect(result).toEqual(expect.any(Object))
         })
 
         it('groups file summaries by uploader via the logic layer', () => {
-            addFile('x.pdf', 'logic-list-alice', errors)
-            addFile('y.pdf', 'logic-list-alice', errors)
-            addFile('z.txt', 'logic-list-bob', errors)
+            add('x.pdf', 'logic-list-alice', errors)
+            add('y.pdf', 'logic-list-alice', errors)
+            add('z.txt', 'logic-list-bob', errors)
 
-            const result = listFiles()
+            const result = list()
             expect(result['logic-list-alice']).toEqual([
                 { name: 'x.pdf', date: expect.any(Number), type: 'File' },
                 { name: 'y.pdf', date: expect.any(Number), type: 'File' },
@@ -46,10 +46,10 @@ describe('logic/files', () => {
 
         it('exposes the digest and size once they are filled in', async () => {
             const content = Buffer.from('hello')
-            addFile('hashed.txt', 'logic-hash', errors, content)
+            add('hashed.txt', 'logic-hash', errors, content)
             expect(await fillDetails('hashed.txt', 'logic-hash', content, errors)).toBe(true)
 
-            const [entry] = listFiles()['logic-hash']
+            const [entry] = list()['logic-hash']
             expect(entry.hash).toHaveLength(64)
             expect(entry.size).toBe(content.length)
         })

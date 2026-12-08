@@ -119,8 +119,12 @@ When a module exposes multiple members, export them as a frozen object to
 prevent the caller from accidentally adding, deleting or replacing members:
 
 ```js
-module.exports = Object.freeze({ add, remove, listFiles, get })
+module.exports = Object.freeze({ add, remove, list, get })
 ```
+
+Inside a multi-member module, method names must not repeat what the module name
+already says: `store.list()` rather than `store.listFiles()`, `upload.add()`
+rather than `upload.addFile()`.
 
 ### Development Setup
 

@@ -130,7 +130,7 @@ const summarise = (name, file) => {
  * @returns {Object<string, Array<{name: string, date: number, type: string, hash?: string, size?: number}>>}
  *   A map from uploader name to an array of file summaries
  */
-const listFiles = () => {
+const list = () => {
     /** @type {Object<string, Array<object>>} */
     const result = {}
     for (const [uploader, userFiles] of records) {
@@ -170,7 +170,7 @@ const removeAll = () => {
     return count
 }
 
-const memoryStore = { add, updateDetails, remove, removeAll, listFiles, get }
+const memoryStore = { add, updateDetails, remove, removeAll, list, get }
 
 Object.freeze(memoryStore)
 
