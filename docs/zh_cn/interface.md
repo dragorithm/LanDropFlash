@@ -67,13 +67,13 @@ Content-Type：`application/json`
 
 响应对象以上传者名称为键，值为该上传者的文件对象数组。没有上传记录时返回 `{}`。
 
-| 字段   | 类型   | 必有 | 说明                           |
-| ------ | ------ | ---- | ------------------------------ |
-| `name` | string | 是   | 文件名                         |
-| `date` | number | 是   | 上传时间，Unix 毫秒时间戳      |
+| 字段   | 类型   | 必有 | 说明                                                                                  |
+| ------ | ------ | ---- | ------------------------------------------------------------------------------------- |
+| `name` | string | 是   | 文件名                                                                                |
+| `date` | number | 是   | 上传时间，Unix 毫秒时间戳                                                             |
 | `type` | string | 是   | 内容类型：`File`、`Text`、`Image`、`TextImage`、`Audio`、`AudioImage` 或 `Multimedia` |
-| `hash` | string | 否   | BLAKE3 摘要，64 位小写十六进制 |
-| `size` | number | 否   | 文件字节数                     |
+| `hash` | string | 否   | BLAKE3 摘要，64 位小写十六进制                                                        |
+| `size` | number | 否   | 文件字节数                                                                            |
 
 `type` 初始为 `File`：文件名对应 `image/*` 媒体类型时更新为 `Image`，字节内容像文本时更新为 `Text`。
 文件名为 `.svg`（不区分大小写）且内容是文本时归为 `TextImage`，因为它既可以按文本读取，也可以按图片显示。
@@ -131,13 +131,13 @@ curl -i 'http://localhost:53127/api/files'
 
 ### 响应
 
-| 状态码            | 说明                     |
-| ----------------- | ------------------------ |
-| `200 OK`          | 返回文件内容             |
-| `206 Partial Content` | 返回请求的字节区间   |
-| `400 Bad Request` | 路径参数无效             |
-| `404 Not Found`   | 指定的上传者下没有该文件 |
-| `416 Range Not Satisfiable` | 区间超出文件范围 |
+| 状态码                      | 说明                     |
+| --------------------------- | ------------------------ |
+| `200 OK`                    | 返回文件内容             |
+| `206 Partial Content`       | 返回请求的字节区间       |
+| `400 Bad Request`           | 路径参数无效             |
+| `404 Not Found`             | 指定的上传者下没有该文件 |
+| `416 Range Not Satisfiable` | 区间超出文件范围         |
 
 响应体为原始文件字节流。`Content-Type` 设置为文件的媒体类型，未知时使用 `application/octet-stream`。`Content-Disposition` 设置为 `attachment`，并包含原始文件名。
 
@@ -172,10 +172,10 @@ curl --fail --output photo.png \
 
 ### 响应
 
-| 状态码          | 说明                                       |
-| --------------- | ------------------------------------------ |
-| `200 OK`        | 返回封面图片                               |
-| `404 Not Found` | 文件不存在、不是 AudioImage，或提取失败    |
+| 状态码          | 说明                                    |
+| --------------- | --------------------------------------- |
+| `200 OK`        | 返回封面图片                            |
+| `404 Not Found` | 文件不存在、不是 AudioImage，或提取失败 |
 
 `Content-Type` 为 `image/jpeg`。封面在请求时通过 ffmpeg 提取；没有内嵌封面的文件返回 `404 Not Found`。
 

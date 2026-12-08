@@ -64,13 +64,13 @@ Content-Type: `application/json`
 
 The response object uses uploader names as keys and arrays of file objects as values. Returns `{}` when no uploads exist.
 
-| Field  | Type   | Required | Description                                 |
-| ------ | ------ | -------- | ------------------------------------------- |
-| `name` | string | yes      | File name                                   |
-| `date` | number | yes      | Upload time, Unix timestamp in milliseconds |
+| Field  | Type   | Required | Description                                                                 |
+| ------ | ------ | -------- | --------------------------------------------------------------------------- |
+| `name` | string | yes      | File name                                                                   |
+| `date` | number | yes      | Upload time, Unix timestamp in milliseconds                                 |
 | `type` | string | yes      | `File`, `Text`, `Image`, `TextImage`, `Audio`, `AudioImage` or `Multimedia` |
-| `hash` | string | no       | BLAKE3 digest, 64 lowercase hex characters  |
-| `size` | number | no       | File size in bytes                          |
+| `hash` | string | no       | BLAKE3 digest, 64 lowercase hex characters                                  |
+| `size` | number | no       | File size in bytes                                                          |
 
 `type` starts as `File` and may become `Image` when the file name maps to an `image/*` media type, or `Text`
 when the bytes look like text. A text file whose name ends in `.svg` (in any case) becomes `TextImage`,
@@ -130,13 +130,13 @@ parameter separately when constructing the URL.
 
 ### response
 
-| Status code       | Description                                            |
-| ----------------- | ------------------------------------------------------ |
-| `200 OK`          | Returns the file contents                              |
-| `206 Partial Content` | Returns the requested byte range                   |
-| `400 Bad Request` | A path parameter is invalid                            |
-| `404 Not Found`   | The specified uploader has no file with the given name |
-| `416 Range Not Satisfiable` | The range lies outside the file               |
+| Status code                 | Description                                            |
+| --------------------------- | ------------------------------------------------------ |
+| `200 OK`                    | Returns the file contents                              |
+| `206 Partial Content`       | Returns the requested byte range                       |
+| `400 Bad Request`           | A path parameter is invalid                            |
+| `404 Not Found`             | The specified uploader has no file with the given name |
+| `416 Range Not Satisfiable` | The range lies outside the file                        |
 
 The response body contains the raw file bytes. `Content-Type` is set to the file's media type, or
 `application/octet-stream` if it is unknown. `Content-Disposition` is set to `attachment` and includes the original file
@@ -175,9 +175,9 @@ each path parameter separately.
 
 ### response
 
-| Status code     | Description                                                       |
-| --------------- | ----------------------------------------------------------------- |
-| `200 OK`        | Returns the cover art                                             |
+| Status code     | Description                                                        |
+| --------------- | ------------------------------------------------------------------ |
+| `200 OK`        | Returns the cover art                                              |
 | `404 Not Found` | Missing file, a file that is not AudioImage, or extraction failure |
 
 `Content-Type` is `image/jpeg`. The cover is extracted on demand with ffmpeg;

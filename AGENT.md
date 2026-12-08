@@ -20,20 +20,20 @@ download, and share files through a simple web interface.
 
 ## Key Files
 
-| Path          | Purpose                                      |
-| ------------- | -------------------------------------------- |
-| `index.cjs`   | Entry point — starts the server             |
-| `app.cjs`     | Express application setup                    |
-| `logger.cjs`  | Logging utility                              |
+| Path          | Purpose                                                |
+| ------------- | ------------------------------------------------------ |
+| `index.cjs`   | Entry point: starts the server                         |
+| `app.cjs`     | Express application setup                              |
+| `logger.cjs`  | Logging utility                                        |
 | `algorithm/`  | Stateless helpers (hashing, probing, cover extraction) |
-| `structure/`  | Shared file record and type constants        |
-| `dao/`        | Data access layer                            |
-| `controller/` | Route handlers                               |
-| `logic/`      | Business logic                               |
-| `web/`        | Static page served at the site root          |
-| `docs/`       | Documentation                                |
-| `test/`       | Test suites                                  |
-| `.env`        | Environment variables (port, host, etc.)     |
+| `structure/`  | Shared file record and type constants                  |
+| `dao/`        | Data access layer                                      |
+| `controller/` | Route handlers                                         |
+| `logic/`      | Business logic                                         |
+| `web/`        | Static page served at the site root                    |
+| `docs/`       | Documentation                                          |
+| `test/`       | Test suites                                            |
+| `.env`        | Environment variables (port, host, etc.)               |
 
 ## Development Conventions
 
@@ -141,5 +141,5 @@ architecture overview.
 
 ---
 
-*This file is read by AI coding agents (e.g. DeepSeek Harness) to understand
-the project. Keep it in sync with actual project conventions.*
+_This file is read by AI coding agents (e.g. DeepSeek Harness) to understand
+the project. Keep it in sync with actual project conventions._

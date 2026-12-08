@@ -297,16 +297,16 @@ Versions follow `pnpm-lock.yaml`. The `COPYING` column holds each dependency's
 own licence identifier; this project's licence text is in [`COPYING`](../../COPYING)
 and the per-file header template in [`LICENSE-HEADER`](../../LICENSE-HEADER).
 
-| name                    | version | COPYING           | FOSS                        |
-| ----------------------- | ------- | ----------------- | --------------------------- |
-| `blake3-wasm-rs`        | 0.6.7   | MIT or Apache-2.0 | yes                         |
-| `express`               | 5.3.0   | MIT               | yes                         |
-| `istextorbinary`        | 9.5.0   | Artistic-2.0      | yes                         |
-| `multer`                | 2.5.0   | MIT               | yes                         |
-| `jest`                  | 30.5.2  | MIT               | yes (CC-BY-4.0 data inside) |
-| `madge`                 | 8.0.0   | MIT               | yes (MPL-2.0 inside)        |
-| `prettier`              | 3.10.2  | MIT               | yes                         |
-| `cspell`                | 9.8.0   | MIT               | yes                         |
+| name             | version | COPYING           | FOSS                        |
+| ---------------- | ------- | ----------------- | --------------------------- |
+| `blake3-wasm-rs` | 0.6.7   | MIT or Apache-2.0 | yes                         |
+| `express`        | 5.3.0   | MIT               | yes                         |
+| `istextorbinary` | 9.5.0   | Artistic-2.0      | yes                         |
+| `multer`         | 2.5.0   | MIT               | yes                         |
+| `jest`           | 30.5.2  | MIT               | yes (CC-BY-4.0 data inside) |
+| `madge`          | 8.0.0   | MIT               | yes (MPL-2.0 inside)        |
+| `prettier`       | 3.10.2  | MIT               | yes                         |
+| `cspell`         | 9.8.0   | MIT               | yes                         |
 
 `mime-types` is not listed: [`logic/upload.cjs`](../../logic/upload.cjs) resolves it
 through Express's own dependency with `createRequire`, so it needs no entry in

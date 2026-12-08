@@ -255,16 +255,16 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 
 版本以 `pnpm-lock.yaml` 为准。`COPYING` 列记录各依赖自身的许可证标识；本项目的协议全文见 [`COPYING`](../../COPYING)，逐文件头部模板见 [`LICENSE-HEADER`](../../LICENSE-HEADER)。
 
-| name                    | version | COPYING           | FOSS                    |
-| ----------------------- | ------- | ----------------- | ----------------------- |
-| `blake3-wasm-rs`        | 0.6.7   | MIT 或 Apache-2.0 | 是                      |
-| `express`               | 5.3.0   | MIT               | 是                      |
-| `istextorbinary`        | 9.5.0   | Artistic-2.0      | 是                      |
-| `multer`                | 2.5.0   | MIT               | 是                      |
-| `jest`                  | 30.5.2  | MIT               | 是（含 CC-BY-4.0 数据） |
-| `madge`                 | 8.0.0   | MIT               | 是（含 MPL-2.0）        |
-| `prettier`              | 3.10.2  | MIT               | 是                      |
-| `cspell`                | 9.8.0   | MIT               | 是                      |
+| name             | version | COPYING           | FOSS                    |
+| ---------------- | ------- | ----------------- | ----------------------- |
+| `blake3-wasm-rs` | 0.6.7   | MIT 或 Apache-2.0 | 是                      |
+| `express`        | 5.3.0   | MIT               | 是                      |
+| `istextorbinary` | 9.5.0   | Artistic-2.0      | 是                      |
+| `multer`         | 2.5.0   | MIT               | 是                      |
+| `jest`           | 30.5.2  | MIT               | 是（含 CC-BY-4.0 数据） |
+| `madge`          | 8.0.0   | MIT               | 是（含 MPL-2.0）        |
+| `prettier`       | 3.10.2  | MIT               | 是                      |
+| `cspell`         | 9.8.0   | MIT               | 是                      |
 
 `mime-types` 不在表中：[`logic/upload.cjs`](../../logic/upload.cjs) 通过 `createRequire`
 从 Express 自身的依赖中解析它，因此无需加入 `package.json`。
