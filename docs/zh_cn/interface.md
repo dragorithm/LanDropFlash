@@ -157,7 +157,7 @@ curl --fail --output photo.png \
 
 ### 说明
 
-以 JPEG 返回 AudioImage 文件的内嵌封面。
+以 JPEG 返回 AudioImage 文件的内嵌封面。首次请求会提取并缓存，之后的请求复用缓存结果或缓存失败状态。
 
 ### 请求
 

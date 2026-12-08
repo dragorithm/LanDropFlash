@@ -100,16 +100,22 @@ Express 路由处理器。校验输入，调用 logic 层，发送 HTTP 响应�
 它通过 [`algorithm/hash-async.cjs`](../../algorithm/hash-async.cjs) 把 BLAKE3 计算交给工作线程（`hash-worker.cjs`），事件循环因此不被占用，算完再把类型、摘要与字节数写入记录。
 下一次轮询会把结果带到列表。
 
+封面图在第一次 `GET /api/cover` 时提取，并缓存在记录中：成功时保存 JPEG 字节，失败时保存 `null`。
+之后的请求直接复用缓存；文件被替换后缓存重新为空。
+
 ## 约束
 
 - **禁止跨层调用**：controller 不得直接 import `dao/` 下的模块；logic 不得直接 import `controller/` 下的模块。
 - **错误传递**：dao 层将错误写入传入的 `errors` 数组并返回布尔值，由调用方决定如何处理。
 - **共享模块**：[`structure/`](../../structure/)（`File` 记录与 `FileType` 常量）、
-  [`logger.cjs`](../../logger.cjs)（日志级别由 `LOG_LEVEL` 控制）与 [`algorithm/`](../../algorithm/)
-  （无状态算法函数）不属于任何一层，任何层均可使用。
-- **入口**：[`index.cjs`](../../index.cjs) 启动 Express 服务，读取 `PORT` 和 `HOST`；[`app.cjs`](../../app.cjs) 负责创建 app、
-  注册路由并读取 `MAX_UPLOAD_MIB`（默认 3096 MiB）。
-  配置来自 `.env` 文件（通过 `node --env-file` 加载）。
+  [`config.cjs`](../../config.cjs)（校验后的配置）、[`logger.cjs`](../../logger.cjs)
+  （日志级别由 `LOG_LEVEL` 控制）与 [`algorithm/`](../../algorithm/)（无状态算法函数）
+  不属于任何一层，任何层均可使用。
+- **入口**：[`index.cjs`](../../index.cjs) 启动 Express 服务，[`app.cjs`](../../app.cjs)
+  负责创建 app 并注册路由。[`config.cjs`](../../config.cjs) 一次性读取 `process.env`
+  （由 `node --env-file` 从 `.env` 加载），校验 `PORT`、`HOST`、`MAX_UPLOAD_MIB`、
+  `FFMPEG_PATH`、`FFPROBE_PATH` 与 `LOG_LEVEL`，
+  应用文档中的默认值，并冻结结果供所有模块使用。
 
 ## 前端
 

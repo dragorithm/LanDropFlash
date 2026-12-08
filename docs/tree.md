@@ -14,6 +14,7 @@ Hidden dotfiles, `node_modules/` and `pnpm-lock.yaml` are omitted.
 │   ├── hash-async.cjs
 │   └── hash-worker.cjs
 ├── app.cjs
+├── config.cjs
 ├── CONTRIBUTING.md
 ├── controller
 │   ├── cover.cjs
@@ -59,6 +60,7 @@ Hidden dotfiles, `node_modules/` and `pnpm-lock.yaml` are omitted.
 │   │   ├── blake3.test.cjs
 │   │   ├── ffprobe.test.cjs
 │   │   └── hash-async.test.cjs
+│   ├── config.test.cjs
 │   ├── controller
 │   │   ├── cover.test.cjs
 │   │   ├── delete-all.test.cjs

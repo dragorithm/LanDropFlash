@@ -113,18 +113,26 @@ After a successful upload the controller defers a `fillDetails` call with
 count and content kind into the record. The next poll brings those details to
 the list.
 
+Cover art is extracted on the first `GET /api/cover` request and cached on the
+record as JPEG bytes, or as `null` when extraction failed. Later requests reuse
+the cached result, and replacing the file starts with an empty cache.
+
 ## Rules
 
 - **No cross-layer calls**: a controller must never import from `dao/`; a logic module must never import from `controller/`.
 - **Error passing**: the `dao` layer writes errors into the supplied `errors` array and returns a boolean. The caller
   decides how to handle them.
 - **Shared modules**: [`structure/`](../../structure/) (the `File` record and
-  `FileType` constants), [`logger.cjs`](../../logger.cjs) (log level controlled
-  by `LOG_LEVEL`) and [`algorithm/`](../../algorithm/) (stateless algorithm
-  functions) belong to no layer; any layer may import them.
-- **Entry point**: [`index.cjs`](../../index.cjs) boots the Express server and reads `PORT` and `HOST`.
-  [`app.cjs`](../../app.cjs) creates the app, registers the routes and reads `MAX_UPLOAD_MIB` (default 3096 MiB).
-  Configuration comes from the `.env` file (loaded via `node --env-file`).
+  `FileType` constants), [`config.cjs`](../../config.cjs) (validated settings),
+  [`logger.cjs`](../../logger.cjs) (log level controlled by `LOG_LEVEL`) and
+  [`algorithm/`](../../algorithm/) (stateless algorithm functions) belong to no
+  layer; any layer may import them.
+- **Entry point**: [`index.cjs`](../../index.cjs) boots the Express server and
+  [`app.cjs`](../../app.cjs) creates the app and registers the routes.
+  [`config.cjs`](../../config.cjs) reads `process.env` once (loaded from `.env`
+  by `node --env-file`), validates `PORT`, `HOST`, `MAX_UPLOAD_MIB`,
+  `FFMPEG_PATH`, `FFPROBE_PATH` and `LOG_LEVEL`, applies the
+  documented defaults, and freezes the result for all consumers.
 
 ## Front end
 

@@ -159,7 +159,9 @@ curl --fail --output photo.png \
 
 ### Description
 
-Return the embedded cover art of an AudioImage file as a JPEG.
+Return the embedded cover art of an AudioImage file as a JPEG. The first
+request extracts and caches it; later requests reuse the cached image or the
+cached failure.
 
 ### Request
 
