@@ -1,7 +1,8 @@
 {
-  "name": "LanDropFlash",
+  "name": "landropflash",
   "version": "1.0.0",
-  "description": "",
+  "private": true,
+  "description": "Local network file sharing with a browser interface",
   "main": "index.cjs",
   "scripts": {
     "arch": "madge --image docs/arch.svg index.cjs",
@@ -12,8 +13,15 @@
     "start": "node --env-file .env index.cjs",
     "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js"
   },
-  "keywords": [],
-  "author": "",
+  "keywords": [
+    "lan",
+    "file-sharing",
+    "file-transfer",
+    "self-hosted",
+    "express",
+    "nodejs"
+  ],
+  "author": "dragorithm <205645484+dragorithm@users.noreply.github.com>",
   "license": "Apache-2.0",
   "devEngines": {
     "packageManager": {
@@ -23,6 +31,9 @@
     }
   },
   "packageManager": "pnpm@12.23.0",
+  "engines": {
+    "node": ">=20.6.0"
+  },
   "type": "commonjs",
   "dependencies": {
     "blake3-wasm-rs": "0.6.7",
