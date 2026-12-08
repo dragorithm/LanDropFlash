@@ -46,6 +46,7 @@ BREAKING CHANGE: The upload response field `id` has been renamed to
 
 - **缩进**：`.cjs` 和 `.js` 文件使用 4 个空格
 - **分号**：不写分号（遵循 `js/ts.format.semicolons`: `remove`）
+- **格式化**：用 `pnpm format` 写入 Prettier 格式化结果，用 `pnpm format:check` 校验；Markdown 暂不纳入格式化。
 - **注释**：必须使用英式英语书写
 - **尾行**：每个文本文件末尾必须有一个空行
 - **行宽**：Markdown 的每行不超过 140 个字符

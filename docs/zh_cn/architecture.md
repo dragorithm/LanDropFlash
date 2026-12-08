@@ -260,6 +260,7 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 | `multer`                | 2.5.0   | MIT               | 是                      |
 | `jest`                  | 30.5.2  | MIT               | 是（含 CC-BY-4.0 数据） |
 | `madge`                 | 8.0.0   | MIT               | 是（含 MPL-2.0）        |
+| `prettier`              | 3.10.2  | MIT               | 是                      |
 
 `mime-types` 不在表中：[`logic/upload.cjs`](../../logic/upload.cjs) 通过 `createRequire`
 从 Express 自身的依赖中解析它，因此无需加入 `package.json`。
@@ -271,9 +272,9 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 或用 `FFMPEG_PATH` 指定路径；缺失时封面接口返回 404，音频播放仍然可用。
 
 上表是 `package.json` 中的直接依赖。`FOSS` 列表示该包的**整棵依赖树**是否只使用自由/开源许可，即不含专有许可证的包。
-六项均为「是」：`istextorbinary` 的树全部是 Artistic-2.0，`jest` 的树里包含 `caniuse-lite` 的 CC-BY-4.0 数据许可，
+七项均为「是」：`istextorbinary` 的树全部是 Artistic-2.0，`jest` 的树里包含 `caniuse-lite` 的 CC-BY-4.0 数据许可，
 `madge` 的树里包含 MPL-2.0（OSI 认可的弱 copyleft），两者仍属自由/开源许可。
-其中 `jest` 与 `madge` 仅用于开发，其余四项在运行时使用。
+其中 `jest`、`madge` 与 `prettier` 仅用于开发，其余四项在运行时使用。
 
 传递依赖里有两个预编译的原生二进制，都由 `jest` 引入：`@parcel/watcher-linux-x64-glibc` 与 `@unrs/resolver-binding-linux-x64-gnu`。
 `@parcel/watcher` 本身带有安装脚本（用于挑出对应平台的二进制），

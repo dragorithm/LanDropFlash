@@ -301,6 +301,7 @@ and the per-file header template in [`LICENSE-HEADER`](../../LICENSE-HEADER).
 | `multer`                | 2.5.0   | MIT               | yes                         |
 | `jest`                  | 30.5.2  | MIT               | yes (CC-BY-4.0 data inside) |
 | `madge`                 | 8.0.0   | MIT               | yes (MPL-2.0 inside)        |
+| `prettier`              | 3.10.2  | MIT               | yes                         |
 
 `mime-types` is not listed: [`logic/upload.cjs`](../../logic/upload.cjs) resolves it
 through Express's own dependency with `createRequire`, so it needs no entry in
@@ -316,10 +317,10 @@ without it the cover endpoint returns 404 while audio playback still works.
 
 The table lists the direct dependencies from `package.json`. `FOSS` says whether
 the package's whole dependency tree uses only free/open-source licences, that is,
-it contains no proprietary package. All six are `yes`: the `istextorbinary` tree is entirely Artistic-2.0, and the `jest` tree carries the
+it contains no proprietary package. All seven are `yes`: the `istextorbinary` tree is entirely Artistic-2.0, and the `jest` tree carries the
 CC-BY-4.0 data licence of `caniuse-lite` and the `madge` tree carries MPL-2.0, an
-OSI-approved weak copyleft; both still count as free/open. `jest` and `madge` are
-development-only; the other four are used at run time.
+OSI-approved weak copyleft; both still count as free/open. `jest`, `madge` and
+`prettier` are development-only; the other four are used at run time.
 
 Two prebuilt native binaries arrive through the dependency tree, both via `jest`:
 `@parcel/watcher-linux-x64-glibc` and `@unrs/resolver-binding-linux-x64-gnu`. `@parcel/watcher` itself ships an install

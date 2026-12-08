@@ -5,6 +5,8 @@
   "main": "index.cjs",
   "scripts": {
     "arch": "madge --image docs/arch.svg index.cjs",
+    "format": "prettier --write --ignore-unknown .",
+    "format:check": "prettier --check --ignore-unknown .",
     "start": "node --env-file .env index.cjs",
     "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js"
   },
@@ -28,6 +30,7 @@
   },
   "devDependencies": {
     "jest": "^30.5.2",
-    "madge": "^8.0.0"
+    "madge": "^8.0.0",
+    "prettier": "^3.10.2"
   }
 }

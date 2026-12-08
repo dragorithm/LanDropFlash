@@ -49,6 +49,9 @@ BREAKING CHANGE: The upload response field `id` has been renamed to
 
 - **Indentation**: 4 spaces for `.cjs` and `.js` files.
 - **Semicolons**: removed (following `js/ts.format.semicolons`: `remove`).
+- **Formatting**: run `pnpm format` to write Prettier formatting and
+  `pnpm format:check` to verify it. Markdown is excluded from the formatter for
+  now.
 - **Comments**: must be written in **British English (en-GB)**.
 - **Trailing newline**: every text file must end with an empty line.
 - **Line width**: Markdown lines must not exceed 140 characters.
