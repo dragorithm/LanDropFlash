@@ -123,6 +123,7 @@ pnpm test         # Run tests (Jest)
 pnpm arch         # Redraw docs/arch.svg from the require() graph (madge)
 pnpm format       # Format code with Prettier
 pnpm format:check # Verify formatting without writing
+pnpm spellcheck   # Check spelling with the repository CSpell config
 ```
 
 ## Pull Requests

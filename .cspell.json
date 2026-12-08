@@ -1,0 +1,25 @@
+{
+    "version": "0.2",
+    "language": "en-GB",
+    "allowCompoundWords": true,
+    "ignorePaths": ["node_modules/**", "pnpm-lock.yaml", "COPYING", "LICENSE-HEADER", "docs/arch.svg"],
+    "dictionaryDefinitions": [
+        {
+            "name": "project",
+            "path": "./.cspell/project.txt"
+        },
+        {
+            "name": "technology",
+            "path": "./.cspell/technology.txt"
+        },
+        {
+            "name": "terms",
+            "path": "./.cspell/terms.txt"
+        },
+        {
+            "name": "testdata",
+            "path": "./.cspell/test-data.txt"
+        }
+    ],
+    "dictionaries": ["project", "technology", "terms", "testdata"]
+}

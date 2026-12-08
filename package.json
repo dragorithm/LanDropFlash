@@ -7,6 +7,7 @@
     "arch": "madge --image docs/arch.svg index.cjs",
     "format": "prettier --write --ignore-unknown .",
     "format:check": "prettier --check --ignore-unknown .",
+    "spellcheck": "cspell --no-progress --no-summary \"**/*.{cjs,js,css,html,md}\"",
     "start": "node --env-file .env index.cjs",
     "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js"
   },
@@ -29,6 +30,7 @@
     "multer": "^2.5.0"
   },
   "devDependencies": {
+    "cspell": "^9.8.0",
     "jest": "^30.5.2",
     "madge": "^8.0.0",
     "prettier": "^3.10.2"

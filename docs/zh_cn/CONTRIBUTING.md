@@ -47,9 +47,26 @@ BREAKING CHANGE: The upload response field `id` has been renamed to
 - **缩进**：`.cjs` 和 `.js` 文件使用 4 个空格
 - **分号**：不写分号（遵循 `js/ts.format.semicolons`: `remove`）
 - **格式化**：用 `pnpm format` 写入 Prettier 格式化结果，用 `pnpm format:check` 校验；Markdown 暂不纳入格式化。
+- **拼写**：用 `pnpm spellcheck` 检查；项目专有词按类别放在 [`.cspell/`](../../.cspell/)，
+  由 [`.cspell.json`](../../.cspell.json) 配置。
 - **注释**：必须使用英式英语书写
 - **尾行**：每个文本文件末尾必须有一个空行
 - **行宽**：Markdown 的每行不超过 140 个字符
+
+#### 拼写词典
+
+`pnpm spellcheck` 读取 [`.cspell.json`](../../.cspell.json)，其中设置 `en-GB` 并注册四个词表。
+按用途把词加到对应文件，每行一个：
+
+| 文件                    | 用途                                                     |
+| ----------------------- | -------------------------------------------------------- |
+| `.cspell/project.txt`   | 项目、产品和内容类型名称，例如 `LanDropFlash`、`AudioImage` |
+| `.cspell/technology.txt`| 第三方工具、库和技术词汇                                 |
+| `.cspell/terms.txt`     | `en-GB` 词典缺失的普通英文词                             |
+| `.cspell/test-data.txt` | 测试必须逐字保留的固定字符串，例如 fixture 标识           |
+
+优先修正真正的拼写错误或改写措辞，不要把常见英文词加进词表。`terms.txt` 只用于补词典缺口，
+`test-data.txt` 只用于测试固定数据。生成文件、lockfile 和协议文本已通过 `ignorePaths` 排除。
 
 ### 许可证头部
 

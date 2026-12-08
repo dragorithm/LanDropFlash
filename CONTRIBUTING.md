@@ -52,9 +52,27 @@ BREAKING CHANGE: The upload response field `id` has been renamed to
 - **Formatting**: run `pnpm format` to write Prettier formatting and
   `pnpm format:check` to verify it. Markdown is excluded from the formatter for
   now.
+- **Spelling**: run `pnpm spellcheck`; project words live in the dictionaries
+  under [`.cspell/`](./.cspell/), configured by [`.cspell.json`](./.cspell.json).
 - **Comments**: must be written in **British English (en-GB)**.
 - **Trailing newline**: every text file must end with an empty line.
 - **Line width**: Markdown lines must not exceed 140 characters.
+
+#### Spelling dictionaries
+
+`pnpm spellcheck` reads [`.cspell.json`](./.cspell.json), which sets `en-GB` and registers four word
+lists. Add a word to the list that matches its purpose, one word per line:
+
+| File                        | Use                                                                 |
+| --------------------------- | ------------------------------------------------------------------- |
+| `.cspell/project.txt`       | Project, product and content-type names, e.g. `LanDropFlash`, `AudioImage` |
+| `.cspell/technology.txt`    | Third-party tools, libraries and technical vocabulary                |
+| `.cspell/terms.txt`         | Ordinary words missing from the `en-GB` dictionary                  |
+| `.cspell/test-data.txt`     | Fixed strings used by tests, such as fixture identifiers            |
+
+Prefer fixing a real typo or rewording to adding a common English word. `terms.txt` is for dictionary
+gaps only, and `test-data.txt` is only for values that tests need verbatim. Generated files, the
+lockfile and the licence texts are excluded through `ignorePaths`.
 
 ### Licence headers
 

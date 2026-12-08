@@ -287,6 +287,10 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 The `test/integration` suite builds its media fixtures with ffmpeg and skips
 itself when ffmpeg or ffprobe is not on `PATH`.
 
+Hidden tooling files (`.cspell/`, `.cspell.json`, `.editorconfig`, `.vscode/` and `.env`) are omitted
+because `eza` hides dotfiles by default. Their purpose and the spelling word categories are described
+in [`CONTRIBUTING.md`](../../CONTRIBUTING.md).
+
 ## Dependencies
 
 Versions follow `pnpm-lock.yaml`. The `COPYING` column holds each dependency's
@@ -302,6 +306,7 @@ and the per-file header template in [`LICENSE-HEADER`](../../LICENSE-HEADER).
 | `jest`                  | 30.5.2  | MIT               | yes (CC-BY-4.0 data inside) |
 | `madge`                 | 8.0.0   | MIT               | yes (MPL-2.0 inside)        |
 | `prettier`              | 3.10.2  | MIT               | yes                         |
+| `cspell`                | 9.8.0   | MIT               | yes                         |
 
 `mime-types` is not listed: [`logic/upload.cjs`](../../logic/upload.cjs) resolves it
 through Express's own dependency with `createRequire`, so it needs no entry in
@@ -317,10 +322,10 @@ without it the cover endpoint returns 404 while audio playback still works.
 
 The table lists the direct dependencies from `package.json`. `FOSS` says whether
 the package's whole dependency tree uses only free/open-source licences, that is,
-it contains no proprietary package. All seven are `yes`: the `istextorbinary` tree is entirely Artistic-2.0, and the `jest` tree carries the
+it contains no proprietary package. All eight are `yes`: the `istextorbinary` tree is entirely Artistic-2.0, and the `jest` tree carries the
 CC-BY-4.0 data licence of `caniuse-lite` and the `madge` tree carries MPL-2.0, an
-OSI-approved weak copyleft; both still count as free/open. `jest`, `madge` and
-`prettier` are development-only; the other four are used at run time.
+OSI-approved weak copyleft; both still count as free/open. `jest`, `madge`,
+`prettier` and `cspell` are development-only; the other four are used at run time.
 
 Two prebuilt native binaries arrive through the dependency tree, both via `jest`:
 `@parcel/watcher-linux-x64-glibc` and `@unrs/resolver-binding-linux-x64-gnu`. `@parcel/watcher` itself ships an install
