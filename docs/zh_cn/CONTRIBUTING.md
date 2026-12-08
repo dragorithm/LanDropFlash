@@ -72,15 +72,8 @@ BREAKING CHANGE: The upload response field `id` has been renamed to
  */
 ```
 
-头部文案以 [`LICENSE-HEADER`](../../LICENSE-HEADER) 中的模板为准，手工复制或由工具生成均可，只要内容与该模板保持一致。
+头部文案以 [`LICENSE-HEADER`](../../LICENSE-HEADER) 中的模板为准，请逐字复制。
 完整协议文本见 [`COPYING`](../../COPYING)。
-`license-check-and-add`（项目开发依赖）会依据 [`license-checker-config.json`](../../license-checker-config.json)
-自动补齐缺失的头部：
-
-```bash
-pnpm exec license-check-and-add add     # 补齐缺失的头部
-pnpm exec license-check-and-add check   # 校验，不合规时以非零状态退出
-```
 
 ### 模块导出
 
