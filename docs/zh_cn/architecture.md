@@ -215,6 +215,8 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 │   │   └── upload.test.cjs
 │   ├── dao
 │   │   └── memory-store.test.cjs
+│   ├── integration
+│   │   └── media-formats.test.cjs
 │   ├── logic
 │   │   ├── delete-all.test.cjs
 │   │   ├── delete.test.cjs
@@ -243,6 +245,8 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
         ├── preview.css
         └── uploads.css
 ```
+
+`test/integration` 使用 ffmpeg 生成测试媒体；当 `ffmpeg` 或 `ffprobe` 不在 `PATH` 中时，该套件会自动跳过。
 
 ## 依赖
 

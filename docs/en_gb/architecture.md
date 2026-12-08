@@ -253,6 +253,8 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 │   │   └── upload.test.cjs
 │   ├── dao
 │   │   └── memory-store.test.cjs
+│   ├── integration
+│   │   └── media-formats.test.cjs
 │   ├── logic
 │   │   ├── delete-all.test.cjs
 │   │   ├── delete.test.cjs
@@ -281,6 +283,9 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
         ├── preview.css
         └── uploads.css
 ```
+
+The `test/integration` suite builds its media fixtures with ffmpeg and skips
+itself when ffmpeg or ffprobe is not on `PATH`.
 
 ## Dependencies
 
