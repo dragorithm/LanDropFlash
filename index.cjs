@@ -15,9 +15,8 @@
  */
 
 const app = require('./app.cjs')
+const config = require('./config.cjs')
 
-const port = parseInt(process.env.PORT, 10) || 53127
-const host = process.env.HOST || '0.0.0.0'
-app.listen(port, host, () => {
-    console.log(`LanDropFlash is running on http://${host}:${port}`)
+app.listen(config.port, config.host, () => {
+    console.log(`LanDropFlash is running on http://${config.host}:${config.port}`)
 })

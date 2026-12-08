@@ -15,6 +15,7 @@
  */
 
 const { spawn } = require('node:child_process')
+const config = require('../config.cjs')
 
 /**
  * Largest cover image kept in memory.
@@ -41,7 +42,7 @@ const extractCover = (content) => {
         let child
         try {
             child = spawn(
-                process.env.FFMPEG_PATH || 'ffmpeg',
+                config.ffmpegPath,
                 ['-v', 'error', '-i', 'pipe:0', '-map', '0:v:0', '-frames:v', '1', '-c:v', 'mjpeg', '-f', 'image2pipe', 'pipe:1'],
                 {
                     stdio: ['pipe', 'pipe', 'ignore'],

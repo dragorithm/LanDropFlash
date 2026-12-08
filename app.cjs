@@ -15,6 +15,7 @@
  */
 const express = require('express')
 const multer = require('multer')
+const config = require('./config.cjs')
 const path = require('node:path')
 const uploadController = require('./controller/upload.cjs')
 const filesController = require('./controller/files.cjs')
@@ -25,14 +26,7 @@ const deleteAllController = require('./controller/delete-all.cjs')
 const notFoundController = require('./controller/not-found.cjs')
 const errorController = require('./controller/error.cjs')
 
-/*
- * A negative or non-integer setting is invalid and falls back to the default:
- * multer would otherwise throw while the middleware is being built.
- */
-const configuredMaxUploadMiB = Number(process.env.MAX_UPLOAD_MIB)
-const maxUploadMiB = Number.isSafeInteger(configuredMaxUploadMiB) && configuredMaxUploadMiB > 0 ? configuredMaxUploadMiB : 3096
-const maxBytes = maxUploadMiB * 1024 * 1024
-const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: maxBytes } })
+const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: config.maxUploadBytes } })
 
 /**
  * Run the multipart parser and mark its errors for the error controller.

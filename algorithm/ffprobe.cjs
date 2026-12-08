@@ -15,6 +15,7 @@
  */
 
 const { spawn } = require('node:child_process')
+const config = require('../config.cjs')
 const FileType = require('../structure/file-type.cjs')
 
 /**
@@ -77,7 +78,7 @@ const classify = (content) => {
         let child
         try {
             child = spawn(
-                process.env.FFPROBE_PATH || 'ffprobe',
+                config.ffprobePath,
                 ['-v', 'error', '-show_entries', 'stream=codec_type:stream_disposition=attached_pic', '-of', 'json', '-i', 'pipe:0'],
                 {
                     stdio: ['pipe', 'pipe', 'ignore'],

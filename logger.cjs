@@ -14,10 +14,10 @@
  * limitations under the License.
  */
 
-const { env } = require('node:process')
+const config = require('./config.cjs')
 
 const levels = { error: 0, warn: 1, info: 2, debug: 3 }
-const currentLevel = levels[env.LOG_LEVEL] !== undefined ? levels[env.LOG_LEVEL] : levels.info
+const currentLevel = levels[config.logLevel]
 
 /**
  * Return the current UTC time as an ISO 8601 string.
