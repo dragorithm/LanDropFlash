@@ -159,7 +159,7 @@ const sendNext = (id) => {
 const hashAsync = (content) => {
     return new Promise((resolve, reject) => {
         const id = nextId
-        nextId += 1
+        nextId++
         pending.set(id, { resolve, reject, content, offset: 0 })
 
         if (worker === null) {

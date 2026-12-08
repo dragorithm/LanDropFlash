@@ -72,7 +72,7 @@ describe('controller/files', () => {
             await postUpload({ file_name: 'hashed.txt', uploader: 'carol' }, content, 'hashed.txt')
 
             let entry
-            for (let attempt = 0; attempt < 100; attempt += 1) {
+            for (let attempt = 0; attempt < 100; attempt++) {
                 const { body } = await getFiles()
                 entry = (body.carol || []).find((file) => file.name === 'hashed.txt')
                 if (entry && entry.hash) {

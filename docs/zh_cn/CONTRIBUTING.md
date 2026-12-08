@@ -50,6 +50,7 @@ BREAKING CHANGE: The upload response field `id` has been renamed to
 
 - **缩进**：`.cjs` 和 `.js` 文件使用 4 个空格；JSON、YAML 与 Markdown 使用 2 个空格
 - **分号**：不写分号（遵循 `js/ts.format.semicolons`: `remove`）
+- **自增/自减**：独立语句使用 `i++` / `i--`，不写 `+= 1` / `-= 1`
 - **格式化**：用 `pnpm format` 写入 Prettier 格式化结果，用 `pnpm format:check` 校验；Markdown 的正文和表格会格式化，但围栏代码块保持原样。
 - **表格**：Prettier 按 Unicode 宽度对齐各列，会把 `—`、`–`、弯引号等“宽度不明确”字符算作 1 列，
   但很多字体把它们渲染成 2 列。表格单元格内请改用 `:` 或 `-` 等普通标点。

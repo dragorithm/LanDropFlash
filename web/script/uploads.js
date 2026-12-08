@@ -103,7 +103,7 @@ const onDragEnter = (event) => {
         return
     }
     event.preventDefault()
-    dragDepth += 1
+    dragDepth++
     document.body.classList.add('dragging')
 }
 

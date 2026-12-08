@@ -109,7 +109,7 @@ suite('media format classification', () => {
      * @returns {Promise<object>} The classified summary
      */
     const waitForType = async (uploader, name) => {
-        for (let attempt = 0; attempt < 100; attempt += 1) {
+        for (let attempt = 0; attempt < 100; attempt++) {
             const entries = store.listFiles()[uploader] || []
             const entry = entries.find((file) => file.name === name)
             if (entry && entry.type !== 'File') {

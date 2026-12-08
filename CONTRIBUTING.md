@@ -55,6 +55,8 @@ BREAKING CHANGE: The upload response field `id` has been renamed to
 - **Indentation**: 4 spaces for `.cjs` and `.js` files; JSON, YAML and Markdown
   use 2 spaces.
 - **Semicolons**: removed (following `js/ts.format.semicolons`: `remove`).
+- **Increment**: use `i++` and `i--` as standalone statements instead of
+  `+= 1` / `-= 1`.
 - **Formatting**: run `pnpm format` to write Prettier formatting and
   `pnpm format:check` to verify it. Markdown prose and tables are formatted, but
   fenced code blocks are left as written.
