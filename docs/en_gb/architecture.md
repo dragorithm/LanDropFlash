@@ -160,14 +160,25 @@ zooms with the buttons, the wheel or `+`/`-`, and pans by dragging. It can
 be enlarged up to 256x the fitted view, and once magnified the browser shows
 hard pixel blocks instead of smoothing them.
 
-Audio and AudioImage rows carry an always-visible player with play/pause, an
-editable current-time field, total time and a seek bar. The player is reused
-across list redraws, and the
+Audio, AudioImage and Multimedia rows carry an always-visible player with
+play/pause, an editable current-time field, total time and a seek bar. A
+Multimedia row uses the same bar to play the file in place, but the home page
+never shows a picture; the video view belongs to the preview. The preview
+borrows the row's video element, so its position and pause state survive
+opening and closing the dialog. Players are reused across list redraws, so
+playback continues while the list refreshes, and the
 download route serves byte ranges so the bar can seek. Clicking an
 **AudioImage** label opens a single preview: the cover fills the stage and the
 audio player, including its seek bar, sits in the bar. There is no Image/Audio
 view switch. The preview borrows the row's audio element, so playback position
 and pause state carry over when it opens and after it closes.
+
+Clicking a **Multimedia** label opens the video in the same dialog. The video
+itself has no native controls; the same transport controls as AudioImage sit in
+the bar, so play/pause, the editable current time and the seek bar drive the
+video. Opening another file or closing the dialog hands a borrowed video back
+to its row, so playback carries on there; a preview-owned fallback video is
+stopped and discarded.
 
 **`web/index.html`**<br>
 Page structure: the always-visible top bar (uploader name, theme toggle, Upload,
@@ -176,15 +187,17 @@ Download all and Delete all) and the file list.
 **`web/script/`**<br>
 Front-end ES modules. `main.js` wires the modules, delegates list clicks, runs
 the bulk actions and polls; `api.js` wraps the `/api/*` requests; `list.js`
-renders the file list and probes images; `audio.js` owns the inline and preview
-players; `preview.js` and `zoom.js` implement the preview and zoom; `uploads.js`
-handles the picker, drag and drop and upload progress; `theme.js` owns the
-day/night theme and `helpers.js` holds escaping, formatting and the status line.
+renders the file list and probes images; `player.js` builds the shared transport
+controls and owns the inline players; `preview.js` is the dialog shell (bar, tabs, shortcuts and focus) and
+`preview/` holds the text, image and media views plus their shared regions;
+`zoom.js` implements image zoom; `uploads.js` handles the picker, drag and drop
+and upload progress; `theme.js` owns the day/night theme and `helpers.js` holds
+escaping, formatting and the status line.
 
 **`web/styles/`**<br>
 Stylesheets split by responsibility, loaded in this order: `common.css` (theme
 variables, page shell and form-control base), `files.css` (top bar, file list and
-status line), `audio.css` (inline audio player), `uploads.css` (upload progress)
+status line), `player.css` (inline and preview players), `uploads.css` (upload progress)
 and `preview.css` (preview dialog). The 404 page loads only `common.css`. The
 night palette follows VS Code Dark Modern (`#1f1f1f` background, `#cccccc` text,
 `#3c3c3c` borders), buttons fill green on hover.
@@ -268,18 +281,23 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
     ├── index.html
     ├── script
     │   ├── api.js
-    │   ├── audio.js
     │   ├── helpers.js
     │   ├── list.js
     │   ├── main.js
+    │   ├── player.js
+    │   ├── preview
+    │   │   ├── image.js
+    │   │   ├── media.js
+    │   │   ├── regions.js
+    │   │   └── text.js
     │   ├── preview.js
     │   ├── theme.js
     │   ├── uploads.js
     │   └── zoom.js
     └── styles
-        ├── audio.css
         ├── common.css
         ├── files.css
+        ├── player.css
         ├── preview.css
         └── uploads.css
 ```

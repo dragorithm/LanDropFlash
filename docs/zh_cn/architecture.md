@@ -131,23 +131,30 @@ Image 单元格才会变成可点击按钮，否则保持普通的 `Image` 文�
 打开文件时从 100% 开始，Reset 也会回到 100%。图片视图可用按钮、滚轮或 `+`/`-` 缩放，
 放大后可拖拽平移；最大可放到适配视图的 256 倍，放大后按最近邻显示硬像素，不做平滑。
 
-Audio 与 AudioImage 行会常驻显示播放器：播放/暂停、可编辑的当前时间、总时长和可拖动的进度条。
+Audio、AudioImage 与 Multimedia 行会常驻显示播放器：播放/暂停、可编辑的当前时间、总时长和可拖动的进度条。
+Multimedia 行用同一个播放条就地播放，但首页不显示画面；视频画面只在预览中出现。预览复用该行的 video 元素，
+因此打开和关闭预览前后的播放位置与暂停状态保持一致。
 当前时间可以直接输入并跳转；列表重绘时播放器会被复用，下载路由支持字节区间，因此进度条可以真正 seek。
 点击 **AudioImage** 会打开单一预览：封面铺满主区域，音频播放器（含进度条）位于顶部栏。
 没有 Image/Audio 视图切换。预览复用列表行的 audio 元素，因此打开和关闭前后的播放位置与暂停状态保持一致。
+
+点击 **Multimedia** 会在同一个预览中打开视频。视频本身不带原生控件，顶部栏使用与 AudioImage 相同的
+播放器：播放/暂停、可编辑的当前时间和进度条都作用于视频。打开其他文件或关闭预览时，借用的视频会还给列表行并继续播放；
+预览自己创建的兜底视频则会停止并丢弃源地址。
 
 **`web/index.html`**<br>
 页面结构：常驻的顶部栏（上传者名称、主题切换、Upload、Download all 与 Delete all）和文件列表。
 
 **`web/script/`**<br>
 前端 ES modules。`main.js` 负责模块装配、列表事件委托、批量操作与轮询；`api.js` 封装
-`/api/*` 请求；`list.js` 渲染文件列表并探测图片；`audio.js` 管理内联与预览播放器；`preview.js`
-与 `zoom.js` 负责预览和缩放；`uploads.js` 处理选择文件、拖放与上传进度；`theme.js`
+`/api/*` 请求；`list.js` 渲染文件列表并探测图片；`player.js` 构建共享播放控件并管理内联播放器；`preview.js`
+是预览外壳（顶部栏、标签页、快捷键与焦点），`preview/` 存放文本、图片和媒体视图及其共享区域；
+`zoom.js` 负责图片缩放；`uploads.js` 处理选择文件、拖放与上传进度；`theme.js`
 负责昼夜主题，`helpers.js` 提供转义、格式化与状态行。
 
 **`web/styles/`**<br>
 按职责拆分的样式表，必须按以下顺序加载：`common.css`（主题变量、页面基线与表单控件基础）、
-`files.css`（顶栏、文件列表与状态行）、`audio.css`（内联音频播放器）、`uploads.css`
+`files.css`（顶栏、文件列表与状态行）、`player.css`（内联与预览播放器）、`uploads.css`
 （上传进度）和 `preview.css`（预览对话框）。404 页只加载 `common.css`。夜间配色参考
 VS Code Dark Modern（`#1f1f1f` 背景、`#cccccc` 文字、`#3c3c3c` 描边），按钮悬停时填充绿色。
 
@@ -230,18 +237,23 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
     ├── index.html
     ├── script
     │   ├── api.js
-    │   ├── audio.js
     │   ├── helpers.js
     │   ├── list.js
     │   ├── main.js
+    │   ├── player.js
+    │   ├── preview
+    │   │   ├── image.js
+    │   │   ├── media.js
+    │   │   ├── regions.js
+    │   │   └── text.js
     │   ├── preview.js
     │   ├── theme.js
     │   ├── uploads.js
     │   └── zoom.js
     └── styles
-        ├── audio.css
         ├── common.css
         ├── files.css
+        ├── player.css
         ├── preview.css
         └── uploads.css
 ```
