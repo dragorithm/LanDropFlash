@@ -153,6 +153,17 @@ The Upload button opens a picker that accepts one or more files. Every selected
 file is sent as its own request and gets its own progress row, so one failure
 does not stop the rest; files dropped on the page take the same path.
 
+The **Editor** button between Upload and Download all opens a full-window text
+editor styled like the preview. Opened from the top bar it starts blank; opened
+from a Text preview it is prefilled with that file. The name field is optional,
+and a blank name uses the current Unix timestamp in milliseconds. Submit sends
+the textarea through the normal upload endpoint as `text/plain`, so the list
+poll shows the result like any other upload. Submitting keeps the editor open:
+the text stays in place, a blank name is filled with the timestamp that was
+generated, and the status shows `Uploaded` until the next edit. The textarea
+does not soft-wrap and keeps a synced line-number gutter, one number per logical
+line. Ctrl+Enter submits and Escape closes the editor.
+
 The top bar also carries **Download all**. It starts one download per listed
 file, spaced 200 ms apart, because browsers treat each click as a separate
 download and may still ask the user to allow more than one. The button stays
@@ -171,6 +182,11 @@ returns to it. The image view
 zooms with the buttons, the wheel or `+`/`-`, and pans by dragging. It can
 be enlarged up to 256x the fitted view, and once magnified the browser shows
 hard pixel blocks instead of smoothing them.
+
+A Text file whose uploader matches the name currently in the top bar gets an
+**Editor** button in the preview bar. It opens the full-window editor with the
+file name and content already filled in; submitting overwrites that file,
+because the upload endpoint uses the same uploader and name.
 
 Audio, AudioImage and Multimedia rows carry an always-visible player with
 play/pause, an editable current-time field, total time and a seek bar. A
@@ -214,7 +230,8 @@ the place where the shortcut would actually conflict.
 
 **`web/index.html`**<br>
 Page structure: the always-visible top bar (uploader name, theme toggle, Upload,
-Download all and Delete all), the sort row and the file list.
+Editor, Download all and Delete all), the sort row and the file list, plus the
+editor and preview overlays.
 
 **`web/script/`**<br>
 Front-end ES modules. `main.js` wires the modules, delegates list clicks, runs
@@ -224,14 +241,15 @@ controls and owns the inline players; `preview.js` is the dialog shell (bar, tab
 `preview/` holds the text, image and media views, their shared regions and
 the media key handler;
 `zoom.js` implements image zoom; `uploads.js` handles the picker, drag and drop
-and upload progress; `theme.js` owns the day/night theme and `helpers.js` holds
-escaping, formatting and the status line.
+and upload progress; `editor.js` owns the full-window text editor and submits
+its contents as a text file; `theme.js` owns the day/night theme and
+`helpers.js` holds escaping, formatting and the status line.
 
 **`web/styles/`**<br>
 Stylesheets split by responsibility, loaded in this order: `common.css` (theme
 variables, page shell and form-control base), `files.css` (top bar, file list and
-status line), `player.css` (inline and preview players), `uploads.css` (upload progress)
-and `preview.css` (preview dialog). The 404 page loads only `common.css`. The
+status line), `player.css` (inline and preview players), `uploads.css` (upload
+progress), `preview.css` (preview dialog) and `editor.css` (text editor). The 404 page loads only `common.css`. The
 night palette follows VS Code Dark Modern (`#1f1f1f` background, `#cccccc` text,
 `#3c3c3c` borders), buttons fill green on hover.
 
@@ -314,6 +332,7 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
     ├── index.html
     ├── script
     │   ├── api.js
+    │   ├── editor.js
     │   ├── helpers.js
     │   ├── list.js
     │   ├── main.js
@@ -330,6 +349,7 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
     │   └── zoom.js
     └── styles
         ├── common.css
+        ├── editor.css
         ├── files.css
         ├── player.css
         ├── preview.css

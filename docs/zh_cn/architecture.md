@@ -129,6 +129,14 @@ Express 路由处理器。校验输入，调用 logic 层，发送 HTTP 响应�
 Upload 按钮打开的选择器支持一次选择多个文件。每个文件作为独立请求发送，并拥有自己的进度行，
 因此一个文件失败不会中断其余文件；拖拽到页面的文件走同一条路径。
 
+Upload 与 Download all 之间的 **Editor** 按钮会打开一个类似预览的全窗口文本编辑器。
+从顶栏打开时它是空白；从 Text 预览打开时会预填该文件。文件名可留空，
+留空时使用当前 Unix 毫秒时间戳作为文件名。
+提交时通过普通上传接口以 `text/plain` 发送文本，列表轮询会像处理其他上传一样显示结果。
+提交后编辑器保持打开：文本留在原位，文件名留空时会填入实际生成的时间戳，状态显示 `Uploaded`
+直到下一次编辑。文本区不做自动换行，左侧行号栏随滚动同步，每个逻辑行一个编号。
+Ctrl+Enter 提交，Escape 关闭。
+
 顶部栏还提供 **Download all**：它为列表中的每个文件各触发一次下载，间隔 200 毫秒，
 因为浏览器会把每次点击当作一次独立下载，并可能询问用户是否允许多个下载。
 旁边的 **Delete all** 通过一次请求删除全部已存文件，不设确认步骤；列表为空时两个按钮都保持禁用。
@@ -138,6 +146,9 @@ Image 单元格才会变成可点击按钮，否则保持普通的 `Image` 文�
 默认打开文本视图，并在顶部保留 Text/Image 两个 tab，可直接切换；切换 tab 会保留当前图片缩放，
 打开文件时从 100% 开始，Reset 也会回到 100%。图片视图可用按钮、滚轮或 `+`/`-` 缩放，
 放大后可拖拽平移；最大可放到适配视图的 256 倍，放大后按最近邻显示硬像素，不做平滑。
+
+Text 文件的 uploader 与顶栏当前名字一致时，预览栏会显示 **Editor** 按钮。点击后打开全窗口编辑器，
+文件名和内容已自动填好；提交会用相同的 uploader 和文件名上传，因此会覆盖原文件。
 
 Audio、AudioImage 与 Multimedia 行会常驻显示播放器：播放/暂停、可编辑的当前时间、总时长和可拖动的进度条。
 Multimedia 行用同一个播放条就地播放，但首页不显示画面；视频画面只在预览中出现。预览复用该行的 video 元素，
@@ -163,19 +174,21 @@ Right 短按在松开时前进 3 秒，按住超过 350ms 则改为 3 倍速播�
 在媒体预览内则优先播放/暂停，不会点击当前按钮，因此只在真正冲突的范围内覆盖，而非全局禁用。
 
 **`web/index.html`**<br>
-页面结构：常驻的顶部栏（上传者名称、主题切换、Upload、Download all 与 Delete all）、排序行和文件列表。
+页面结构：常驻的顶部栏（上传者名称、主题切换、Upload、Editor、Download all 与 Delete all）、
+排序行和文件列表，以及编辑器和预览两个覆盖层。
 
 **`web/script/`**<br>
 前端 ES modules。`main.js` 负责模块装配、列表事件委托、批量操作与轮询；`api.js` 封装
 `/api/*` 请求；`list.js` 渲染文件列表并探测图片；`player.js` 构建共享播放控件并管理内联播放器；`preview.js`
 是预览外壳（顶部栏、标签页、快捷键与焦点），`preview/` 存放文本、图片和媒体视图、共享区域以及媒体按键处理；
-`zoom.js` 负责图片缩放；`uploads.js` 处理选择文件、拖放与上传进度；`theme.js`
-负责昼夜主题，`helpers.js` 提供转义、格式化与状态行。
+`zoom.js` 负责图片缩放；`uploads.js` 处理选择文件、拖放与上传进度；`editor.js`
+负责全窗口文本编辑器并把内容作为文本文件上传；`theme.js` 负责昼夜主题，
+`helpers.js` 提供转义、格式化与状态行。
 
 **`web/styles/`**<br>
 按职责拆分的样式表，必须按以下顺序加载：`common.css`（主题变量、页面基线与表单控件基础）、
 `files.css`（顶栏、文件列表与状态行）、`player.css`（内联与预览播放器）、`uploads.css`
-（上传进度）和 `preview.css`（预览对话框）。404 页只加载 `common.css`。夜间配色参考
+（上传进度）、`preview.css`（预览对话框）和 `editor.css`（文本编辑器）。404 页只加载 `common.css`。夜间配色参考
 VS Code Dark Modern（`#1f1f1f` 背景、`#cccccc` 文字、`#3c3c3c` 描边），按钮悬停时填充绿色。
 
 ## 目录树
@@ -257,6 +270,7 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
     ├── index.html
     ├── script
     │   ├── api.js
+    │   ├── editor.js
     │   ├── helpers.js
     │   ├── list.js
     │   ├── main.js
@@ -273,6 +287,7 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
     │   └── zoom.js
     └── styles
         ├── common.css
+        ├── editor.css
         ├── files.css
         ├── player.css
         ├── preview.css
