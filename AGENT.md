@@ -33,6 +33,7 @@ download, and share files through a simple web interface.
 | `web/`        | Static page served at the site root                    |
 | `docs/`       | Documentation                                          |
 | `test/`       | Test suites                                            |
+| `script/`     | Repository tooling (the directory-tree generator)      |
 | `.env`        | Environment variables (port, host, etc.)               |
 
 ## Development Conventions
@@ -136,6 +137,7 @@ module.exports = Object.freeze({ add, remove, listFiles, get })
 pnpm start        # Start the server
 pnpm test         # Run tests (Jest)
 pnpm arch         # Redraw docs/arch.svg from the require() graph (madge)
+pnpm tree         # Regenerate docs/tree.md after staging new files
 pnpm format       # Format code with Prettier
 pnpm format:check # Verify formatting without writing
 pnpm spellcheck   # Check spelling with the repository CSpell config

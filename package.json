@@ -8,6 +8,7 @@
     "format": "prettier --write --ignore-unknown .",
     "format:check": "prettier --check --ignore-unknown .",
     "spellcheck": "cspell --no-progress --no-summary \"**/*.{cjs,js,css,html,md}\"",
+    "tree": "node script/tree.cjs",
     "start": "node --env-file .env index.cjs",
     "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js"
   },
