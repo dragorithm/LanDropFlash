@@ -1,4 +1,5 @@
 {
-    "js/ts.format.semicolons": "remove",
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.formatOnSave": true,
     "cSpell.language": "en-GB"
 }
