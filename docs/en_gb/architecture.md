@@ -236,14 +236,14 @@ editor and preview overlays.
 **`web/script/`**<br>
 Front-end ES modules. `main.js` wires the modules, delegates list clicks, runs
 the bulk actions and polls; `api.js` wraps the `/api/*` requests; `list.js`
-renders the file list and probes images; `player.js` builds the shared transport
-controls and owns the inline players; `preview.js` is the dialog shell (bar, tabs, shortcuts and focus) and
-`preview/` holds the text, image and media views, their shared regions and
-the media key handler;
-`zoom.js` implements image zoom; `uploads.js` handles the picker, drag and drop
-and upload progress; `editor.js` owns the full-window text editor and submits
-its contents as a text file; `theme.js` owns the day/night theme and
-`helpers.js` holds escaping, formatting and the status line.
+renders and sorts the file list and probes images; `player.js` builds the shared
+transport controls and owns the inline players; `preview.js` is the dialog shell
+(bar, tabs, shortcuts and focus), while `preview/` holds the text, image and
+media views, their shared regions and the media key handler; `zoom.js`
+implements image zoom; `uploads.js` handles the picker, drag and drop and upload
+progress; `editor.js` owns the full-window text editor and submits its contents
+as a text file; `theme.js` owns the day/night theme and `helpers.js` holds
+escaping, formatting, the current uploader name and the status line.
 
 **`web/styles/`**<br>
 Stylesheets split by responsibility, loaded in this order: `common.css` (theme
@@ -258,6 +258,7 @@ night palette follows VS Code Dark Modern (`#1f1f1f` background, `#cccccc` text,
 ```text
 $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 .
+├── AGENT.md
 ├── algorithm
 │   ├── blake3.cjs
 │   ├── cover.cjs
@@ -305,12 +306,14 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 ├── test
 │   ├── algorithm
 │   │   ├── blake3.test.cjs
-│   │   └── ffprobe.test.cjs
+│   │   ├── ffprobe.test.cjs
+│   │   └── hash-async.test.cjs
 │   ├── controller
 │   │   ├── cover.test.cjs
 │   │   ├── delete-all.test.cjs
 │   │   ├── delete.test.cjs
 │   │   ├── download.test.cjs
+│   │   ├── errors.test.cjs
 │   │   ├── files.test.cjs
 │   │   ├── helpers.cjs
 │   │   ├── not-found.test.cjs
@@ -359,9 +362,10 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 The `test/integration` suite builds its media fixtures with ffmpeg and skips
 itself when ffmpeg or ffprobe is not on `PATH`.
 
-Hidden tooling files (`.cspell/`, `.cspell.json`, `.editorconfig`, `.vscode/` and `.env`) are omitted
-because `eza` hides dotfiles by default. Their purpose and the spelling word categories are described
-in [`CONTRIBUTING.md`](../../CONTRIBUTING.md).
+Hidden dotfiles such as `.cspell/`, `.cspell.json`, `.editorconfig`, `.prettierignore`,
+`.prettierrc.json`, `.vscode/`, `.env`, `.gitattributes` and `.gitignore` are omitted because
+`eza` hides them by default. Their purpose and the spelling word categories are described in
+[`CONTRIBUTING.md`](../../CONTRIBUTING.md).
 
 ## Dependencies
 

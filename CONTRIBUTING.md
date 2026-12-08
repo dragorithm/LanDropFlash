@@ -64,7 +64,7 @@ BREAKING CHANGE: The upload response field `id` has been renamed to
 - **Spelling**: run `pnpm spellcheck`; project words live in the dictionaries
   under [`.cspell/`](./.cspell/), configured by [`.cspell.json`](./.cspell.json).
 - **Comments**: must be written in **British English (en-GB)**.
-- **Trailing newline**: every text file must end with an empty line.
+- **Trailing newline**: every text file must end with a newline.
 - **Line width**: Markdown lines must not exceed 140 characters.
 
 #### Spelling dictionaries

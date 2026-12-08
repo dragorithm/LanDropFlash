@@ -179,11 +179,11 @@ Right 短按在松开时前进 3 秒，按住超过 350ms 则改为 3 倍速播�
 
 **`web/script/`**<br>
 前端 ES modules。`main.js` 负责模块装配、列表事件委托、批量操作与轮询；`api.js` 封装
-`/api/*` 请求；`list.js` 渲染文件列表并探测图片；`player.js` 构建共享播放控件并管理内联播放器；`preview.js`
-是预览外壳（顶部栏、标签页、快捷键与焦点），`preview/` 存放文本、图片和媒体视图、共享区域以及媒体按键处理；
-`zoom.js` 负责图片缩放；`uploads.js` 处理选择文件、拖放与上传进度；`editor.js`
-负责全窗口文本编辑器并把内容作为文本文件上传；`theme.js` 负责昼夜主题，
-`helpers.js` 提供转义、格式化与状态行。
+`/api/*` 请求；`list.js` 渲染并排序文件列表、探测图片；`player.js` 构建共享播放控件并管理内联播放器；
+`preview.js` 是预览外壳（顶部栏、标签页、快捷键与焦点），`preview/` 存放文本、图片和媒体视图、
+共享区域以及媒体按键处理；`zoom.js` 负责图片缩放；`uploads.js` 处理选择文件、拖放与上传进度；
+`editor.js` 负责全窗口文本编辑器并把内容作为文本文件上传；`theme.js` 负责昼夜主题，
+`helpers.js` 提供转义、格式化、当前上传者名称与状态行。
 
 **`web/styles/`**<br>
 按职责拆分的样式表，必须按以下顺序加载：`common.css`（主题变量、页面基线与表单控件基础）、
@@ -196,6 +196,7 @@ VS Code Dark Modern（`#1f1f1f` 背景、`#cccccc` 文字、`#3c3c3c` 描边）�
 ```text
 $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 .
+├── AGENT.md
 ├── algorithm
 │   ├── blake3.cjs
 │   ├── cover.cjs
@@ -243,12 +244,14 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 ├── test
 │   ├── algorithm
 │   │   ├── blake3.test.cjs
-│   │   └── ffprobe.test.cjs
+│   │   ├── ffprobe.test.cjs
+│   │   └── hash-async.test.cjs
 │   ├── controller
 │   │   ├── cover.test.cjs
 │   │   ├── delete-all.test.cjs
 │   │   ├── delete.test.cjs
 │   │   ├── download.test.cjs
+│   │   ├── errors.test.cjs
 │   │   ├── files.test.cjs
 │   │   ├── helpers.cjs
 │   │   ├── not-found.test.cjs
@@ -296,8 +299,9 @@ $ eza -T -I '.git|node_modules|pnpm-lock.yaml'
 
 `test/integration` 使用 ffmpeg 生成测试媒体；当 `ffmpeg` 或 `ffprobe` 不在 `PATH` 中时，该套件会自动跳过。
 
-隐藏的工具文件（`.cspell/`、`.cspell.json`、`.editorconfig`、`.vscode/` 与 `.env`）未出现在树中，
-因为 `eza` 默认不显示点文件。它们的作用以及拼写词表的分类见 [`CONTRIBUTING.md`](../../CONTRIBUTING.md)。
+隐藏的点文件（例如 `.cspell/`、`.cspell.json`、`.editorconfig`、`.prettierignore`、`.prettierrc.json`、
+`.vscode/`、`.env`、`.gitattributes` 与 `.gitignore`）未出现在树中，因为 `eza` 默认不显示点文件。
+它们的作用以及拼写词表的分类见 [`CONTRIBUTING.md`](../../CONTRIBUTING.md)。
 
 ## 依赖
 

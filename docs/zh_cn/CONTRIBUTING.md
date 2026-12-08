@@ -56,7 +56,7 @@ BREAKING CHANGE: The upload response field `id` has been renamed to
 - **拼写**：用 `pnpm spellcheck` 检查；项目专有词按类别放在 [`.cspell/`](../../.cspell/)，
   由 [`.cspell.json`](../../.cspell.json) 配置。
 - **注释**：必须使用英式英语书写
-- **尾行**：每个文本文件末尾必须有一个空行
+- **尾行**：每个文本文件末尾必须有换行符
 - **行宽**：Markdown 的每行不超过 140 个字符
 
 #### 拼写词典

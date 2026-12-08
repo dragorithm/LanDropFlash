@@ -25,7 +25,7 @@ Content-Type: `multipart/form-data`
 
 ### Response
 
-| Status Code             | Description                                              |
+| Status code             | Description                                              |
 | ----------------------- | -------------------------------------------------------- |
 | `201 Created`           | File uploaded successfully                               |
 | `400 Bad Request`       | Missing required fields or invalid data                  |
@@ -58,7 +58,7 @@ No query parameters or request body required.
 
 Content-Type: `application/json`
 
-| Status Code | Description        |
+| Status code | Description        |
 | ----------- | ------------------ |
 | `200 OK`    | File list returned |
 
@@ -112,11 +112,11 @@ curl -i 'http://localhost:53127/api/files'
 
 ## GET /api/download/{uploader}/{name}
 
-### description
+### Description
 
 Download a file from the specified uploader. File names are unique per uploader.
 
-### request
+### Request
 
 No query parameters or request body are required.
 
@@ -128,7 +128,7 @@ No query parameters or request body are required.
 `uploader` is the group key returned by `GET /api/files`, and `name` is a file name in that group. URL-encode each path
 parameter separately when constructing the URL.
 
-### response
+### Response
 
 | Status code                 | Description                                            |
 | --------------------------- | ------------------------------------------------------ |
@@ -157,11 +157,11 @@ curl --fail --output photo.png \
 
 ## GET /api/cover/{uploader}/{name}
 
-### description
+### Description
 
 Return the embedded cover art of an AudioImage file as a JPEG.
 
-### request
+### Request
 
 No query parameters or request body are required.
 
@@ -173,7 +173,7 @@ No query parameters or request body are required.
 `uploader` and `name` identify a file listed by `GET /api/files`. URL-encode
 each path parameter separately.
 
-### response
+### Response
 
 | Status code     | Description                                                        |
 | --------------- | ------------------------------------------------------------------ |
@@ -194,12 +194,12 @@ curl --fail --output cover.jpg \
 
 ## DELETE /api/delete/{uploader}/{name}
 
-### description
+### Description
 
 Delete one file stored for an uploader. A file name is unique within its
 uploader.
 
-### request
+### Request
 
 No query parameters or request body are required.
 
@@ -210,7 +210,7 @@ No query parameters or request body are required.
 
 Encode each path parameter separately when building the URL.
 
-### response
+### Response
 
 | Status code       | Description                                  |
 | ----------------- | -------------------------------------------- |
@@ -230,16 +230,16 @@ curl -X DELETE 'http://localhost:53127/api/delete/anonymous/photo.png'
 
 ## DELETE /api/delete/all
 
-### description
+### Description
 
 Delete every stored file, regardless of uploader. The operation is idempotent:
 deleting an empty store still succeeds.
 
-### request
+### Request
 
 No path parameters, query parameters or request body are required.
 
-### response
+### Response
 
 | Status code      | Description                 |
 | ---------------- | --------------------------- |

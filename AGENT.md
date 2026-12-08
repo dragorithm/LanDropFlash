@@ -88,10 +88,20 @@ BREAKING CHANGE: The upload response field `id` has been renamed to
 
 ### Code Style
 
-- **Indentation**: 4 spaces for `.cjs` and `.js` files.
+- **Indentation**: 4 spaces for `.cjs` and `.js` files; JSON, YAML and Markdown
+  use 2 spaces.
 - **Semicolons**: removed (following `js/ts.format.semicolons`: `remove`).
+- **Formatting**: run `pnpm format` to write Prettier formatting and
+  `pnpm format:check` to verify it. Markdown prose and tables are formatted, but
+  fenced code blocks are left as written.
+- **Tables**: Prettier counts ambiguous-width characters such as `—`, `–` and
+  curly quotes as one column even though many fonts render them two. Use plain
+  punctuation such as `:` or `-` in cells.
+- **Spelling**: run `pnpm spellcheck`; project words live in the dictionaries
+  under [`.cspell/`](./.cspell/).
 - **Comments**: must be written in **British English (en-GB)**.
-- **Trailing newline**: every text file must end with an empty line.
+- **Trailing newline**: every text file must end with a newline.
+- **Line width**: Markdown lines must not exceed 140 characters.
 
 #### Module Exports
 
