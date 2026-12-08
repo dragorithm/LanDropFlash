@@ -26,6 +26,24 @@ import { escapeHtml, formatDate, formatSize, setStatus, shortHash } from './help
 const list = document.getElementById('files')
 const downloadAllButton = document.getElementById('download-all')
 const deleteAllButton = document.getElementById('delete-all')
+const sortButtons = document.querySelectorAll('#sort .sort')
+
+/*
+ * Sort state. null keeps the server's grouped order; clicking the active
+ * button clears the key instead of reversing it.
+ */
+let sortKey = null
+let latestFiles = {}
+
+const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' })
+
+const comparators = {
+    type: (a, b) => collator.compare(a.file.type || '', b.file.type || ''),
+    size: (a, b) => (Number(a.file.size) || 0) - (Number(b.file.size) || 0),
+    uploader: (a, b) => collator.compare(a.uploader, b.uploader),
+    date: (a, b) => (Number(a.file.date) || 0) - (Number(b.file.date) || 0),
+    name: (a, b) => collator.compare(a.file.name, b.file.name),
+}
 
 const hashMeasure = document.createElement('span')
 hashMeasure.className = 'hash-measure'
@@ -147,15 +165,38 @@ const probeImages = () => {
 }
 
 /**
+ * Flatten the grouped response and apply the active sort, keeping the
+ * original position as the tie-breaker.
+ *
+ * @param {Object<string, Array<object>>} grouped - Uploader name to file summaries
+ * @returns {Array<{uploader: string, file: object}>}
+ */
+const orderedFiles = (grouped) => {
+    const rows = []
+    for (const [uploader, files] of Object.entries(grouped)) {
+        for (const file of files) {
+            rows.push({ uploader, file })
+        }
+    }
+    if (!sortKey) {
+        return rows
+    }
+    return rows
+        .map((row, index) => ({ ...row, index }))
+        .sort((a, b) => comparators[sortKey](a, b) || a.index - b.index)
+        .map(({ uploader, file }) => ({ uploader, file }))
+}
+
+/**
  * Redraw the whole file list from a grouped map.
  *
  * @param {Object<string, Array<object>>} grouped - Uploader name to file summaries
  */
 const renderFiles = (grouped) => {
+    latestFiles = grouped
     const rows = []
-    for (const [uploader, files] of Object.entries(grouped)) {
-        for (const file of files) {
-            rows.push(`
+    for (const { uploader, file } of orderedFiles(grouped)) {
+        rows.push(`
                 <li>
                     <div class="row">
                         ${typeCell(file, uploader)}
@@ -168,7 +209,6 @@ const renderFiles = (grouped) => {
                     ${mediaSlot(file, uploader)}
                     <p class="hash"${file.hash === undefined ? '' : ` data-full="${escapeHtml(file.hash)}" data-short="${escapeHtml(shortHash(file.hash))}" title="${escapeHtml(file.hash)}"`}>${escapeHtml(shortHash(file.hash))}</p>
                 </li>`)
-        }
     }
     const existingPlayers = new Map()
     for (const player of list.querySelectorAll('.media-player')) {
@@ -216,6 +256,15 @@ const fitHashes = () => {
  * Bind the redraw-time digest fitting to window resizes.
  */
 export const initList = () => {
+    for (const button of sortButtons) {
+        button.addEventListener('click', () => {
+            sortKey = sortKey === button.dataset.sort ? null : button.dataset.sort
+            for (const other of sortButtons) {
+                other.setAttribute('aria-pressed', String(other === button && sortKey !== null))
+            }
+            renderFiles(latestFiles)
+        })
+    }
     window.addEventListener('resize', fitHashes)
 }
 

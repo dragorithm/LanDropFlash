@@ -48,6 +48,28 @@ header {
 }
 
 /*
+ * Sort row between the top bar and the file list. One button per sort key;
+ * the active button is inverted. Clicking it again clears the sort.
+ */
+#sort {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--line);
+}
+
+#sort .sort-label {
+    opacity: 0.7;
+}
+
+#sort button[aria-pressed='true'] {
+    color: var(--paper);
+    background: var(--ink);
+}
+
+/*
  * File list container (<ul id="files">). Dropped its default bullets,
  * indentation and spacing so the rows line up flush with the top bar.
  */

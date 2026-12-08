@@ -37,6 +37,14 @@ limitations under the License.
 
         <main>
             <div id="uploads"></div>
+            <div id="sort" role="group" aria-label="Sort files">
+                <span class="sort-label">Sort:</span>
+                <button type="button" class="sort" data-sort="type" aria-pressed="false">Type</button>
+                <button type="button" class="sort" data-sort="size" aria-pressed="false">Size</button>
+                <button type="button" class="sort" data-sort="uploader" aria-pressed="false">Uploader</button>
+                <button type="button" class="sort" data-sort="date" aria-pressed="false">Date</button>
+                <button type="button" class="sort" data-sort="name" aria-pressed="false">Name</button>
+            </div>
             <ul id="files"></ul>
             <p id="status" role="status" hidden></p>
         </main>
